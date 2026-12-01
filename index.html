@@ -713,30 +713,42 @@
       return Array.isArray(rows) && rows[0] ? rows[0].payload : null;
     }
 
+    async function sbFetch(url, opts, label) {
+      try {
+        return await fetch(url, Object.assign({ cache: 'no-store' }, opts));
+      } catch (e) {
+        throw new Error(`${label}: network error (${(e && e.message) || 'fetch failed'}) - check internet / Supabase URL`);
+      }
+    }
+
     async function cloudUpsertRow(rowKey, payloadObj) {
       const nowIso = new Date().toISOString();
-      // Step 1: Try PATCH (updates existing row without requiring UNIQUE constraint)
+      // Step 1: PATCH existing row (no UNIQUE constraint required)
       const patchUrl = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}`;
-      const patchRes = await fetch(patchUrl, {
+      const patchRes = await sbFetch(patchUrl, {
         method: 'PATCH',
         headers: sbHeaders({ 'Prefer': 'return=representation' }),
         body: JSON.stringify({ payload: payloadObj, updated_at: nowIso })
-      });
+      }, 'PATCH');
+      let patchNote = '';
       if (patchRes.ok) {
         const updated = await patchRes.json().catch(() => []);
         if (Array.isArray(updated) && updated.length > 0) return updated[0];
+      } else {
+        const t = await patchRes.text().catch(() => '');
+        patchNote = `PATCH HTTP ${patchRes.status} ${t.slice(0, 60)}`;
       }
 
-      // Step 2: Insert new row via POST
+      // Step 2: row missing -> POST new row
       const postUrl = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}`;
-      const postRes = await fetch(postUrl, {
+      const postRes = await sbFetch(postUrl, {
         method: 'POST',
         headers: sbHeaders({ 'Prefer': 'return=representation' }),
         body: JSON.stringify([{ user_email: rowKey, payload: payloadObj, updated_at: nowIso }])
-      });
+      }, 'POST');
       if (!postRes.ok) {
         const txt = await postRes.text().catch(() => '');
-        throw new Error(`HTTP ${postRes.status} ${txt.slice(0, 80)}`);
+        throw new Error(`POST HTTP ${postRes.status} ${txt.slice(0, 80)}${patchNote ? ' | ' + patchNote : ''}`);
       }
       return await postRes.json().catch(() => null);
     }
@@ -964,37 +976,8 @@
     // =========================================================================
     // SUPABASE REST SYNC (Reads Customer Orders & Pushes Rider Status Updates)
     // =========================================================================
-    function sbHeaders() {
-      return {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates,return=representation'
-      };
-    }
 
-    async function cloudGetRow(rowKey) {
-      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}&select=payload,updated_at`;
-      const res = await fetch(url, { headers: sbHeaders() });
-      if (!res.ok) throw new Error('Cloud fetch failed');
-      const rows = await res.json();
-      return Array.isArray(rows) && rows[0] ? rows[0].payload : null;
-    }
 
-    async function cloudUpsertRow(rowKey, payloadObj) {
-      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?on_conflict=user_email`;
-      const body = [{
-        user_email: rowKey,
-        payload: payloadObj,
-        updated_at: new Date().toISOString()
-      }];
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: sbHeaders(),
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) throw new Error('Cloud save failed');
-    }
 
     async function pollOrdersFeed(silent = true) {
       if (!state.user) return;
@@ -1714,6 +1697,18 @@
     if (state.user && state.user.email) {
       enterApp();
     }
+  
+    // Tap the sync chip to see the exact reason for Offline Mode
+    (function () {
+      const chip = document.getElementById('cloudSyncChip');
+      if (!chip) return;
+      chip.style.cursor = 'pointer';
+      chip.addEventListener('click', () => {
+        showToast(lastSyncError ? 'Sync error: ' + lastSyncError : 'Cloud sync OK');
+      });
+      new MutationObserver(() => { chip.title = lastSyncError || ''; })
+        .observe(chip, { childList: true, characterData: true, subtree: true });
+    })();
   </script>
 </body>
 </html>
