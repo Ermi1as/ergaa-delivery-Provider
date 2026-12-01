@@ -674,13 +674,16 @@
   <div id="toast" class="toast"></div>
 
   <script>
+
     // =========================================================================
-    // SHARED BACKEND CONFIG (Reads & Updates the EXACT same ergaa_orders_feed)
+    // ATOMIC SUPABASE SYNC ENGINE (Per-Order Rows + PATCH/POST + Diagnostics)
     // =========================================================================
     const SUPABASE_URL = 'https://uyygiyblgmkmiuqszfen.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_rUhThrNnTqf5DCqrQuXh3Q_ZZPLwIVv';
     const CLOUD_TABLE = 'galmee_user_data';
+    const ORDER_PREFIX = 'ergaa_ord:';
     const ORDERS_FEED_KEY = 'ergaa_orders_feed';
+    const CATALOG_FEED_KEY = 'ergaa_catalog_feed';
 
     const EMAILJS_CFG = {
       serviceId: 'service_44bl0ou',
@@ -688,6 +691,102 @@
       publicKey: 'N6MGaCfwC5sZuPc7x',
       privateKey: 'FPOwSdssLbQBvJOozl7as'
     };
+
+    let lastSyncError = '';
+
+    function sbHeaders(extra = {}) {
+      return Object.assign({
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json'
+      }, extra);
+    }
+
+    async function cloudGetRow(rowKey) {
+      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}&select=payload,updated_at`;
+      const res = await fetch(url, { method: 'GET', headers: sbHeaders(), cache: 'no-store' });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status} ${txt.slice(0, 70)}`);
+      }
+      const rows = await res.json();
+      return Array.isArray(rows) && rows[0] ? rows[0].payload : null;
+    }
+
+    async function cloudUpsertRow(rowKey, payloadObj) {
+      const nowIso = new Date().toISOString();
+      // Step 1: Try PATCH (updates existing row without requiring UNIQUE constraint)
+      const patchUrl = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}`;
+      const patchRes = await fetch(patchUrl, {
+        method: 'PATCH',
+        headers: sbHeaders({ 'Prefer': 'return=representation' }),
+        body: JSON.stringify({ payload: payloadObj, updated_at: nowIso })
+      });
+      if (patchRes.ok) {
+        const updated = await patchRes.json().catch(() => []);
+        if (Array.isArray(updated) && updated.length > 0) return updated[0];
+      }
+
+      // Step 2: Insert new row via POST
+      const postUrl = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}`;
+      const postRes = await fetch(postUrl, {
+        method: 'POST',
+        headers: sbHeaders({ 'Prefer': 'return=representation' }),
+        body: JSON.stringify([{ user_email: rowKey, payload: payloadObj, updated_at: nowIso }])
+      });
+      if (!postRes.ok) {
+        const txt = await postRes.text().catch(() => '');
+        throw new Error(`HTTP ${postRes.status} ${txt.slice(0, 80)}`);
+      }
+      return await postRes.json().catch(() => null);
+    }
+
+    async function cloudDeleteRow(rowKey) {
+      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}`;
+      const res = await fetch(url, { method: 'DELETE', headers: sbHeaders() });
+      if (!res.ok) throw new Error(`DELETE HTTP ${res.status}`);
+    }
+
+    async function cloudFetchAllOrders() {
+      // Query all atomic order rows: user_email LIKE 'ergaa_ord:%'
+      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=user_email,payload,updated_at&order=updated_at.desc&limit=250`;
+      const res = await fetch(url, { method: 'GET', headers: sbHeaders(), cache: 'no-store' });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status} ${txt.slice(0, 70)}`);
+      }
+      const rows = await res.json();
+      const map = new Map();
+      if (Array.isArray(rows)) {
+        rows.forEach(r => {
+          if (r && r.payload && r.payload.id) {
+            const existing = map.get(r.payload.id);
+            if (!existing || (r.payload.updatedAt || 0) >= (existing.updatedAt || 0)) {
+              map.set(r.payload.id, r.payload);
+            }
+          }
+        });
+      }
+      // Also merge legacy ergaa_orders_feed if present
+      const legacy = await cloudGetRow(ORDERS_FEED_KEY).catch(() => null);
+      if (legacy && Array.isArray(legacy.orders)) {
+        legacy.orders.forEach(o => {
+          if (o && o.id) {
+            const existing = map.get(o.id);
+            if (!existing || (o.updatedAt || 0) > (existing.updatedAt || 0)) {
+              map.set(o.id, o);
+            }
+          }
+        });
+      }
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    async function cloudSaveSingleOrder(orderObj) {
+      if (!orderObj || !orderObj.id) return;
+      orderObj.updatedAt = Date.now();
+      await cloudUpsertRow(ORDER_PREFIX + orderObj.id, orderObj);
+    }
 
     const I18N = {
       en: {
@@ -901,8 +1000,7 @@
       if (!state.user) return;
       const chip = document.getElementById('cloudSyncChip');
       try {
-        const sharedFeed = await cloudGetRow(ORDERS_FEED_KEY);
-        const remoteOrders = Array.isArray(sharedFeed && sharedFeed.orders) ? sharedFeed.orders : [];
+        const remoteOrders = await cloudFetchAllOrders();
 
         remoteOrders.forEach(o => {
           if (o && o.status === 'pending' && !knownPendingIds.has(o.id)) {
@@ -917,28 +1015,40 @@
           }
         });
 
-        state.feedOrders = remoteOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.feedOrders = remoteOrders;
+        lastSyncError = '';
         saveLocal();
         renderAllBoards();
 
-        if (chip) chip.textContent = 'Live Synced';
-        if (!silent) showToast('Feed refreshed from cloud');
-      } catch (_) {
-        if (chip) chip.textContent = 'Offline Mode';
+        if (chip) {
+          chip.textContent = 'Live Synced';
+          chip.style.background = 'rgba(16, 185, 129, 0.2)';
+          chip.style.color = '#6ee7b7';
+        }
+        if (!silent) showToast(`Synced (${remoteOrders.length} total orders in cloud)`);
+      } catch (err) {
+        lastSyncError = err && err.message ? err.message : 'Network error';
+        if (chip) {
+          chip.textContent = 'Offline Mode';
+          chip.style.background = 'rgba(244, 63, 94, 0.25)';
+          chip.style.color = '#fda4af';
+        }
+        if (!silent) showToast('Sync failed: ' + lastSyncError);
       }
     }
 
     async function updateOrderStatusInCloud(orderId, newStatus) {
       if (!state.user) return;
       try {
-        const sharedFeed = await cloudGetRow(ORDERS_FEED_KEY).catch(() => null);
-        const remoteOrders = Array.isArray(sharedFeed && sharedFeed.orders) ? sharedFeed.orders : [...state.feedOrders];
-        const idx = remoteOrders.findIndex(o => o && o.id === orderId);
-        if (idx === -1) {
-          showToast('Order no longer available');
+        // Read latest atomic order row directly from Supabase
+        let target = await cloudGetRow(ORDER_PREFIX + orderId).catch(() => null);
+        if (!target) {
+          target = state.feedOrders.find(o => o && o.id === orderId);
+        }
+        if (!target) {
+          showToast('Order not found in cloud');
           return;
         }
-        const target = remoteOrders[idx];
 
         if (newStatus === 'accepted' && target.status !== 'pending' && target.providerEmail !== state.user.email) {
           showToast('Another rider already accepted this order');
@@ -952,20 +1062,12 @@
         target.providerPhone = state.user.phone;
         target.updatedAt = Date.now();
 
-        await cloudUpsertRow(ORDERS_FEED_KEY, { orders: remoteOrders.slice(0, 200) });
+        await cloudSaveSingleOrder(target);
 
-        if (target.customerEmail) {
-          const custRow = await cloudGetRow('ergaa_customer:' + target.customerEmail).catch(() => null);
-          if (custRow && Array.isArray(custRow.orders)) {
-            const cIdx = custRow.orders.findIndex(x => x && x.id === orderId);
-            if (cIdx !== -1) {
-              custRow.orders[cIdx] = target;
-              await cloudUpsertRow('ergaa_customer:' + target.customerEmail, custRow).catch(() => {});
-            }
-          }
-        }
+        const idx = state.feedOrders.findIndex(o => o && o.id === orderId);
+        if (idx !== -1) state.feedOrders[idx] = target;
+        else state.feedOrders.unshift(target);
 
-        state.feedOrders = remoteOrders;
         saveLocal();
         renderAllBoards();
 
@@ -976,8 +1078,8 @@
           delivered: 'Delivery completed!'
         };
         showToast(msgMap[newStatus] || 'Order updated');
-      } catch (_) {
-        showToast('Network error updating order — try again');
+      } catch (err) {
+        showToast('Cloud update error: ' + (err && err.message ? err.message : 'try again'));
       }
     }
 
@@ -1108,7 +1210,39 @@
         }).join('');
 
         activeWrap.querySelectorAll('[data-step-id]').forEach(btn => {
-          btn.addEventListener('click', () => updateOrderStatusInCloud(btn.dataset.stepId, btn.dataset.nextSt));
+          btn.addEventListener('click', () => {
+            const ordId = btn.dataset.stepId;
+            const nextSt = btn.dataset.nextSt;
+            if (nextSt !== 'delivered') {
+              updateOrderStatusInCloud(ordId, nextSt);
+              return;
+            }
+            const ord = state.feedOrders.find(x => x && x.id === ordId);
+            if (ord && ord.handoverPin) {
+              settingsModalTitle.textContent = `Verify Handover PIN — ${ordId}`;
+              settingsModalBody.innerHTML = `
+                <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+                  Ask <strong>${ord.customerName || 'the customer'}</strong> for their 4-digit Delivery Handover PIN to confirm receipt:
+                </p>
+                <div class="field">
+                  <input type="text" id="handoverPinCheckInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="0000" />
+                </div>
+                <button type="button" class="btn-accept" id="confirmHandoverPinBtn">Verify PIN &amp; Complete Delivery</button>
+              `;
+              settingsModalBody.querySelector('#confirmHandoverPinBtn').addEventListener('click', () => {
+                const entered = settingsModalBody.querySelector('#handoverPinCheckInput').value.trim();
+                if (entered !== String(ord.handoverPin)) {
+                  showToast('Incorrect Handover PIN from customer');
+                  return;
+                }
+                settingsModal.classList.remove('open');
+                updateOrderStatusInCloud(ordId, 'delivered');
+              });
+              settingsModal.classList.add('open');
+            } else {
+              updateOrderStatusInCloud(ordId, 'delivered');
+            }
+          });
         });
       }
 
