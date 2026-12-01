@@ -336,6 +336,69 @@
       transition: opacity .2s; max-width: calc(var(--phone-max) - 32px); text-align: center;
     }
     .toast.show { opacity: 1; }
+  
+    /* Static White Liquid Glass Overlays, Pickers, Selects & Toasts */
+    :root { color-scheme: light; }
+    select, select option, select optgroup {
+      background-color: #f8fbff !important;
+      color: #091738 !important;
+      color-scheme: light !important;
+    }
+    .modal-backdrop {
+      background: rgba(241, 246, 255, 0.58) !important;
+      backdrop-filter: blur(8px) saturate(140%);
+      -webkit-backdrop-filter: blur(8px) saturate(140%);
+    }
+    .modal-sheet {
+      background: linear-gradient(168deg, rgba(255, 255, 255, 0.98), rgba(243, 248, 255, 0.95)) !important;
+      color: #091738 !important;
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: inset 0 1px 0 #ffffff, 0 16px 40px rgba(15, 37, 87, 0.14) !important;
+    }
+    .option-pill-btn {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(241, 246, 255, 0.92)) !important;
+      border: 1.5px solid #dbe5f4 !important;
+      color: #091738 !important;
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .option-pill-btn.active {
+      background: linear-gradient(135deg, rgba(239, 246, 255, 0.98), rgba(219, 234, 254, 0.95)) !important;
+      border-color: #2563eb !important;
+      color: #1d4ed8 !important;
+    }
+    .liquid-select-btn {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 12px; border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.97), rgba(243, 248, 255, 0.93));
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(15, 23, 42, 0.04);
+      color: #091738; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; text-align: left;
+    }
+    .liquid-select-btn:focus, .liquid-select-btn.open {
+      outline: none; border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .liquid-select-radio {
+      width: 19px; height: 19px; border-radius: 50%;
+      border: 2px solid #94a3b8;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .option-pill-btn.active .liquid-select-radio { border-color: #2563eb; }
+    .option-pill-btn.active .liquid-select-radio::after {
+      content: ""; width: 9px; height: 9px; border-radius: 50%; background: #2563eb;
+    }
+    .toast {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.97), rgba(241, 246, 255, 0.94)) !important;
+      color: #091738 !important;
+      border: 1.5px solid rgba(203, 213, 225, 0.9) !important;
+      box-shadow: inset 0 1px 0 #ffffff, 0 10px 26px rgba(15, 37, 87, 0.16) !important;
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+    }
+
   </style>
 </head>
 <body>
@@ -684,6 +747,18 @@
         <button type="button" id="closeSettingsModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
       </div>
       <div id="settingsModalBody"></div>
+    </div>
+  </div>
+
+  
+  <!-- ==================== STATIC WHITE LIQUID SELECT SHEET ==================== -->
+  <div class="modal-backdrop" id="liquidSelectBackdrop" style="z-index: 130;">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.02rem; font-weight:800; color:#091738;" id="liquidSelectTitle">Select Option</h3>
+        <button type="button" id="closeLiquidSelectBtn" style="border:none;background:#eef2f7;color:#0f2557;width:30px;height:30px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div id="liquidSelectBody" style="display:grid; gap:2px;"></div>
     </div>
   </div>
 
@@ -1059,7 +1134,7 @@
           chip.style.background = 'rgba(16, 185, 129, 0.2)';
           chip.style.color = '#6ee7b7';
         }
-        if (!silent) showToast(`Synced (${remoteOrders.length} total orders in cloud)`);
+        /* silent sync */
       } catch (err) {
         lastSyncError = err && err.message ? err.message : 'Network error';
         if (chip) {
@@ -1067,7 +1142,7 @@
           chip.style.background = 'rgba(244, 63, 94, 0.25)';
           chip.style.color = '#fda4af';
         }
-        if (!silent) showToast('Sync failed: ' + lastSyncError);
+        /* silent sync */
       }
     }
 
@@ -1757,7 +1832,7 @@
       if (!chip) return;
       chip.style.cursor = 'pointer';
       chip.addEventListener('click', () => {
-        showToast(lastSyncError ? 'Sync error: ' + lastSyncError : 'Cloud sync OK');
+        /* silent sync */
       });
       new MutationObserver(() => { chip.title = lastSyncError || ''; })
         .observe(chip, { childList: true, characterData: true, subtree: true });
@@ -1767,7 +1842,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v14')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v15')) {
             reg.update().catch(() => {});
           }
         });
@@ -1778,7 +1853,7 @@
     // =========================================================================
     // CHECK FOR UPDATES (Silently clears SW & caches and reloads latest version)
     // =========================================================================
-    const APP_BUILD = 'v14';
+    const APP_BUILD = 'v15';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -1860,6 +1935,108 @@
     }
     const checkUpdateRowEl = document.getElementById('checkUpdateRow');
     if (checkUpdateRowEl) checkUpdateRowEl.addEventListener('click', checkForUpdates);
+
+
+    // =========================================================================
+    // STATIC WHITE LIQUID PICKER (Replaces dark native OS <select> popups)
+    // =========================================================================
+    (function initStaticLiquidSelects() {
+      const backdrop = document.getElementById('liquidSelectBackdrop');
+      const titleEl = document.getElementById('liquidSelectTitle');
+      const bodyEl = document.getElementById('liquidSelectBody');
+      const closeBtn = document.getElementById('closeLiquidSelectBtn');
+      if (!backdrop || !titleEl || !bodyEl) return;
+
+      let activeSelect = null;
+      let activeBtn = null;
+
+      function closeLiquidSelect() {
+        backdrop.classList.remove('open');
+        if (activeBtn) activeBtn.classList.remove('open');
+        activeSelect = null;
+        activeBtn = null;
+      }
+
+      if (closeBtn) closeBtn.addEventListener('click', closeLiquidSelect);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeLiquidSelect();
+      });
+
+      function openLiquidSelectFor(sel, btn, labelText) {
+        activeSelect = sel;
+        activeBtn = btn;
+        btn.classList.add('open');
+        titleEl.textContent = labelText || 'Select Option';
+        const opts = Array.from(sel.options);
+        bodyEl.innerHTML = opts.map(o => {
+          const isSel = o.value === sel.value;
+          return `
+            <button type="button" class="option-pill-btn ${isSel ? 'active' : ''}" data-liq-val="${String(o.value).replace(/"/g, '&quot;')}">
+              <span>${o.textContent}</span>
+              <span class="liquid-select-radio"></span>
+            </button>
+          `;
+        }).join('');
+        bodyEl.querySelectorAll('[data-liq-val]').forEach(optBtn => {
+          optBtn.addEventListener('click', () => {
+            sel.value = optBtn.dataset.liqVal;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            const span = btn.querySelector('[data-liq-label]');
+            const chosen = sel.options[sel.selectedIndex];
+            if (span && chosen) span.textContent = chosen.textContent;
+            closeLiquidSelect();
+          });
+        });
+        backdrop.classList.add('open');
+      }
+
+      function enhanceSelect(sel) {
+        if (!sel || sel.dataset.liquidEnhanced === '1') return;
+        sel.dataset.liquidEnhanced = '1';
+        sel.style.display = 'none';
+        sel.setAttribute('aria-hidden', 'true');
+        sel.tabIndex = -1;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'liquid-select-btn';
+        const initOpt = sel.options[sel.selectedIndex];
+        btn.innerHTML = `<span data-liq-label>${initOpt ? initOpt.textContent : ''}</span><span style="color:#2563eb;font-size:0.85rem;">▾</span>`;
+
+        const lbl = sel.id ? document.querySelector(`label[for="${sel.id}"]`) : null;
+        const labelText = lbl ? lbl.textContent.trim() : 'Select Option';
+
+        btn.addEventListener('click', () => openLiquidSelectFor(sel, btn, labelText));
+        sel.parentNode.insertBefore(btn, sel.nextSibling);
+
+        // Keep button label synced if value is set programmatically
+        const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+        Object.defineProperty(sel, 'value', {
+          configurable: true,
+          get() { return desc.get.call(this); },
+          set(v) {
+            desc.set.call(this, v);
+            const span = btn.querySelector('[data-liq-label]');
+            const chosen = sel.options[sel.selectedIndex];
+            if (span && chosen) span.textContent = chosen.textContent;
+          }
+        });
+      }
+
+      function scanSelects(root = document) {
+        root.querySelectorAll('select').forEach(enhanceSelect);
+      }
+
+      scanSelects(document);
+      new MutationObserver((muts) => {
+        muts.forEach(m => m.addedNodes.forEach(n => {
+          if (n && n.nodeType === 1) {
+            if (n.tagName === 'SELECT') enhanceSelect(n);
+            else if (n.querySelectorAll) scanSelects(n);
+          }
+        }));
+      }).observe(document.body, { childList: true, subtree: true });
+    })();
 
   </script>
 
