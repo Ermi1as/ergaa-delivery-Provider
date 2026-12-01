@@ -1166,6 +1166,7 @@
                 <span class="status-pill st-pending">Waiting for Rider</span>
               </div>
 
+              <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
               <div style="font-size:0.86rem; font-weight:700; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
 
               <div class="info-chip-row">
@@ -1207,6 +1208,7 @@
                 <span class="status-pill ${cls}">${label}</span>
               </div>
 
+              <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
               <div style="font-size:0.86rem; font-weight:700; margin-bottom:6px;">${itemsSummary}</div>
 
               <div class="info-chip-row">

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ergaa-provider-v9';
+const CACHE_NAME = 'ergaa-provider-v10';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
