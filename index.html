@@ -675,15 +675,18 @@
 
   <script>
 
+
     // =========================================================================
-    // ATOMIC SUPABASE SYNC ENGINE (Per-Order Rows + PATCH/POST + Diagnostics)
+    // MODERN AUTO-ADAPTING SUPABASE ENGINE (Works With Any galmee_user_data Schema)
     // =========================================================================
     const SUPABASE_URL = 'https://uyygiyblgmkmiuqszfen.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_rUhThrNnTqf5DCqrQuXh3Q_ZZPLwIVv';
-    const CLOUD_TABLE = 'galmee_user_data';
+    const PRIMARY_TABLE = 'galmee_user_data';
+    const FALLBACK_TABLE = 'ergaa_sync_store';
     const ORDER_PREFIX = 'ergaa_ord:';
     const ORDERS_FEED_KEY = 'ergaa_orders_feed';
     const CATALOG_FEED_KEY = 'ergaa_catalog_feed';
+    const SCHEMA_CACHE_KEY = 'ergaa_sb_schema_v1';
 
     const EMAILJS_CFG = {
       serviceId: 'service_44bl0ou',
@@ -692,6 +695,11 @@
       privateKey: 'FPOwSdssLbQBvJOozl7as'
     };
 
+    const KEY_CANDIDATES = ['user_email', 'email', 'key', 'id', 'record_key', 'name'];
+    const VAL_CANDIDATES = ['payload', 'data', 'value', 'json_data', 'content'];
+
+    let activeSchema = null;
+    try { activeSchema = JSON.parse(localStorage.getItem(SCHEMA_CACHE_KEY) || 'null'); } catch (_) {}
     let lastSyncError = '';
 
     function sbHeaders(extra = {}) {
@@ -702,82 +710,168 @@
       }, extra);
     }
 
-    async function cloudGetRow(rowKey) {
-      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}&select=payload`;
-      const res = await fetch(url, { method: 'GET', headers: sbHeaders(), cache: 'no-store' });
-      if (!res.ok) {
-        const txt = await res.text().catch(() => '');
-        throw new Error(`HTTP ${res.status} ${txt.slice(0, 220)}`);
+    async function rawRest(table, queryStr, method = 'GET', bodyObj = null, extraHeaders = {}) {
+      const url = `${SUPABASE_URL}/rest/v1/${table}${queryStr ? '?' + queryStr : ''}`;
+      const opts = {
+        method,
+        headers: sbHeaders(extraHeaders),
+        cache: 'no-store'
+      };
+      if (bodyObj !== null && method !== 'GET' && method !== 'HEAD') {
+        opts.body = JSON.stringify(bodyObj);
       }
-      const rows = await res.json();
-      return Array.isArray(rows) && rows[0] ? rows[0].payload : null;
+      let res;
+      try {
+        res = await fetch(url, opts);
+      } catch (e) {
+        throw new Error(`Network unreachable (${(e && e.message) || 'fetch failed'})`);
+      }
+      const txt = await res.text().catch(() => '');
+      let json = null;
+      try { json = txt ? JSON.parse(txt) : null; } catch (_) {}
+      return { ok: res.ok, status: res.status, text: txt, json };
     }
 
-    async function sbFetch(url, opts, label) {
-      try {
-        return await fetch(url, Object.assign({ cache: 'no-store' }, opts));
-      } catch (e) {
-        throw new Error(`${label}: network error (${(e && e.message) || 'fetch failed'}) - check internet / Supabase URL`);
+    function parsePayloadValue(raw) {
+      if (raw === null || raw === undefined) return null;
+      if (typeof raw === 'object') return raw;
+      if (typeof raw === 'string') {
+        try { return JSON.parse(raw); } catch (_) { return raw; }
       }
+      return raw;
+    }
+
+    async function detectSchema() {
+      if (activeSchema && activeSchema.table && activeSchema.keyCol && activeSchema.valCol) {
+        return activeSchema;
+      }
+
+      // 1. Inspect existing columns of PRIMARY_TABLE (`galmee_user_data`) via GET ?limit=1
+      const probe = await rawRest(PRIMARY_TABLE, 'limit=1', 'GET');
+      if (probe.ok && Array.isArray(probe.json)) {
+        if (probe.json.length > 0 && typeof probe.json[0] === 'object') {
+          const cols = Object.keys(probe.json[0]);
+          const kCol = KEY_CANDIDATES.find(c => cols.includes(c)) || cols.find(c => c !== 'id' && c !== 'updated_at' && c !== 'created_at') || cols[0];
+          const vCol = VAL_CANDIDATES.find(c => cols.includes(c)) || cols.find(c => c !== kCol && c !== 'id' && c !== 'updated_at' && c !== 'created_at') || cols[1] || cols[0];
+          if (kCol && vCol) {
+            activeSchema = { table: PRIMARY_TABLE, keyCol: kCol, valCol: vCol, colType: typeof probe.json[0][vCol] };
+            localStorage.setItem(SCHEMA_CACHE_KEY, JSON.stringify(activeSchema));
+            return activeSchema;
+          }
+        }
+
+        // Table exists but has 0 rows: test candidate key/val column pairs
+        for (const kCol of KEY_CANDIDATES) {
+          for (const vCol of VAL_CANDIDATES) {
+            const testGet = await rawRest(PRIMARY_TABLE, `select=${encodeURIComponent(kCol)},${encodeURIComponent(vCol)}&limit=1`, 'GET');
+            if (testGet.ok) {
+              activeSchema = { table: PRIMARY_TABLE, keyCol: kCol, valCol: vCol, colType: 'object' };
+              localStorage.setItem(SCHEMA_CACHE_KEY, JSON.stringify(activeSchema));
+              return activeSchema;
+            }
+          }
+        }
+      }
+
+      // 2. Fallback table if galmee_user_data is missing or uses incompatible columns
+      const fbProbe = await rawRest(FALLBACK_TABLE, 'limit=1', 'GET');
+      if (fbProbe.ok) {
+        activeSchema = { table: FALLBACK_TABLE, keyCol: 'record_key', valCol: 'payload', colType: 'object' };
+        localStorage.setItem(SCHEMA_CACHE_KEY, JSON.stringify(activeSchema));
+        return activeSchema;
+      }
+
+      const detail = probe.text ? probe.text.slice(0, 180) : `HTTP ${probe.status}`;
+      throw new Error(`${PRIMARY_TABLE} schema mismatch: ${detail}`);
+    }
+
+    async function cloudGetRow(rowKey) {
+      const sch = await detectSchema();
+      const q = `${encodeURIComponent(sch.keyCol)}=eq.${encodeURIComponent(rowKey)}&select=${encodeURIComponent(sch.keyCol)},${encodeURIComponent(sch.valCol)}&limit=1`;
+      const res = await rawRest(sch.table, q, 'GET');
+      if (!res.ok) {
+        // Reset cached schema once in case columns changed
+        activeSchema = null;
+        localStorage.removeItem(SCHEMA_CACHE_KEY);
+        throw new Error(`GET ${res.status}: ${res.text.slice(0, 180)}`);
+      }
+      if (!Array.isArray(res.json) || !res.json.length) return null;
+      return parsePayloadValue(res.json[0][sch.valCol]);
     }
 
     async function cloudUpsertRow(rowKey, payloadObj) {
-      // Step 1: PATCH existing row (no UNIQUE constraint required)
-      const patchUrl = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}`;
-      const patchRes = await sbFetch(patchUrl, {
-        method: 'PATCH',
-        headers: sbHeaders({ 'Prefer': 'return=representation' }),
-        body: JSON.stringify({ payload: payloadObj })
-      }, 'PATCH');
-      let patchNote = '';
-      if (patchRes.ok) {
-        const updated = await patchRes.json().catch(() => []);
-        if (Array.isArray(updated) && updated.length > 0) return updated[0];
-      } else {
-        const t = await patchRes.text().catch(() => '');
-        patchNote = `PATCH HTTP ${patchRes.status} ${t.slice(0, 160)}`;
+      let sch = await detectSchema();
+      const storedVal = sch.colType === 'string' ? JSON.stringify(payloadObj) : payloadObj;
+
+      // Try PATCH existing row first
+      const patchQ = `${encodeURIComponent(sch.keyCol)}=eq.${encodeURIComponent(rowKey)}`;
+      const patchBody = {};
+      patchBody[sch.valCol] = storedVal;
+
+      let patchRes = await rawRest(sch.table, patchQ, 'PATCH', patchBody, { 'Prefer': 'return=representation' });
+      if (!patchRes.ok && (patchRes.status === 400 || patchRes.status === 404)) {
+        // Re-detect schema if column name was stale
+        activeSchema = null;
+        localStorage.removeItem(SCHEMA_CACHE_KEY);
+        sch = await detectSchema();
+        patchBody[sch.valCol] = sch.colType === 'string' ? JSON.stringify(payloadObj) : payloadObj;
+        patchRes = await rawRest(sch.table, `${encodeURIComponent(sch.keyCol)}=eq.${encodeURIComponent(rowKey)}`, 'PATCH', patchBody, { 'Prefer': 'return=representation' });
       }
 
-      // Step 2: row missing -> POST new row
-      const postUrl = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}`;
-      const postRes = await sbFetch(postUrl, {
-        method: 'POST',
-        headers: sbHeaders({ 'Prefer': 'return=representation' }),
-        body: JSON.stringify([{ user_email: rowKey, payload: payloadObj }])
-      }, 'POST');
-      if (!postRes.ok) {
-        const txt = await postRes.text().catch(() => '');
-        throw new Error(`POST HTTP ${postRes.status} ${txt.slice(0, 220)}${patchNote ? ' | ' + patchNote : ''}`);
+      if (patchRes.ok && Array.isArray(patchRes.json) && patchRes.json.length > 0) {
+        return patchRes.json[0];
       }
-      return await postRes.json().catch(() => null);
+
+      // Insert new row via POST
+      const postBody = {};
+      postBody[sch.keyCol] = rowKey;
+      postBody[sch.valCol] = patchBody[sch.valCol];
+
+      const postRes = await rawRest(sch.table, '', 'POST', [postBody], { 'Prefer': 'return=representation' });
+      if (!postRes.ok) {
+        throw new Error(`SAVE ${postRes.status}: ${postRes.text.slice(0, 190)}`);
+      }
+      return Array.isArray(postRes.json) ? postRes.json[0] : postRes.json;
     }
 
     async function cloudDeleteRow(rowKey) {
-      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}`;
-      const res = await fetch(url, { method: 'DELETE', headers: sbHeaders() });
-      if (!res.ok) throw new Error(`DELETE HTTP ${res.status}`);
+      const sch = await detectSchema();
+      const q = `${encodeURIComponent(sch.keyCol)}=eq.${encodeURIComponent(rowKey)}`;
+      const res = await rawRest(sch.table, q, 'DELETE');
+      if (!res.ok) throw new Error(`DELETE ${res.status}: ${res.text.slice(0, 150)}`);
+    }
+
+    async function cloudListAllRows() {
+      const sch = await detectSchema();
+      const q = `select=${encodeURIComponent(sch.keyCol)},${encodeURIComponent(sch.valCol)}&limit=300`;
+      const res = await rawRest(sch.table, q, 'GET');
+      if (!res.ok) throw new Error(`LIST ${res.status}: ${res.text.slice(0, 160)}`);
+      return (Array.isArray(res.json) ? res.json : []).map(r => ({
+        user_email: r[sch.keyCol],
+        payload: parsePayloadValue(r[sch.valCol]),
+        updated_at: r.updated_at || new Date().toISOString()
+      }));
     }
 
     async function cloudFetchAllOrders() {
-      // Query all atomic order rows: user_email LIKE 'ergaa_ord:%'
-      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=user_email,payload&limit=500`;
-      const res = await fetch(url, { method: 'GET', headers: sbHeaders(), cache: 'no-store' });
+      const sch = await detectSchema();
+      const q = `${encodeURIComponent(sch.keyCol)}=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=${encodeURIComponent(sch.keyCol)},${encodeURIComponent(sch.valCol)}&limit=500`;
+      const res = await rawRest(sch.table, q, 'GET');
       if (!res.ok) {
-        const txt = await res.text().catch(() => '');
-        throw new Error(`HTTP ${res.status} ${txt.slice(0, 220)}`);
+        activeSchema = null;
+        localStorage.removeItem(SCHEMA_CACHE_KEY);
+        throw new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
       }
-      const rows = await res.json();
       const map = new Map();
-      if (Array.isArray(rows)) {
-        rows.forEach(r => {
-          if (r && r.payload && r.payload.id) {
-            const existing = map.get(r.payload.id);
-            if (!existing || (r.payload.updatedAt || 0) >= (existing.updatedAt || 0)) {
-              map.set(r.payload.id, r.payload);
-            }
+      (Array.isArray(res.json) ? res.json : []).forEach(r => {
+        const p = parsePayloadValue(r[sch.valCol]);
+        if (p && typeof p === 'object' && p.id) {
+          const prev = map.get(p.id);
+          if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) {
+            map.set(p.id, p);
           }
-        });
-      }
+        }
+      });
       return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
