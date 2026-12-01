@@ -426,7 +426,7 @@
           <span class="duty-dot" id="dutyDot"></span>
           <span id="dutyLabel">Online — Receiving Orders</span>
         </div>
-        <button type="button" class="sync-chip" id="cloudSyncChip">Live Synced</button>
+        <button type="button" class="sync-chip" id="cloudSyncChip">Synced</button>
       </div>
     </header>
 
@@ -502,7 +502,7 @@
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label" data-i18n="accountSec">ACCOUNT &amp; EMAIL OTP</div>
+          <div class="settings-group-label" data-i18n="accountSec">ACCOUNT</div>
           <div class="settings-row" id="signOutRow">
             <div class="settings-left">
               <div class="settings-icon danger">
@@ -636,6 +636,19 @@
               <span class="settings-name" data-i18n="emailSupport">Email Support</span>
             </div>
             <span class="settings-right">›</span>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="appSec">APP</div>
+          <div class="settings-row" id="checkUpdateRow">
+            <div class="settings-left">
+              <div class="settings-icon" style="background:linear-gradient(135deg,#6ee7b7,#059669);color:#ffffff;border:none;box-shadow:0 4px 10px rgba(16,185,129,0.28);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7"/><polyline points="9 11.5 12 14.5 15 11.5"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
+            </div>
+            <span class="settings-right"><span id="appVersionLabel">v14</span> ›</span>
           </div>
         </div>
       </section>
@@ -844,14 +857,14 @@
         navIncoming: 'Requests', navActive: 'Active', navHistory: 'History', navSettings: 'Settings',
         statAvailable: 'Incoming', statActive: 'My Active', statEarned: 'Delivered',
         incomingRequests: 'New Customer Requests', activeDeliveries: 'My Active Deliveries', completedDeliveries: 'Completed Deliveries',
-        providerProfileSec: 'RIDER & DISPATCH PROFILE', accountSec: 'ACCOUNT & EMAIL OTP',
+        providerProfileSec: 'RIDER & DISPATCH PROFILE', accountSec: 'ACCOUNT',
         signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
         language: 'Language', currency: 'Currency', textSize: 'Text Size',
         preferencesSec: 'PREFERENCES', ethCalendar: 'Use Ethiopian Calendar',
         notifications: 'Notifications', autoSmsCapture: 'Auto-Capture SMS',
         dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
         securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
-        supportSec: 'SUPPORT TEAM', emailSupport: 'Email Support',
+        supportSec: 'SUPPORT TEAM', emailSupport: 'Email Support', appSec: 'APP', checkForUpdates: 'Check for Updates',
         enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock Ergaa Provider', unlockBtn: 'Unlock'
       },
       om: {
@@ -859,14 +872,14 @@
         navIncoming: 'Gaaffii', navActive: 'Hojii Irra', navHistory: 'Seenaa', navSettings: 'Qindaa\'ina',
         statAvailable: 'Haaraa', statActive: 'Hojii Irra', statEarned: 'Xumurame',
         incomingRequests: 'Ajajawwan Haaraa Dhufan', activeDeliveries: 'Geessaawwan Hojii Irra Jiran', completedDeliveries: 'Geessaawwan Xumuraman',
-        providerProfileSec: 'ODEFFANNOO KONKOLAACHISAA', accountSec: 'HERREGA & EMAIL OTP',
+        providerProfileSec: 'ODEFFANNOO KONKOLAACHISAA', accountSec: 'HERREGA',
         signOutSwitch: 'Ba\'i / Fayyadamaa Jijjiiri', settingsSec: 'QINDAA\'INA',
         language: 'Afaan', currency: 'Maallaqa', textSize: 'Guddina Barreeffamaa',
         preferencesSec: 'FILANNOOWWAN', ethCalendar: 'Kalaandarii Itoophiyaa Fayyadami',
         notifications: 'Beeksisa', autoSmsCapture: 'SMS Ofumaan Galchi',
         dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
         securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
-        supportSec: 'GARGAARSA', emailSupport: 'Deeggarsa Imeelii',
+        supportSec: 'GARGAARSA', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
         enterPinTitle: 'PIN Galchi', enterPinSub: 'Ergaa Provider banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
       },
       am: {
@@ -874,14 +887,14 @@
         navIncoming: 'ትዕዛዞች', navActive: 'በሂደት ላይ', navHistory: 'ታሪክ', navSettings: 'ቅንብሮች',
         statAvailable: 'አዲስ', statActive: 'በሂደት ላይ', statEarned: 'የተጠናቀቀ',
         incomingRequests: 'አዲስ የደንበኛ ትዕዛዞች', activeDeliveries: 'በመድረስ ላይ ያሉ ትዕዛዞች', completedDeliveries: 'የተጠናቀቁ ትዕዛዞች',
-        providerProfileSec: 'የአቅራቢ መገለጫ', accountSec: 'መለያ እና ኢሜይል OTP',
+        providerProfileSec: 'የአቅራቢ መገለጫ', accountSec: 'መለያ',
         signOutSwitch: 'ውጣ / ተጠቃሚ ቀይር', settingsSec: 'ቅንብሮች',
         language: 'ቋንቋ', currency: 'ምንዛሬ', textSize: 'የጽሑፍ መጠን',
         preferencesSec: 'ምርጫዎች', ethCalendar: 'የኢትዮጵያ የቀን መቁጠሪያ ተጠቀም',
         notifications: 'ማሳወቂያዎች', autoSmsCapture: 'SMS በራስ-ሰር መዝግብ',
         dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
         securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
-        supportSec: 'የድጋፍ ቡድን', emailSupport: 'የኢሜይል ድጋፍ',
+        supportSec: 'የድጋፍ ቡድን', emailSupport: 'የኢሜይል ድጋፍ', appSec: 'መተግበሪያ', checkForUpdates: 'ዝማኔዎችን ይፈትሹ',
         enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'Ergaa Provider ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
       }
     };
@@ -1042,7 +1055,7 @@
         renderAllBoards();
 
         if (chip) {
-          chip.textContent = 'Live Synced';
+          chip.textContent = 'Synced';
           chip.style.background = 'rgba(16, 185, 129, 0.2)';
           chip.style.color = '#6ee7b7';
         }
@@ -1754,12 +1767,99 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v10')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v14')) {
             reg.update().catch(() => {});
           }
         });
       }).catch(() => {});
     }
+
+
+    // =========================================================================
+    // CHECK FOR UPDATES (Silently clears SW & caches and reloads latest version)
+    // =========================================================================
+    const APP_BUILD = 'v14';
+    function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
+    (function () {
+      const el = document.getElementById('appVersionLabel');
+      if (el) el.textContent = APP_BUILD;
+      try { if (/[?&]_u=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
+      let info = null;
+      try { info = JSON.parse(localStorage.getItem('ergaa_just_updated_provider') || 'null'); } catch (_) {}
+      if (!info) return;
+      try { localStorage.removeItem('ergaa_just_updated_provider'); } catch (_) {}
+      setTimeout(async () => {
+        if (info.from === APP_BUILD) {
+          showToast('Updated (' + APP_BUILD + ')');
+          return;
+        }
+        try {
+          const res = await fetch('./changelog.json?_u=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            const log = await res.json();
+            const notes = Object.keys(log)
+              .filter(k => buildNum(k) > buildNum(info.from) && buildNum(k) <= buildNum(APP_BUILD))
+              .sort((x, y) => buildNum(y) - buildNum(x))
+              .map(k => k + ': ' + (log[k] || []).join('; '))
+              .join(' | ');
+            showToast(notes ? 'Updated to ' + APP_BUILD + ' — ' + notes : 'Updated to ' + APP_BUILD);
+            return;
+          }
+        } catch (_) {}
+        showToast('Updated to ' + APP_BUILD);
+      }, 700);
+    })();
+
+    async function hardRefreshApp(newVersion) {
+      try {
+        const probe = await fetch('./index.html?_u=' + Date.now(), { cache: 'no-store' });
+        if (!probe.ok) throw new Error('server');
+      } catch (_) {
+        showToast('Could not reach the server. Update cancelled.');
+        return;
+      }
+      try { localStorage.setItem('ergaa_just_updated_provider', JSON.stringify({ from: APP_BUILD, to: newVersion || APP_BUILD })); } catch (_) {}
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (_) {}
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (_) {}
+      location.replace(location.pathname + '?_u=' + Date.now() + location.hash);
+    }
+
+    let updateBusy = false;
+    async function checkForUpdates() {
+      if (updateBusy) return;
+      updateBusy = true;
+      try {
+        let remote = null;
+        try {
+          const res = await fetch('./sw.js?_u=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('http ' + res.status);
+          const m = (await res.text()).match(/CACHE_NAME\s*=\s*'[^']*?(v\d+)'/);
+          remote = m ? m[1] : null;
+        } catch (_) {
+          showToast('Could not reach the server. Check your internet.');
+          return;
+        }
+        if (!remote) {
+          showToast('Could not read the latest version.');
+          return;
+        }
+        await hardRefreshApp(remote);
+      } finally {
+        updateBusy = false;
+      }
+    }
+    const checkUpdateRowEl = document.getElementById('checkUpdateRow');
+    if (checkUpdateRowEl) checkUpdateRowEl.addEventListener('click', checkForUpdates);
 
   </script>
 
