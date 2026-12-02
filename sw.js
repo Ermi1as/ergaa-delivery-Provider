@@ -1,4 +1,4 @@
-const CACHE_NAME = 'e-deliver-rider-v25';
+const CACHE_NAME = 'ergaa-provider-v25';
 const ASSETS = [
   './',
   './index.html',
@@ -106,7 +106,7 @@ self.addEventListener('periodicsync', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : '' }; }
-  const title = data.title || 'E Deliver Rider';
+  const title = data.title || 'Ergaa Delivery - Service Provider';
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
     icon: './icon-192.png',

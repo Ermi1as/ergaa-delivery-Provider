@@ -1,7 +1,6 @@
 {
   "v25": [
-    "Rebranded to E Deliver (app name, icons, notifications, support emails, install screen)",
-    "Update check now runs automatically on launch and works across every installed build"
+    "Fixed Supabase order query wildcard (%) and fallback row merge so customer & admin orders appear reliably"
   ],
   "v24": [
     "Fixed Supabase REST select & fallback queries to prevent false Offline Mode and added automatic reconnect sync"
