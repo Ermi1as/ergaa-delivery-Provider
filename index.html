@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="Platform admin console for orders, catalog, riders, and cloud sync." />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="description" content="Rider and dispatch workspace for incoming requests, active deliveries, and history." />
+  <meta name="theme-color" content="#059669" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>E Delivery — Platform Admin Console</title>
+  <title>E Delivery — Service Provider &amp; Rider App</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
-      --navy-950: #050d24;
       --navy-900: #091738;
       --navy-800: #0f2557;
+      --navy-700: #17377d;
       --blue-600: #1d4ed8;
-      --indigo-600: #4f46e5;
+      --blue-500: #2563eb;
+      --sky-400: #38bdf8;
       --emerald-600: #059669;
       --emerald-700: #047857;
       --emerald-50: #ecfdf5;
@@ -56,31 +57,41 @@
     /* ---------- Auth Screen (Mobile Frame) ---------- */
     .auth-screen {
       min-height: 100dvh;
-      background: linear-gradient(160deg, var(--navy-950) 0%, var(--navy-800) 52%, var(--indigo-600) 100%);
+      background: linear-gradient(160deg, #06122e 0%, #0f2557 52%, #047857 100%);
       display: flex; align-items: center; justify-content: center; padding: 20px 16px;
     }
     .auth-screen.hidden { display: none; }
     .auth-card {
       width: 100%; max-width: 420px; background: var(--card); border-radius: 24px;
-      padding: 24px 20px; box-shadow: 0 22px 48px rgba(5, 13, 36, 0.4);
+      padding: 24px 20px; box-shadow: 0 22px 48px rgba(5, 13, 36, 0.35);
     }
     .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
     .brand-badge {
       width: 48px; height: 48px; border-radius: 15px;
-      background: linear-gradient(135deg, var(--navy-800), var(--indigo-600));
-      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.05rem;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+      background: linear-gradient(135deg, var(--navy-800), var(--emerald-600));
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.1rem;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
     }
     .brand-title { font-size: 1.2rem; font-weight: 800; color: var(--navy-900); }
     .brand-sub { font-size: 0.78rem; color: var(--muted); }
 
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #eff4fc; padding: 4px; border-radius: 12px; margin-bottom: 16px;
+    }
+    .auth-tab {
+      border: none; background: transparent; padding: 9px;
+      font-weight: 700; font-size: 0.85rem; color: var(--muted); border-radius: 9px; cursor: pointer;
+    }
+    .auth-tab.active { background: #fff; color: var(--navy-800); box-shadow: 0 2px 8px rgba(15, 37, 87, 0.1); }
+
     .field { margin-bottom: 13px; }
     .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy-800); margin-bottom: 5px; }
-    .field input, .field select, .field textarea {
+    .field input, .field select {
       width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
-      border-radius: 12px; font-size: 0.9rem; color: var(--text); background: #f8fafd; outline: none;
+      border-radius: 12px; font-size: 0.92rem; color: var(--text); background: #f8fafd; outline: none;
     }
-    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--indigo-600); background: #fff; }
+    .field input:focus, .field select:focus { border-color: var(--emerald-600); background: #fff; }
 
     .pw-wrap { position: relative; }
     .pw-toggle {
@@ -90,38 +101,26 @@
 
     .btn-primary {
       width: 100%; border: none; border-radius: 13px; padding: 13px;
-      background: linear-gradient(135deg, var(--navy-800), var(--indigo-600));
-      color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.24);
+      background: linear-gradient(135deg, var(--navy-800), var(--emerald-600));
+      color: #fff; font-weight: 700; font-size: 0.94rem; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25);
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-emerald {
-      width: 100%; border: none; border-radius: 13px; padding: 12px;
+    .btn-accept {
+      width: 100%; border: none; border-radius: 12px; padding: 13px;
       background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700));
-      color: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+      color: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
     }
-    .btn-danger {
-      width: 100%; border: none; border-radius: 13px; padding: 12px;
-      background: linear-gradient(135deg, var(--rose-600), #be123c);
-      color: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    .btn-step {
+      width: 100%; border: none; border-radius: 12px; padding: 13px;
+      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+      color: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer;
     }
     .btn-secondary {
       width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px;
-      background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.85rem; cursor: pointer; margin-top: 8px;
+      background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.86rem; cursor: pointer; margin-top: 8px;
     }
-
-    .btn-grid-2 {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
-    }
-    .btn-mob {
-      width: 100%; border: 1.5px solid var(--border); border-radius: 11px; padding: 10px 8px;
-      background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.78rem;
-      cursor: pointer; text-align: center;
-    }
-    .btn-mob.primary { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
-    .btn-mob.emerald { background: var(--emerald-600); color: #fff; border-color: var(--emerald-600); }
-    .btn-mob.danger { background: #fff1f2; color: var(--rose-600); border-color: #fecdd3; }
-
     .otp-box {
       background: #f0f6ff; border: 1.5px dashed #93c5fd; border-radius: 14px;
       padding: 14px; margin-bottom: 14px; text-align: center;
@@ -132,13 +131,13 @@
     .pin-lock-overlay {
       position: fixed; inset: 0; z-index: 120;
       max-width: var(--phone-max); margin: 0 auto;
-      background: linear-gradient(160deg, var(--navy-950), var(--navy-800));
+      background: linear-gradient(160deg, var(--navy-900), var(--navy-800));
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .pin-lock-overlay.open { display: flex; }
     .pin-lock-card {
       width: 100%; max-width: 360px; background: #fff; border-radius: 22px;
-      padding: 24px 20px; text-align: center; box-shadow: 0 20px 44px rgba(0,0,0,0.4);
+      padding: 24px 20px; text-align: center; box-shadow: 0 20px 44px rgba(0,0,0,0.35);
     }
 
     /* ---------- App Shell (Centered Mobile Viewport) ---------- */
@@ -147,19 +146,21 @@
 
     .topbar {
       position: sticky; top: 0; z-index: 30;
-      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
       color: #fff; padding: 12px 14px;
-      box-shadow: 0 4px 18px rgba(5, 13, 36, 0.25);
+      box-shadow: 0 4px 18px rgba(9, 23, 56, 0.22);
     }
     .topbar-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .role-badge {
-      display: inline-flex; align-items: center; gap: 6px;
+    .duty-pill {
+      display: inline-flex; align-items: center; gap: 7px;
       background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 7px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
       white-space: nowrap;
     }
+    .duty-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+    .duty-dot.off { background: #f43f5e; }
     .sync-chip {
       font-size: 0.72rem; font-weight: 700; padding: 6px 11px; border-radius: 999px;
       background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35);
@@ -170,55 +171,45 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* KPI Strip */
-    .kpi-grid {
+    /* Stats Banner */
+    .stats-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
     }
-    .kpi-card {
+    .stat-box {
       background: #fff; border-radius: 14px; padding: 11px 6px;
       border: 1px solid var(--border); box-shadow: var(--shadow); text-align: center;
     }
-    .kpi-val { font-size: 0.94rem; font-weight: 800; color: var(--navy-900); }
-    .kpi-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .stat-val { font-size: 0.96rem; font-weight: 800; color: var(--navy-900); }
+    .stat-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
 
-    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 10px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 10px; }
     .sec-head h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy-900); }
 
-    .card {
+    /* Order Dispatch Cards */
+    .order-card {
       background: #fff; border-radius: var(--radius-lg); padding: 14px;
       margin-bottom: 12px; border: 1px solid var(--border); box-shadow: var(--shadow);
     }
-    .card.dispute-alert { border: 2px solid var(--rose-600); }
-    .card.verified-ok { border-left: 4px solid var(--emerald-600); }
-
-    .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
-    .filter-strip::-webkit-scrollbar { display: none; }
-    .chip-btn {
-      flex-shrink: 0; border: 1.5px solid var(--border); background: #fff; color: var(--navy-800);
-      padding: 7px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
-    }
-    .chip-btn.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
-
+    .order-card.new-alert { border: 2px solid var(--emerald-600); }
     .status-pill {
       display: inline-block; padding: 4px 9px; border-radius: 999px;
-      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em;
     }
     .st-pending { background: var(--amber-50); color: var(--amber-600); }
     .st-accepted, .st-picked_up, .st-on_the_way { background: #eff6ff; color: var(--blue-600); }
     .st-delivered { background: var(--emerald-50); color: var(--emerald-600); }
-    .st-cancelled, .st-disputed { background: var(--rose-50); color: var(--rose-600); }
+    .st-cancelled { background: var(--rose-50); color: var(--rose-600); }
 
-    .meta-box {
-      background: #f8fafd; border: 1px solid #edf2f7; border-radius: 12px;
-      padding: 10px 12px; margin: 9px 0; display: grid; gap: 5px; font-size: 0.8rem;
+    .info-chip-row {
+      display: grid; gap: 6px; background: #f8fafd; border: 1px solid #edf2f7;
+      border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: 0.81rem;
     }
-
-    .audit-banner {
-      margin-top: 8px; padding: 9px 11px; border-radius: 11px; font-size: 0.78rem; font-weight: 700;
+    .call-link {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; padding: 10px 12px;
+      border-radius: 11px; background: #eff6ff; color: var(--blue-600);
+      font-weight: 700; font-size: 0.82rem; text-decoration: none;
     }
-    .audit-banner.ok { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid #a7f3d0; }
-    .audit-banner.warn { background: var(--rose-50); color: var(--rose-600); border: 1px solid #fecdd3; }
-    .audit-banner.wait { background: var(--amber-50); color: var(--amber-600); border: 1px solid #fde68a; }
 
     /* ---------- BK-Style Settings Groups & Rows ---------- */
     .settings-group {
@@ -263,7 +254,7 @@
     .switch input:checked + .slider { background: var(--navy-800); }
     .switch input:checked + .slider:before { transform: translateX(20px); }
 
-    /* ---------- Mobile Bottom Navigation Bar (4 Tabs Pinned to Phone Width) ---------- */
+    /* ---------- Mobile Bottom Navigation Bar (Pinned to Phone Width) ---------- */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -307,7 +298,7 @@
       position: absolute;
       top: 4px;
       right: calc(50% - 18px);
-      background: var(--rose-600);
+      background: var(--emerald-600);
       color: #fff;
       font-size: 0.62rem;
       font-weight: 800;
@@ -319,7 +310,6 @@
       padding: 0 4px;
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0;
       max-width: var(--phone-max); margin: 0 auto;
@@ -337,7 +327,7 @@
       font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center;
     }
-    .option-pill-btn.active { border-color: var(--indigo-600); background: #eff6ff; color: var(--indigo-600); }
+    .option-pill-btn.active { border-color: var(--blue-600); background: #eff6ff; color: var(--blue-600); }
 
     .toast {
       position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
@@ -409,6 +399,145 @@
       -webkit-backdrop-filter: blur(14px) saturate(150%);
     }
 
+  
+
+    /* Live Support Agent Handshake & Real-Time Chat */
+    .chat-modal-sheet {
+      width: 100%;
+      background: linear-gradient(168deg, rgba(255, 255, 255, 0.99), rgba(242, 247, 255, 0.96)) !important;
+      color: #091738 !important;
+      border-radius: 24px;
+      padding: 16px;
+      height: 84dvh;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: inset 0 1px 0 #ffffff, 0 18px 44px rgba(15, 37, 87, 0.18) !important;
+    }
+    .agent-status-banner {
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin: 8px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .agent-status-banner.waiting {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    .agent-status-banner.active {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .agent-status-banner.idle {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    .chat-messages-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-bubble {
+      max-width: 84%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+    .chat-bubble.support {
+      align-self: flex-start;
+      background: linear-gradient(155deg, #ffffff, #eef4ff);
+      border: 1px solid #d5e3fa;
+      color: #091738;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .chat-bubble.system {
+      align-self: center;
+      max-width: 94%;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .chat-bubble.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #1d4ed8, #0f2557);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+    }
+    .chat-meta {
+      font-size: 0.68rem;
+      opacity: 0.75;
+      margin-top: 4px;
+      display: block;
+    }
+    .chat-quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 0 8px;
+      flex-shrink: 0;
+    }
+    .chat-quick-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd9f2;
+      background: #f4f8ff;
+      color: #1e40af;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .chat-input-bar input {
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #091738;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .chat-input-bar input:focus { border-color: #2563eb; }
+    .chat-send-btn {
+      padding: 0 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #1d4ed8, #0f2557);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -416,241 +545,240 @@
   <!-- ==================== PIN LOCK SCREEN ==================== -->
   <div id="pinLockOverlay" class="pin-lock-overlay">
     <div class="pin-lock-card">
-      <div class="brand-badge" style="margin:0 auto 12px;">AD</div>
-      <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;">Admin Security PIN</h3>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">Enter your 4-digit PIN to unlock E Admin Console</p>
+      <div class="brand-badge" style="margin:0 auto 12px;">ER</div>
+      <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;" data-i18n="enterPinTitle">Enter App PIN</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock E Provider</p>
       <div class="field">
         <input type="password" id="unlockPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="••••" />
       </div>
-      <button type="button" class="btn-primary" id="unlockPinBtn">Unlock Console</button>
+      <button type="button" class="btn-primary" id="unlockPinBtn" data-i18n="unlockBtn">Unlock</button>
     </div>
   </div>
 
-  <!-- ==================== ADMIN AUTH SCREEN ==================== -->
+  <!-- ==================== PROVIDER AUTH SCREEN ==================== -->
   <section id="authScreen" class="auth-screen">
     <div class="auth-card">
       <div class="brand-row">
-        <div class="brand-badge">AD</div>
+        <div class="brand-badge">ER</div>
         <div>
-          <div class="brand-title">E Platform Admin</div>
-          <div class="brand-sub">Post Shops &amp; Services • Audit &amp; Verify Deliveries</div>
+          <div class="brand-title">E Provider &amp; Rider</div>
+          <div class="brand-sub">Receive &amp; Accept Live Customer Delivery Orders</div>
         </div>
       </div>
 
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabSignIn">Rider Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUp">Register Rider</button>
+      </div>
+
       <form id="authForm">
-        <div class="field">
-          <label for="authName">Admin Name</label>
-          <input type="text" id="authName" placeholder="e.g., E Delivery Admin" />
+        <div class="field" id="nameField" style="display:none;">
+          <label for="authName">Rider / Provider Full Name</label>
+          <input type="text" id="authName" placeholder="e.g., Dawit Tadesse" />
         </div>
         <div class="field">
-          <label for="authEmail">Admin Email Address</label>
-          <input type="email" id="authEmail" required placeholder="admin@ergaadelivery.com" />
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" required placeholder="rider@example.com" />
+        </div>
+        <div class="field" id="phoneField" style="display:none;">
+          <label for="authPhone">Phone Number (Shown to Customer)</label>
+          <input type="tel" id="authPhone" placeholder="+251 9XX XXX XXX" />
+        </div>
+        <div class="field" id="vehicleField" style="display:none;">
+          <label for="authVehicle">Vehicle / Service Type</label>
+          <select id="authVehicle">
+            <option value="Motorbike Courier">Motorbike Courier</option>
+            <option value="Bicycle / E-Bike">Bicycle / E-Bike</option>
+            <option value="Bajaj / Mini Van">Bajaj / Mini Van</option>
+            <option value="Store / Restaurant Dispatcher">Store / Restaurant Dispatcher</option>
+          </select>
         </div>
         <div class="field">
-          <label for="authPassword">Admin Password</label>
+          <label for="authPassword">Password</label>
           <div class="pw-wrap">
             <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" style="padding-right:54px;" />
             <button type="button" class="pw-toggle" id="togglePwBtn">Show</button>
           </div>
         </div>
-        <div style="font-size:0.75rem; color:var(--muted); background:#f1f5f9; padding:8px 10px; border-radius:10px; margin-bottom:10px;">
-          First-time admin sign-in requires a 6-digit approval OTP sent to <strong>bookkeepingledger3@gmail.com</strong>.
-        </div>
-        <button type="submit" class="btn-primary" id="authSubmitBtn">Continue to Admin Console</button>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
       </form>
 
       <div id="otpSection" style="display:none; margin-top:12px;">
         <div class="otp-box">
           <div style="font-size:0.82rem; font-weight:700; color:var(--navy-800); margin-bottom:6px;">
-            Enter 6-Digit Admin Verification Code
+            Enter 6-Digit Email Verification Code
           </div>
           <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;" id="otpHintText">
-            Sent to admin email
+            Sent to your email inbox
           </div>
           <input type="text" id="otpCodeInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
         </div>
-        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Enter Console</button>
+        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Start Receiving Orders</button>
+        <button type="button" class="btn-secondary" id="resendOtpBtn">Resend Verification Code</button>
         <button type="button" class="btn-secondary" id="cancelOtpBtn">Back</button>
       </div>
     </div>
   </section>
 
-  <!-- ==================== MAIN ADMIN CONSOLE ==================== -->
+  <!-- ==================== MAIN PROVIDER APP ==================== -->
   <div id="appShell" class="app-shell">
     <header class="topbar">
       <div class="topbar-row">
-        <div class="role-badge">
-          <span>🛡️</span>
-          <span>E Admin Console</span>
+        <div class="duty-pill" id="toggleDutyBtn">
+          <span class="duty-dot" id="dutyDot"></span>
+          <span id="dutyLabel">Online — Receiving Orders</span>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <button type="button" class="sync-chip" id="agentLiveToggleChip" style="background:rgba(16,185,129,0.28);color:#6ee7b7;border-color:rgba(110,231,183,0.5);">● Agent Live</button>
-          <button type="button" class="sync-chip" id="cloudSyncChip">Synced</button>
-        </div>
+        <button type="button" class="sync-chip" id="cloudSyncChip">Synced</button>
       </div>
     </header>
 
     <main class="container">
-      <!-- Platform KPI Strip -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-val" id="kpiTotalOrders">0</div>
-          <div class="kpi-lbl">Total Orders</div>
+      <!-- Summary KPI Strip -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statNewCount">0</div>
+          <div class="stat-lbl" data-i18n="statAvailable">Incoming</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-val" id="kpiDisputedCount" style="color:var(--rose-600);">0</div>
-          <div class="kpi-lbl">To Audit / Dispute</div>
+        <div class="stat-box">
+          <div class="stat-val" id="statActiveCount">0</div>
+          <div class="stat-lbl" data-i18n="statActive">My Active</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-val" id="kpiGrossVolume">0 ETB</div>
-          <div class="kpi-lbl">Gross Volume</div>
+        <div class="stat-box">
+          <div class="stat-val" id="statEarnedVal">0 ETB</div>
+          <div class="stat-lbl" data-i18n="statEarned">Delivered</div>
         </div>
       </div>
 
-      <!-- TAB 1: TRACE ORDERS & AUDIT DELIVERY RECEIPT -->
-      <section id="tab-orders" class="tab-panel active">
+      <!-- TAB 1: INCOMING BROADCAST ORDERS -->
+      <section id="tab-incoming" class="tab-panel active">
         <div class="sec-head">
-          <h3>Trace Orders &amp; Delivery Audit</h3>
-          <button type="button" id="refreshAllBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Sync Now</button>
+          <h3 data-i18n="incomingRequests">New Customer Requests</h3>
+          <button type="button" id="refreshFeedBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Check Now</button>
         </div>
-
-        <div class="filter-strip" id="orderFilterStrip">
-          <button type="button" class="chip-btn active" data-filter="all">All Orders</button>
-          <button type="button" class="chip-btn" data-filter="delivered">Delivered (Audit)</button>
-          <button type="button" class="chip-btn" data-filter="disputed">Not Received / Dispute</button>
-          <button type="button" class="chip-btn" data-filter="active">In Transit</button>
-          <button type="button" class="chip-btn" data-filter="pending">Pending</button>
-        </div>
-
-        <div id="adminOrdersContainer"></div>
+        <div id="incomingOrdersContainer"></div>
       </section>
 
-      <!-- TAB 2: POST ITEMS FOR SHOPS & SERVICES (Syncs to ergaa_catalog_feed) -->
-      <section id="tab-catalog" class="tab-panel">
+      <!-- TAB 2: MY ACTIVE DELIVERIES -->
+      <section id="tab-active" class="tab-panel">
         <div class="sec-head">
-          <h3>Post Shop &amp; Service Items</h3>
-          <span style="font-size:0.75rem; color:var(--muted);" id="catalogCountLabel">4 shops</span>
+          <h3 data-i18n="activeDeliveries">My Active Deliveries</h3>
+          <span style="font-size:0.78rem; color:var(--muted);" id="activeRiderNameLabel">Rider</span>
         </div>
-
-        <div class="btn-grid-2" style="margin-top:0; margin-bottom:12px;">
-          <button type="button" class="btn-primary" id="addStoreModalBtn" style="padding:11px;">+ Post Shop / Service</button>
-          <button type="button" class="btn-emerald" id="publishCatalogBtn" style="padding:11px;">☁️ Publish Live to App</button>
-        </div>
-
-        <div id="catalogAdminContainer"></div>
+        <div id="activeOrdersContainer"></div>
       </section>
 
-      <!-- TAB 3: DIRECT MESSAGES (SEPARATED FROM ORDERS & CLOUD) -->
-      <section id="tab-messages" class="tab-panel">
-        <div class="card" style="padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(135deg,#ecfdf5,#eff6ff); border:1.5px solid #a7f3d0;">
-          <div>
-            <div style="font-size:0.88rem; font-weight:800; color:#065f46;" id="agentLiveBannerTitle">🟢 Support Agent Status: LIVE</div>
-            <div style="font-size:0.74rem; color:#047857;" id="agentLiveBannerSub">Customers &amp; riders see Agent is live. Tap Accept to start talking.</div>
-          </div>
-          <button type="button" id="toggleAgentLiveBtn" class="btn-primary" style="width:auto; padding:8px 13px; font-size:0.78rem; background:#059669;">Go Offline</button>
-        </div>
-
+      <!-- TAB 3: COMPLETED HISTORY & EARNINGS -->
+      <section id="tab-history" class="tab-panel">
         <div class="sec-head">
-          <h3>💬 Direct Messages (Customers &amp; Riders)</h3>
-          <button type="button" id="refreshChatsBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Refresh</button>
+          <h3 data-i18n="completedDeliveries">Completed Deliveries</h3>
+          <span style="font-size:0.78rem; font-weight:700; color:var(--emerald-600);" id="historyTotalLabel">0.00 ETB</span>
         </div>
-        <div style="display:flex; gap:6px; margin-bottom:10px;" id="chatRoleFilterBar">
-          <button type="button" class="chip-btn active" data-chat-role="all">All Messages</button>
-          <button type="button" class="chip-btn" data-chat-role="customer">Customers</button>
-          <button type="button" class="chip-btn" data-chat-role="provider">Riders</button>
-        </div>
-        <div id="adminChatThreadsContainer" style="margin-bottom:16px;"></div>
+        <div id="historyOrdersContainer"></div>
       </section>
 
-      <!-- TAB 4: PAYMENT ACCOUNTS, CLOUD DATABASE & EMAILJS -->
-      <section id="tab-cloud" class="tab-panel">
+      <!-- TAB 3.5: RIDER BALANCE (70% DELIVERY FEE) & TELEBIRR WITHDRAWAL -->
+      <section id="tab-balance" class="tab-panel">
         <div class="sec-head">
-          <h3>💳 Customer Checkout Payment Accounts</h3>
-          <span style="font-size:0.74rem; color:var(--muted);">Live in Customer App</span>
-        </div>
-        <div class="card">
-          <div class="field">
-            <label for="adminTelebirrNumInput">Telebirr Number</label>
-            <input type="text" id="adminTelebirrNumInput" placeholder="+251 902 682 361" />
-          </div>
-          <div class="field">
-            <label for="adminTelebirrNameInput">Telebirr Account Name</label>
-            <input type="text" id="adminTelebirrNameInput" placeholder="E Delivery" />
-          </div>
-          <div class="field">
-            <label for="adminCbeAccInput">CBE Account Number</label>
-            <input type="text" id="adminCbeAccInput" placeholder="1000482917365" />
-          </div>
-          <div class="field">
-            <label for="adminCbeNameInput">CBE Account Holder Name</label>
-            <input type="text" id="adminCbeNameInput" placeholder="E Delivery" />
-          </div>
-          <button type="button" class="btn-primary" id="savePaymentAccountsBtn">Save &amp; Sync Payment Info</button>
+          <h3>Rider Earnings &amp; Balance</h3>
+          <span style="font-size:0.75rem; font-weight:800; color:var(--emerald-600);">70% Delivery Share</span>
         </div>
 
-        <div class="sec-head">
-          <h3>Support &amp; EmailJS Resolution</h3>
-          <span style="font-size:0.74rem; color:var(--muted);"><code>service_44bl0ou</code></span>
+        <div class="order-card" style="background:linear-gradient(135deg,#0f2557,#1d4ed8); color:#ffffff; border:none;">
+          <div style="font-size:0.76rem; font-weight:700; opacity:0.86; text-transform:uppercase; letter-spacing:0.04em;">Available Withdrawable Balance</div>
+          <div style="font-size:1.75rem; font-weight:800; margin:6px 0;" id="riderAvailableBalanceVal">0.00 ETB</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.18); font-size:0.78rem;">
+            <div>
+              <div style="opacity:0.8;">Total Earned (70% Fee)</div>
+              <strong style="font-size:0.94rem;" id="riderTotalEarnedShareVal">0.00 ETB</strong>
+            </div>
+            <div>
+              <div style="opacity:0.8;">Total Withdrawn</div>
+              <strong style="font-size:0.94rem;" id="riderTotalWithdrawnVal">0.00 ETB</strong>
+            </div>
+          </div>
         </div>
 
-        <div class="card">
+        <div class="order-card">
+          <div style="font-size:0.94rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;">💸 Withdraw to Telebirr</div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">Enter your Telebirr number and withdrawal amount from your 70% delivery fee earnings.</div>
           <div class="field">
-            <label for="supRecipientEmail">Customer or Rider Email</label>
-            <input type="email" id="supRecipientEmail" placeholder="user@example.com" />
+            <label for="withdrawTelebirrPhone">Telebirr Phone Number</label>
+            <input type="tel" id="withdrawTelebirrPhone" placeholder="09XXXXXXXX or +251 9XX XXX XXX" />
           </div>
           <div class="field">
-            <label for="supRecipientName">Recipient Name</label>
-            <input type="text" id="supRecipientName" placeholder="Name" />
+            <label for="withdrawTelebirrName">Telebirr Account Name</label>
+            <input type="text" id="withdrawTelebirrName" placeholder="Full Name on Telebirr" />
           </div>
           <div class="field">
-            <label for="supMessageCode">Audit / Resolution Reference Code</label>
-            <input type="text" id="supMessageCode" placeholder="e.g., AUDIT-ERG-283507-RESOLVED" />
+            <label for="withdrawAmountInput">Withdrawal Amount (ETB)</label>
+            <input type="number" id="withdrawAmountInput" min="10" step="1" placeholder="e.g., 250" />
           </div>
-          <button type="button" class="btn-primary" id="sendSupportEmailBtn">Send Email via EmailJS</button>
+          <button type="button" class="btn-accept" id="submitTelebirrWithdrawBtn">Withdraw via Telebirr</button>
         </div>
 
-        <div class="sec-head">
-          <h3>Supabase Rows (<code>ergaa-delivery_user_data</code>)</h3>
-          <button type="button" id="reloadDbRowsBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Reload</button>
+        <div class="sec-head" style="margin-top:14px;">
+          <h3>Withdrawal History</h3>
+          <span style="font-size:0.74rem; color:var(--muted);" id="withdrawCountLabel">0 requests</span>
         </div>
-        <div class="card" style="padding:10px 12px;">
-          <input type="search" id="dbSearchInput" placeholder="Filter keys (ergaa_customer:, ergaa_provider:, ergaa_orders_feed)..." style="width:100%;border:none;outline:none;font-size:0.85rem;background:transparent;" />
-        </div>
-        <div id="dbRowsContainer"></div>
+        <div id="riderWithdrawalsList"></div>
       </section>
 
-      <!-- TAB 4: SETTINGS (Matches BK Ledger / Customer / Provider Settings) -->
+      <!-- TAB 4: FULL SETTINGS -->
       <section id="tab-settings" class="tab-panel">
         <div class="settings-group">
-          <div class="settings-group-label">PLATFORM OWNER PROFILE</div>
-          <div style="font-size:0.84rem; color:var(--text); display:grid; gap:4px;">
-            <div><strong>Admin:</strong> <span id="adminProfileName">Owner</span></div>
-            <div><strong>Email:</strong> <span id="adminProfileEmail">-</span></div>
-            <div><strong>Cloud Feed:</strong> <code>ergaa_orders_feed</code> &amp; <code>ergaa_catalog_feed</code></div>
+          <div class="settings-group-label" data-i18n="providerProfileSec">RIDER &amp; DISPATCH PROFILE</div>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:1rem; font-weight:800; color:var(--navy-900);" id="profileName">Provider</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="profileEmail">rider@example.com</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="profilePhone">+251 ---</div>
           </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="providerZoneInput">Operating City / Zone</label>
+            <input type="text" id="providerZoneInput" placeholder="Enter city/zone or tap Use Live GPS (leave 'All Zones' for everywhere)" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <button type="button" id="riderUseLiveGpsBtn" style="width:100%;padding:9px 10px;border-radius:12px;border:1.5px solid #a7f3d0;background:linear-gradient(155deg,#ecfdf5,#d1fae5);color:#065f46;font-weight:800;font-size:0.8rem;cursor:pointer;">🛰️ Use Live GPS</button>
+            <button type="button" id="riderAllZonesBtn" style="width:100%;padding:9px 10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f2557;font-weight:800;font-size:0.8rem;cursor:pointer;">🌍 All Zones</button>
+          </div>
+          <div id="riderGpsStatusText" style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;"></div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="providerPhoneInput">Contact Phone for Customers</label>
+            <input type="tel" id="providerPhoneInput" placeholder="+251 9XX XXX XXX" />
+          </div>
+          <button type="button" class="btn-primary" id="saveProviderProfileBtn" style="padding:11px;">Save Rider Details</button>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label">ACCOUNT</div>
+          <div class="settings-group-label" data-i18n="accountSec">ACCOUNT</div>
           <div class="settings-row" id="signOutRow">
             <div class="settings-left">
               <div class="settings-icon danger">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               </div>
-              <span class="settings-name danger">Sign Out / Switch Admin</span>
+              <span class="settings-name danger" data-i18n="signOutSwitch">Sign Out / Switch User</span>
             </div>
             <span class="settings-right">›</span>
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label">SETTINGS</div>
+          <div class="settings-group-label" data-i18n="settingsSec">SETTINGS</div>
+          <div class="settings-row" id="languageRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="language">Language</span>
+            </div>
+            <span class="settings-right"><span id="languageVal">English</span> ›</span>
+          </div>
+
           <div class="settings-row" id="currencyRow">
             <div class="settings-left">
               <div class="settings-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
               </div>
-              <span class="settings-name">Currency</span>
+              <span class="settings-name" data-i18n="currency">Currency</span>
             </div>
             <span class="settings-right"><span id="currencyVal">ETB</span> ›</span>
           </div>
@@ -660,104 +788,149 @@
               <div class="settings-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
               </div>
-              <span class="settings-name">Text Size</span>
+              <span class="settings-name" data-i18n="textSize">Text Size</span>
             </div>
             <span class="settings-right"><span id="textSizeVal">Medium</span> ›</span>
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label">PREFERENCES</div>
+          <div class="settings-group-label" data-i18n="preferencesSec">PREFERENCES</div>
           <div class="settings-row">
             <div class="settings-left">
               <div class="settings-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               </div>
-              <span class="settings-name">Use Ethiopian Calendar</span>
+              <span class="settings-name" data-i18n="ethCalendar">Use Ethiopian Calendar</span>
             </div>
             <label class="switch">
               <input type="checkbox" id="ethCalendarToggle">
               <span class="slider"></span>
             </label>
           </div>
-        </div>
 
-        <div class="settings-group">
-          <div class="settings-group-label">DATA MANAGEMENT</div>
-          <div class="settings-row" id="exportAllCsvRow">
+          <div class="settings-row">
             <div class="settings-left">
               <div class="settings-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               </div>
-              <span class="settings-name">Backup Audit Ledger (.csv)</span>
+              <span class="settings-name" data-i18n="notifications">Notifications</span>
             </div>
-            <span class="settings-right">›</span>
+            <label class="switch">
+              <input type="checkbox" id="pushToggle">
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label">SECURITY</div>
+          <div class="settings-group-label" data-i18n="dataMgmtSec">DATA MANAGEMENT</div>
+          <div class="settings-row" id="backupCsvRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="backupCsv">Backup Data (.csv)</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+
+          <div class="settings-row" id="restoreCsvRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="restoreCsv">Restore Data (.csv)</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="securitySec">SECURITY</div>
           <div class="settings-row" id="pinLockRow">
             <div class="settings-left">
               <div class="settings-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </div>
-              <span class="settings-name">Set up PIN Lock</span>
+              <span class="settings-name" data-i18n="pinLock">Set up PIN Lock</span>
             </div>
             <span class="settings-right"><span id="pinStatusVal">Off</span> ›</span>
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label">APP</div>
+          <div class="settings-group-label" data-i18n="supportSec">SUPPORT TEAM</div>
+          <div class="settings-row" id="directSupportChatRow">
+            <div class="settings-left">
+              <div class="settings-icon" style="background:#d1fae5;color:#047857;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="directMessage">Direct Message</span>
+            </div>
+            <span class="settings-right"><span id="settingsAgentLivePill" style="padding:3px 9px;border-radius:999px;font-size:0.72rem;font-weight:800;background:#d1fae5;color:#065f46;">Chat</span> ›</span>
+          </div>
+          <div class="settings-row" id="emailSupportRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="emailSupport">Email Support</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="appSec">APP</div>
           <div class="settings-row" id="checkUpdateRow">
             <div class="settings-left">
               <div class="settings-icon" style="background:linear-gradient(135deg,#6ee7b7,#059669);color:#ffffff;border:none;box-shadow:0 4px 10px rgba(16,185,129,0.28);">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7"/><polyline points="9 11.5 12 14.5 15 11.5"/></svg>
               </div>
-              <span class="settings-name">Check for Updates</span>
+              <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v13</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v14</span> ›</span>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Mobile Bottom Navigation (4 Tabs Pinned to 480px Phone Frame) -->
+    <!-- Mobile Bottom Navigation -->
     <nav class="bottom-nav">
-      <button type="button" class="nav-btn active" data-tab="orders">
+      <button type="button" class="nav-btn active" data-tab="incoming">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span data-i18n="navIncoming">Requests</span>
+        <span class="nav-badge" id="incomingBadge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h3l2 5h-5V6zM5.5 15L9 9h6v8.5H8"/></svg>
+        <span data-i18n="navActive">Active</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="history">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Orders</span>
-        <span class="nav-badge" id="disputeBadge" style="display:none;">0</span>
+        <span data-i18n="navHistory">History</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="messages">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>Messages</span>
-        <span class="nav-badge" id="unreadChatBadge" style="display:none;">0</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="catalog">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span>Post Items</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="cloud">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-        <span>Cloud &amp; Pay</span>
+      <button type="button" class="nav-btn" data-tab="balance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span data-i18n="navBalance">Balance</span>
       </button>
       <button type="button" class="nav-btn" data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Settings</span>
+        <span data-i18n="navSettings">Settings</span>
       </button>
     </nav>
   </div>
 
-  <!-- ==================== MODAL SHEET ==================== -->
-  <div class="modal-backdrop" id="adminModal">
+  <!-- ==================== SETTINGS PICKER MODAL ==================== -->
+  <div class="modal-backdrop" id="settingsModal">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.02rem; font-weight:800;" id="adminModalTitle">Modal</h3>
-        <button type="button" id="closeAdminModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+        <h3 style="font-size:1.02rem; font-weight:800;" id="settingsModalTitle">Select Option</h3>
+        <button type="button" id="closeSettingsModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
       </div>
-      <div id="adminModalBody"></div>
+      <div id="settingsModalBody"></div>
     </div>
   </div>
 
@@ -770,6 +943,34 @@
         <button type="button" id="closeLiquidSelectBtn" style="border:none;background:#eef2f7;color:#0f2557;width:30px;height:30px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <div id="liquidSelectBody" style="display:grid; gap:2px;"></div>
+    </div>
+  </div>
+
+  
+
+  <!-- ==================== DIRECT SUPPORT CHAT MODAL ==================== -->
+  <div class="modal-backdrop" id="supportChatBackdrop" style="z-index: 125;">
+    <div class="chat-modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid #e2e8f0; flex-shrink:0;">
+        <div>
+          <h3 style="font-size:1.04rem; font-weight:800; color:#091738;" id="supportChatTitle">Direct Message to Support Team</h3>
+          <div style="font-size:0.75rem; font-weight:800; color:#059669;" id="agentPresenceIndicator">● Checking E Delivery Support status...</div>
+        </div>
+        <button type="button" id="closeSupportChatBtn" style="border:none;background:#eef2f7;color:#0f2557;width:32px;height:32px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div class="agent-status-banner idle" id="chatHandshakeBanner">
+        <span id="chatHandshakeText">Ask a question, share a suggestion, or send a recommendation.</span>
+      </div>
+      <div class="chat-messages-box" id="supportChatMessages"></div>
+      <div class="chat-quick-chips" id="supportQuickChips">
+        <button type="button" class="chat-quick-chip" data-chat-topic="Question">❓ Ask a Question</button>
+        <button type="button" class="chat-quick-chip" data-chat-topic="Suggestion">💡 Share a Suggestion</button>
+        <button type="button" class="chat-quick-chip" data-chat-topic="Recommendation">⭐ Recommendation</button>
+      </div>
+      <form class="chat-input-bar" id="supportChatForm">
+        <input type="text" id="supportChatInput" placeholder="Write your question, suggestion, or recommendation..." autocomplete="off" />
+        <button type="submit" class="chat-send-btn">Send</button>
+      </form>
     </div>
   </div>
 
@@ -983,64 +1184,53 @@
       await cloudUpsertRow(ORDER_PREFIX + orderObj.id, orderObj);
     }
 
-    const DEFAULT_CATALOG = [
-      {
-        id: 'st_rift_grill',
-        name: 'Rift Valley Kitchen & Grill',
-        category: 'Food',
-        eta: '25–35 min',
-        rating: '4.9',
-        fee: 60,
-        active: true,
-        items: [
-          { id: 'itm_tibs', name: 'Special Beef Tibs + Injera', desc: 'Sizzling pan-fried beef with awaze & salad', price: 420 },
-          { id: 'itm_beyaynet', name: 'Fasting Beyaynetu Platter', desc: 'Lentils, shiro, gomen, beetroot & injera', price: 240 },
-          { id: 'itm_burger', name: 'Double Cheese Burger & Fries', desc: 'Grilled patty, cheddar, crispy fries', price: 360 }
-        ]
+    const I18N = {
+      en: {
+        label: 'English',
+        navIncoming: 'Requests', navActive: 'Active', navHistory: 'History', navBalance: 'Balance', navSettings: 'Settings',
+        statAvailable: 'Incoming', statActive: 'My Active', statEarned: 'Delivered',
+        incomingRequests: 'New Customer Requests', activeDeliveries: 'My Active Deliveries', completedDeliveries: 'Completed Deliveries',
+        providerProfileSec: 'RIDER & DISPATCH PROFILE', accountSec: 'ACCOUNT',
+        signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
+        language: 'Language', currency: 'Currency', textSize: 'Text Size',
+        preferencesSec: 'PREFERENCES', ethCalendar: 'Use Ethiopian Calendar',
+        notifications: 'Notifications',
+        dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
+        securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
+        supportSec: 'SUPPORT TEAM', directMessage: 'Direct Message', emailSupport: 'Email Support', appSec: 'APP', checkForUpdates: 'Check for Updates',
+        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock E Provider', unlockBtn: 'Unlock'
       },
-      {
-        id: 'st_adama_mart',
-        name: 'Adama Fresh Supermarket',
-        category: 'Groceries',
-        eta: '20–30 min',
-        rating: '4.8',
-        fee: 50,
-        active: true,
-        items: [
-          { id: 'itm_oil', name: 'Sunflower Cooking Oil (3L)', desc: 'Pure fortified cooking oil bottle', price: 690 },
-          { id: 'itm_sugar', name: 'White Sugar (2 kg Pack)', desc: 'Fine granulated household sugar', price: 230 },
-          { id: 'itm_water', name: 'Bottled Mineral Water (6 × 1L)', desc: 'Sealed pack of 6 bottles', price: 180 }
-        ]
+      om: {
+        label: 'Afaan Oromoo',
+        navIncoming: 'Gaaffii', navActive: 'Hojii Irra', navHistory: 'Seenaa', navBalance: 'Baalaansii', navSettings: 'Qindaa\'ina',
+        statAvailable: 'Haaraa', statActive: 'Hojii Irra', statEarned: 'Xumurame',
+        incomingRequests: 'Ajajawwan Haaraa Dhufan', activeDeliveries: 'Geessaawwan Hojii Irra Jiran', completedDeliveries: 'Geessaawwan Xumuraman',
+        providerProfileSec: 'ODEFFANNOO KONKOLAACHISAA', accountSec: 'HERREGA',
+        signOutSwitch: 'Ba\'i / Fayyadamaa Jijjiiri', settingsSec: 'QINDAA\'INA',
+        language: 'Afaan', currency: 'Maallaqa', textSize: 'Guddina Barreeffamaa',
+        preferencesSec: 'FILANNOOWWAN', ethCalendar: 'Kalaandarii Itoophiyaa Fayyadami',
+        notifications: 'Beeksisa',
+        dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
+        securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
+        supportSec: 'GARGAARSA', directMessage: 'E Kallattii', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
+        enterPinTitle: 'PIN Galchi', enterPinSub: 'E Provider banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
       },
-      {
-        id: 'st_care_pharm',
-        name: 'Bole Community Pharmacy',
-        category: 'Pharmacy',
-        eta: '15–25 min',
-        rating: '4.9',
-        fee: 55,
-        active: true,
-        items: [
-          { id: 'itm_para', name: 'Paracetamol 500mg (Strip of 10)', desc: 'Pain & fever relief tablets', price: 65 },
-          { id: 'itm_vitc', name: 'Vitamin C + Zinc Effervescent', desc: '20 tablets immune support tube', price: 340 },
-          { id: 'itm_firstaid', name: 'First Aid Bandage & Antiseptic Kit', desc: 'Sterile gauze, tape & povidone', price: 290 }
-        ]
-      },
-      {
-        id: 'st_copy_hub',
-        name: 'Digital Copy & Print Express',
-        category: 'Copy & Print',
-        eta: '20–30 min',
-        rating: '5.0',
-        fee: 50,
-        active: true,
-        items: [
-          { id: 'itm_fayda_card', name: 'Fayda ID CR80 PVC Card Print', desc: 'Wallet-size laminated double-sided print', price: 120 },
-          { id: 'itm_doc_bind', name: 'Spiral Document Print & Binding (50p)', desc: 'A4 crisp laser print + clear cover', price: 260 },
-          { id: 'itm_usb_c', name: 'Fast Type-C Braided Cable (1.5m)', desc: 'High-speed charging & data cable', price: 320 }
-        ]
+      am: {
+        label: 'አማርኛ',
+        navIncoming: 'ትዕዛዞች', navActive: 'በሂደት ላይ', navHistory: 'ታሪክ', navBalance: 'ቀሪ ሂሳብ', navSettings: 'ቅንብሮች',
+        statAvailable: 'አዲስ', statActive: 'በሂደት ላይ', statEarned: 'የተጠናቀቀ',
+        incomingRequests: 'አዲስ የደንበኛ ትዕዛዞች', activeDeliveries: 'በመድረስ ላይ ያሉ ትዕዛዞች', completedDeliveries: 'የተጠናቀቁ ትዕዛዞች',
+        providerProfileSec: 'የአቅራቢ መገለጫ', accountSec: 'መለያ',
+        signOutSwitch: 'ውጣ / ተጠቃሚ ቀይር', settingsSec: 'ቅንብሮች',
+        language: 'ቋንቋ', currency: 'ምንዛሬ', textSize: 'የጽሑፍ መጠን',
+        preferencesSec: 'ምርጫዎች', ethCalendar: 'የኢትዮጵያ የቀን መቁጠሪያ ተጠቀም',
+        notifications: 'ማሳወቂያዎች',
+        dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
+        securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
+        supportSec: 'የድጋፍ ቡድን', directMessage: 'ቀጥታ መልዕክት', emailSupport: 'የኢሜይል ድጋፍ', appSec: 'መተግበሪያ', checkForUpdates: 'ዝማኔዎችን ይፈትሹ',
+        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'E Provider ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
       }
-    ];
+    };
 
     const CURRENCY_RATES = {
       ETB: { symbol: 'ETB', rate: 1 },
@@ -1048,34 +1238,58 @@
       EUR: { symbol: 'EUR', rate: 1 / 140 }
     };
 
-    const STORAGE_KEY = 'ergaa_delivery_admin_v2';
+    // =========================================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'ergaa_delivery_provider_v3';
+    const ACCOUNTS_KEY = 'ergaa_provider_accounts_v1';
+
     let state = {
-      admin: null,
-      orders: [],
-      catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
-      dbRows: [],
-      orderFilter: 'all',
+      user: null,
+      online: true,
+      zone: 'All Zones',
+      feedOrders: [],
       settings: {
+        language: 'en',
         currency: 'ETB',
         textSize: 'Medium',
         ethCalendar: true,
+        pushEnabled: true,
         pinCode: ''
       }
     };
+
+    let knownPendingIds = new Set();
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved && typeof saved === 'object') {
         state = Object.assign(state, saved);
-        if (!Array.isArray(state.catalog) || !state.catalog.length) {
-          state.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
-        }
-        state.settings = Object.assign({ currency: 'ETB', textSize: 'Medium', ethCalendar: true, pinCode: '' }, saved.settings || {});
+        state.settings = Object.assign({
+          language: 'en',
+          currency: 'ETB',
+          textSize: 'Medium',
+          ethCalendar: true,
+          pushEnabled: true,
+          pinCode: ''
+        }, saved.settings || {});
       }
     } catch (_) {}
 
     function saveLocal() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function getLocalAccounts() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+
+    function saveLocalAccount(email, record) {
+      try {
+        const db = getLocalAccounts();
+        db[email] = record;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
+      } catch (_) {}
     }
 
     function showToast(msg) {
@@ -1086,9 +1300,10 @@
       el._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    function money(etb) {
+    function money(etbAmount) {
       const cur = CURRENCY_RATES[state.settings.currency] || CURRENCY_RATES.ETB;
-      return (Number(etb || 0) * cur.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur.symbol;
+      const converted = Number(etbAmount || 0) * cur.rate;
+      return converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur.symbol;
     }
 
     function toEthiopianDateTime(ts) {
@@ -1117,49 +1332,57 @@
     }
 
     function applySettingsUI() {
+      const lang = I18N[state.settings.language] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (lang[key]) el.textContent = lang[key];
+      });
+
       const scaleMap = { Small: '0.98', Medium: '1.07', Large: '1.16' };
       document.documentElement.style.setProperty('--app-scale', scaleMap[state.settings.textSize] || '1.07');
+
+      document.getElementById('languageVal').textContent = lang.label;
       document.getElementById('currencyVal').textContent = state.settings.currency;
       document.getElementById('textSizeVal').textContent = state.settings.textSize;
       document.getElementById('ethCalendarToggle').checked = Boolean(state.settings.ethCalendar);
-      document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
+      document.getElementById('pushToggle').checked = Boolean(state.settings.pushEnabled);
+document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
+
+      const dot = document.getElementById('dutyDot');
+      const lbl = document.getElementById('dutyLabel');
+      dot.classList.toggle('off', !state.online);
+      lbl.textContent = state.online ? 'Online — Receiving Orders' : 'Offline — Paused';
     }
 
     // =========================================================================
-    // SUPABASE ADMIN REST API
+    // SUPABASE REST SYNC (Reads Customer Orders & Pushes Rider Status Updates)
     // =========================================================================
 
 
 
-
-
-
-    async function refreshPlatformData(silent = true) {
-      if (!state.admin) return;
+    async function pollOrdersFeed(silent = true) {
+      if (!state.user) return;
       const chip = document.getElementById('cloudSyncChip');
       try {
-        const [allOrders, catalogPayload, allRows] = await Promise.all([
-          cloudFetchAllOrders(),
-          cloudGetRow(CATALOG_FEED_KEY).catch(() => null),
-          cloudListAllRows().catch(() => [])
-        ]);
+        const remoteOrders = await cloudFetchAllOrders();
 
-        state.orders = allOrders;
-        if (catalogPayload && Array.isArray(catalogPayload.stores) && catalogPayload.stores.length) {
-          state.catalog = catalogPayload.stores;
-        }
-        if (Array.isArray(allRows)) {
-          state.dbRows = allRows;
-        }
+        remoteOrders.forEach(o => {
+          if (o && o.status === 'pending' && !knownPendingIds.has(o.id)) {
+            knownPendingIds.add(o.id);
+            if (state.online && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
+              try {
+                new Notification('New E Delivery Request!', {
+                  body: `${o.id} • ${o.address} (${money(o.total)})`
+                });
+              } catch (_) {}
+            }
+          }
+        });
 
+        state.feedOrders = remoteOrders;
         lastSyncError = '';
         saveLocal();
-        renderKpis();
-        renderAdminOrders();
-        renderCatalogAdmin();
-        renderDbRows();
-        renderAdminChatThreads();
-        populateAdminPaymentAccountInputs();
+        renderAllBoards();
 
         if (chip) {
           chip.textContent = 'Synced';
@@ -1178,659 +1401,359 @@
       }
     }
 
-    // =========================================================================
-    // KPI & DELIVERY TRACE / RECEIPT AUDIT ENGINE
-    // =========================================================================
-    function renderKpis() {
-      const total = state.orders.length;
-      const disputes = state.orders.filter(o => o && (o.disputed || o.customerClaimNotReceived || o.status === 'disputed')).length;
-      const gross = state.orders.filter(o => o && o.status !== 'cancelled').reduce((s, o) => s + Number(o.total || 0), 0);
-
-      document.getElementById('kpiTotalOrders').textContent = total;
-      document.getElementById('kpiDisputedCount').textContent = disputes;
-      document.getElementById('kpiGrossVolume').textContent = money(gross);
-
-      const badge = document.getElementById('disputeBadge');
-      badge.style.display = disputes > 0 ? 'grid' : 'none';
-      badge.textContent = disputes;
-    }
-
-    async function adminUpdateOrder(orderId, updaterFn, toastMsg) {
+    async function updateOrderStatusInCloud(orderId, newStatus) {
+      if (!state.user) return;
       try {
+        // Read latest atomic order row directly from Supabase
         let target = await cloudGetRow(ORDER_PREFIX + orderId).catch(() => null);
-        if (!target) target = state.orders.find(o => o && o.id === orderId);
-        if (!target) return;
+        if (!target) {
+          target = state.feedOrders.find(o => o && o.id === orderId);
+        }
+        if (!target) {
+          showToast('Order not found in cloud');
+          return;
+        }
 
-        updaterFn(target);
+        if (newStatus === 'accepted' && target.status !== 'pending' && target.providerEmail !== state.user.email) {
+          showToast('Another rider already accepted this order');
+          await pollOrdersFeed(true);
+      refreshAgentPresenceOnly();
+          return;
+        }
+
+        target.status = newStatus;
+        target.providerEmail = state.user.email;
+        target.providerName = state.user.name;
+        target.providerPhone = state.user.phone;
         target.updatedAt = Date.now();
 
         await cloudSaveSingleOrder(target);
 
-        const idx = state.orders.findIndex(o => o && o.id === orderId);
-        if (idx !== -1) state.orders[idx] = target;
-        else state.orders.unshift(target);
+        const idx = state.feedOrders.findIndex(o => o && o.id === orderId);
+        if (idx !== -1) state.feedOrders[idx] = target;
+        else state.feedOrders.unshift(target);
 
         saveLocal();
-        renderKpis();
-        renderAdminOrders();
-        showToast(toastMsg || 'Order audit updated');
-      } catch (err) {
-        showToast('Sync error: ' + (err && err.message ? err.message : 'failed'));
-      }
-    }
+        renderAllBoards();
 
-    function renderAdminOrders() {
-      const wrap = document.getElementById('adminOrdersContainer');
-      const f = state.orderFilter;
-      const list = state.orders.filter(o => {
-        if (!o) return false;
-        if (f === 'all') return true;
-        if (f === 'delivered') return o.status === 'delivered';
-        if (f === 'disputed') return o.disputed || o.customerClaimNotReceived || o.status === 'disputed';
-        if (f === 'active') return ['accepted', 'picked_up', 'on_the_way'].includes(o.status);
-        if (f === 'pending') return o.status === 'pending';
-        return true;
-      });
-
-      if (!list.length) {
-        wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:26px;">No orders in this filter.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = list.map(o => {
-        const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
-        const isDisputed = Boolean(o.disputed || o.customerClaimNotReceived || o.status === 'disputed');
-        const stCls = isDisputed ? 'st-disputed' : ('st-' + (o.status || 'pending'));
-        const stLabel = isDisputed ? 'NOT RECEIVED / DISPUTE' : (o.status || 'pending').replace('_', ' ');
-
-        let auditBanner = '';
-        if (isDisputed) {
-          auditBanner = `<div class="audit-banner warn">⚠️ Delivery Dispute: ${o.disputeNote || 'Rider marked delivered, customer reported not received — verify with both parties.'}</div>`;
-        } else if (o.adminDeliveryConfirmed) {
-          auditBanner = `<div class="audit-banner ok">✅ Admin Audited &amp; Confirmed Received by Customer${o.auditNote ? ' — ' + o.auditNote : ''}</div>`;
-        } else if (o.status === 'delivered') {
-          auditBanner = `<div class="audit-banner wait">🔎 Rider Marked Delivered — Pending Admin &amp; Customer Receipt Verification</div>`;
-        }
-
-        const isExp = Boolean(window.__expandedAdminReceipts && window.__expandedAdminReceipts[o.id]);
-        return `
-          <div class="card ${isDisputed ? 'dispute-alert' : (o.adminDeliveryConfirmed ? 'verified-ok' : '')}" style="padding:13px 15px;">
-            <div data-admin-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span style="font-size:0.9rem; color:var(--blue-600); font-weight:800;">🧾</span>
-                <strong style="font-size:0.98rem; color:var(--navy-900); letter-spacing:0.02em;">${o.id}</strong>
-              </div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span class="status-pill ${stCls}">${stLabel}</span>
-                <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
-              </div>
-            </div>
-
-            <div style="display:${isExp ? 'block' : 'none'}; margin-top:11px; padding-top:11px; border-top:1px solid #e2e8f0;">
-              <div style="font-size:0.73rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
-              <div style="display:flex;gap:6px;overflow-x:auto;margin-top:4px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:44px;height:44px;border-radius:9px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
-              <div style="font-size:0.85rem; font-weight:700; margin-top:6px;">${itemsSummary}</div>
-
-              <div class="meta-box">
-                <div>👤 <strong>Customer:</strong> ${o.customerName || '-'} • <a href="tel:${o.customerPhone || ''}" style="color:var(--blue-600);font-weight:700;text-decoration:none;">📞 ${o.customerPhone || '-'}</a></div>
-                <div>📍 <strong>Drop-off:</strong> ${o.address} ${o.city ? '(' + o.city + ')' : ''}</div>
-                <div>🛵 <strong>Rider:</strong> ${o.providerName ? `${o.providerName} • <a href="tel:${o.providerPhone || ''}" style="color:var(--blue-600);font-weight:700;text-decoration:none;">📞 ${o.providerPhone || ''}</a>` : 'Waiting for Rider'} • 🔐 PIN: <strong>${o.handoverPin || '----'}</strong></div>
-                <div>💳 <strong>Payment:</strong> ${o.paymentMethod}${o.paymentRef ? ' • Ref: ' + o.paymentRef : ''} • <strong>${money(o.total)}</strong> ${o.paymentVerified ? '✅' : ''}</div>
-              </div>
-
-              ${auditBanner}
-
-              <div class="btn-grid-2">
-                <button type="button" class="btn-mob emerald" data-confirm-recv="${o.id}">
-                  ${o.adminDeliveryConfirmed ? '✓ Receipt Confirmed' : '✅ Confirm Delivered'}
-                </button>
-                <button type="button" class="btn-mob danger" data-not-recv="${o.id}">
-                  ${isDisputed ? '✓ Resolve Dispute' : '⚠️ Not Received'}
-                </button>
-                <button type="button" class="btn-mob primary" data-verify-pay="${o.id}">
-                  ${o.paymentVerified ? '✓ Payment Checked' : '💳 Verify Payment'}
-                </button>
-                <button type="button" class="btn-mob" data-force-status="${o.id}">
-                  🔄 Override Status
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      window.__expandedAdminReceipts = window.__expandedAdminReceipts || {};
-      wrap.querySelectorAll('[data-admin-toggle-receipt]').forEach(hdr => {
-        hdr.addEventListener('click', () => {
-          const id = hdr.dataset.adminToggleReceipt;
-          window.__expandedAdminReceipts[id] = !window.__expandedAdminReceipts[id];
-          renderAdminOrders();
-        });
-      });
-
-      // 1. Confirm Customer Actually Received Item
-      wrap.querySelectorAll('[data-confirm-recv]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          adminUpdateOrder(btn.dataset.confirmRecv, (o) => {
-            o.status = 'delivered';
-            o.adminDeliveryConfirmed = true;
-            o.disputed = false;
-            o.customerClaimNotReceived = false;
-            o.auditNote = `Verified by ${state.admin.name} on ${new Date().toLocaleDateString()}`;
-          }, 'Confirmed: Customer received the delivery');
-        });
-      });
-
-      // 2. Customer Did Not Receive Item (Rider marked delivered falsely or lost item)
-      wrap.querySelectorAll('[data-not-recv]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const ord = state.orders.find(x => x.id === btn.dataset.notRecv);
-          if (!ord) return;
-          const isDisputed = Boolean(ord.disputed || ord.customerClaimNotReceived || ord.status === 'disputed');
-          if (isDisputed) {
-            adminUpdateOrder(ord.id, (o) => {
-              o.disputed = false;
-              o.customerClaimNotReceived = false;
-              o.disputeNote = '';
-              if (o.status === 'disputed') o.status = 'on_the_way';
-            }, 'Dispute resolved & cleared');
-            return;
-          }
-          openAdminModal(`Audit Missing Delivery — ${ord.id}`, `
-            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
-              Use this when the rider marked <strong>Delivered</strong> but the customer reports they did not receive the item.
-            </p>
-            <div class="field">
-              <label for="disputeReasonInput">Investigation &amp; Action Note</label>
-              <input type="text" id="disputeReasonInput" placeholder="e.g., Customer called — rider handed to wrong gate, re-dispatching" />
-            </div>
-            <div class="field">
-              <label for="disputeActionSelect">Immediate Order Action</label>
-              <select id="disputeActionSelect">
-                <option value="hold_dispute">Hold as Disputed (Investigate Rider &amp; Customer)</option>
-                <option value="reopen_transit">Re-open Delivery (Set back to On The Way)</option>
-                <option value="requeue_rider">Re-queue for Another Rider (Set to Pending)</option>
-              </select>
-            </div>
-            <button type="button" class="btn-danger" id="saveDisputeBtn">Flag &amp; Notify Both Apps</button>
-          `, (modalEl) => {
-            modalEl.querySelector('#saveDisputeBtn').addEventListener('click', () => {
-              const reason = modalEl.querySelector('#disputeReasonInput').value.trim() || 'Rider marked delivered, customer did not receive item';
-              const action = modalEl.querySelector('#disputeActionSelect').value;
-              adminUpdateOrder(ord.id, (o) => {
-                o.adminDeliveryConfirmed = false;
-                o.customerClaimNotReceived = true;
-                o.disputed = true;
-                o.disputeNote = reason;
-                if (action === 'reopen_transit') o.status = 'on_the_way';
-                else if (action === 'requeue_rider') {
-                  o.status = 'pending';
-                  o.providerEmail = '';
-                  o.providerName = '';
-                  o.providerPhone = '';
-                }
-              }, 'Dispute logged & synced to Customer and Rider');
-              closeAdminModal();
-            });
-          });
-        });
-      });
-
-      // 3. Verify Payment
-      wrap.querySelectorAll('[data-verify-pay]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          adminUpdateOrder(btn.dataset.verifyPay, (o) => { o.paymentVerified = !o.paymentVerified; }, 'Payment audit status updated');
-        });
-      });
-
-      // 4. Override Delivery Status
-      wrap.querySelectorAll('[data-force-status]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const ord = state.orders.find(x => x.id === btn.dataset.forceStatus);
-          if (!ord) return;
-          openAdminModal(`Override Status — ${ord.id}`, ['pending', 'accepted', 'picked_up', 'on_the_way', 'delivered', 'cancelled'].map(st => `
-            <button type="button" class="option-pill-btn ${ord.status === st ? 'active' : ''}" data-set-st="${st}">
-              <span>${st.toUpperCase()}</span><span>${ord.status === st ? '✓' : ''}</span>
-            </button>
-          `).join(''), (modalEl) => {
-            modalEl.querySelectorAll('[data-set-st]').forEach(b => {
-              b.addEventListener('click', () => {
-                adminUpdateOrder(ord.id, (o) => { o.status = b.dataset.setSt; }, `Status set to ${b.dataset.setSt}`);
-                closeAdminModal();
-              });
-            });
-          });
-        });
-      });
-    }
-
-    // =========================================================================
-    // POST ITEMS & UPLOAD PICTURES FOR SHOPS & SERVICES (Syncs to Customer & Rider)
-    // =========================================================================
-
-    function compressImageFileToDataUrl(file, maxDim = 320, quality = 0.76) {
-      return new Promise((resolve, reject) => {
-        if (!file || !file.type || !file.type.startsWith('image/')) {
-          reject(new Error('Please select a valid image file'));
-          return;
-        }
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Failed to read image'));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Invalid image format'));
-          img.onload = () => {
-            let w = img.width || 320;
-            let h = img.height || 320;
-            if (w > maxDim || h > maxDim) {
-              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-              else { w = Math.round((w * maxDim) / h); h = maxDim; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            let dataUrl = '';
-            try { dataUrl = canvas.toDataURL('image/webp', quality); } catch (_) {}
-            if (!dataUrl || !dataUrl.startsWith('data:image/')) {
-              dataUrl = canvas.toDataURL('image/jpeg', quality);
-            }
-            resolve(dataUrl);
-          };
-          img.src = reader.result;
+        const msgMap = {
+          accepted: 'Order accepted! Head to pickup location',
+          picked_up: 'Marked as Picked Up',
+          on_the_way: 'Status set to On The Way',
+          delivered: 'Delivery completed!'
         };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderCatalogAdmin() {
-      const wrap = document.getElementById('catalogAdminContainer');
-      document.getElementById('catalogCountLabel').textContent = `${state.catalog.length} shops/services`;
-
-      wrap.innerHTML = state.catalog.map((st, sIdx) => `
-        <div class="card">
-          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-            ${st.image ? `<img src="${st.image}" alt="${st.name}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : `<div style="width:52px;height:52px;border-radius:12px;background:#eef4ff;color:var(--navy-800);display:grid;place-items:center;font-weight:800;font-size:1.1rem;flex-shrink:0;">🏪</div>`}
-            <div style="min-width:0;flex:1;">
-              <strong style="font-size:0.98rem; color:var(--navy-900); display:block;">${st.name}</strong>
-              <div style="font-size:0.75rem; color:var(--muted);">${st.category} • ETA ${st.eta || '25 min'} • Fee: <strong>${money(st.fee)}</strong></div>
-            </div>
-          </div>
-
-          <div style="display:grid; gap:8px; margin-bottom:10px;">
-            ${(st.items || []).map((it, iIdx) => `
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:9px; background:#f8fafd; padding:9px 11px; border-radius:12px; border:1px solid #edf2f7;">
-                <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
-                  ${it.image ? `<img src="${it.image}" alt="${it.name}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : `<div style="width:46px;height:46px;border-radius:10px;background:#e2e8f0;color:#475569;display:grid;place-items:center;font-size:1.1rem;flex-shrink:0;">📦</div>`}
-                  <div style="min-width:0;">
-                    <div style="font-size:0.85rem; font-weight:700;">${it.name}</div>
-                    <div style="font-size:0.73rem; color:var(--muted);">${it.desc || ''} • <strong>${money(it.price)}</strong></div>
-                  </div>
-                </div>
-                <div style="display:flex; gap:5px; flex-shrink:0;">
-                  <button type="button" class="btn-mob" style="padding:6px 9px;width:auto;" data-edit-price="${sIdx}:${iIdx}">Edit</button>
-                  <button type="button" class="btn-mob danger" style="padding:6px 9px;width:auto;" data-del-item="${sIdx}:${iIdx}">✕</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="btn-grid-2" style="margin-top:0;">
-            <button type="button" class="btn-mob primary" data-add-item="${sIdx}">+ Post Item &amp; Photo</button>
-            <button type="button" class="btn-mob danger" data-del-store="${sIdx}">Remove Shop</button>
-          </div>
-        </div>
-      `).join('');
-
-      wrap.querySelectorAll('[data-del-store]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.catalog.splice(Number(btn.dataset.delStore), 1);
-          saveLocal();
-          renderCatalogAdmin();
-          showToast('Shop removed — tap Publish Live to App');
-        });
-      });
-
-      wrap.querySelectorAll('[data-del-item]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [sIdx, iIdx] = btn.dataset.delItem.split(':').map(Number);
-          state.catalog[sIdx].items.splice(iIdx, 1);
-          saveLocal();
-          renderCatalogAdmin();
-          showToast('Item removed');
-        });
-      });
-
-      wrap.querySelectorAll('[data-edit-price]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [sIdx, iIdx] = btn.dataset.editPrice.split(':').map(Number);
-          const item = state.catalog[sIdx].items[iIdx];
-          let stagedImg = item.image || '';
-          openAdminModal(`Edit Item — ${item.name}`, `
-            <div class="field">
-              <label for="editItemPhoto">Item Picture (Upload Photo)</label>
-              <input type="file" id="editItemPhoto" accept="image/*" />
-              <div id="editItemPreviewWrap" style="margin-top:8px;display:${stagedImg ? 'flex' : 'none'};align-items:center;gap:10px;">
-                <img id="editItemPreviewImg" src="${stagedImg}" alt="Preview" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--border);" />
-                <button type="button" class="btn-mob danger" id="clearEditImgBtn" style="width:auto;padding:6px 10px;">Remove Photo</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="editItemName">Item / Service Name</label>
-              <input type="text" id="editItemName" value="${item.name.replace(/"/g, '&quot;')}" />
-            </div>
-            <div class="field">
-              <label for="editItemDesc">Description</label>
-              <input type="text" id="editItemDesc" value="${(item.desc || '').replace(/"/g, '&quot;')}" />
-            </div>
-            <div class="field">
-              <label for="editItemPrice">Price (ETB)</label>
-              <input type="number" id="editItemPrice" value="${item.price}" min="1" step="1" />
-            </div>
-            <button type="button" class="btn-primary" id="saveItemEditBtn">Save Item</button>
-          `, (modalEl) => {
-            const fileInp = modalEl.querySelector('#editItemPhoto');
-            const prevWrap = modalEl.querySelector('#editItemPreviewWrap');
-            const prevImg = modalEl.querySelector('#editItemPreviewImg');
-            fileInp.addEventListener('change', async (e) => {
-              const f = e.target.files && e.target.files[0];
-              if (!f) return;
-              try {
-                stagedImg = await compressImageFileToDataUrl(f, 340, 0.78);
-                prevImg.src = stagedImg;
-                prevWrap.style.display = 'flex';
-                showToast('Item picture ready');
-              } catch (err) {
-                showToast(err.message || 'Could not load image');
-              }
-            });
-            modalEl.querySelector('#clearEditImgBtn').addEventListener('click', () => {
-              stagedImg = '';
-              fileInp.value = '';
-              prevWrap.style.display = 'none';
-            });
-            modalEl.querySelector('#saveItemEditBtn').addEventListener('click', () => {
-              item.name = modalEl.querySelector('#editItemName').value.trim() || item.name;
-              item.desc = modalEl.querySelector('#editItemDesc').value.trim();
-              item.price = Number(modalEl.querySelector('#editItemPrice').value) || item.price;
-              item.image = stagedImg;
-              saveLocal();
-              renderCatalogAdmin();
-              closeAdminModal();
-              showToast('Item updated — tap Publish Live to App');
-            });
-          });
-        });
-      });
-
-      wrap.querySelectorAll('[data-add-item]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sIdx = Number(btn.dataset.addItem);
-          let stagedImg = '';
-          openAdminModal(`Post Item to ${state.catalog[sIdx].name}`, `
-            <div class="field">
-              <label for="newItemPhoto">Upload Item Picture</label>
-              <input type="file" id="newItemPhoto" accept="image/*" />
-              <div id="newItemPreviewWrap" style="margin-top:8px;display:none;align-items:center;gap:10px;">
-                <img id="newItemPreviewImg" src="" alt="Preview" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--border);" />
-                <button type="button" class="btn-mob danger" id="clearNewImgBtn" style="width:auto;padding:6px 10px;">Remove</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="newItemName">Item / Service Name</label>
-              <input type="text" id="newItemName" placeholder="e.g., Special Kitfo or A4 Print Pack" />
-            </div>
-            <div class="field">
-              <label for="newItemDesc">Description</label>
-              <input type="text" id="newItemDesc" placeholder="Details shown to customers" />
-            </div>
-            <div class="field">
-              <label for="newItemPrice">Price (ETB)</label>
-              <input type="number" id="newItemPrice" placeholder="350" min="1" />
-            </div>
-            <button type="button" class="btn-primary" id="createItemBtn">Add Item to Shop</button>
-          `, (modalEl) => {
-            const fileInp = modalEl.querySelector('#newItemPhoto');
-            const prevWrap = modalEl.querySelector('#newItemPreviewWrap');
-            const prevImg = modalEl.querySelector('#newItemPreviewImg');
-            fileInp.addEventListener('change', async (e) => {
-              const f = e.target.files && e.target.files[0];
-              if (!f) return;
-              try {
-                stagedImg = await compressImageFileToDataUrl(f, 340, 0.78);
-                prevImg.src = stagedImg;
-                prevWrap.style.display = 'flex';
-                showToast('Picture uploaded');
-              } catch (err) {
-                showToast(err.message || 'Could not load image');
-              }
-            });
-            modalEl.querySelector('#clearNewImgBtn').addEventListener('click', () => {
-              stagedImg = '';
-              fileInp.value = '';
-              prevWrap.style.display = 'none';
-            });
-            modalEl.querySelector('#createItemBtn').addEventListener('click', () => {
-              const name = modalEl.querySelector('#newItemName').value.trim();
-              const desc = modalEl.querySelector('#newItemDesc').value.trim();
-              const price = Number(modalEl.querySelector('#newItemPrice').value) || 0;
-              if (!name || price <= 0) {
-                showToast('Enter valid item name and ETB price');
-                return;
-              }
-              state.catalog[sIdx].items.push({ id: 'itm_' + Date.now(), name, desc, price, image: stagedImg });
-              saveLocal();
-              renderCatalogAdmin();
-              closeAdminModal();
-              showToast('Item added — tap Publish Live to App');
-            });
-          });
-        });
-      });
-    }
-
-    document.getElementById('addStoreModalBtn').addEventListener('click', () => {
-      let stagedStoreImg = '';
-      openAdminModal('Post New Shop or Service', `
-        <div class="field">
-          <label for="newStorePhoto">Upload Shop / Service Cover Picture (Optional)</label>
-          <input type="file" id="newStorePhoto" accept="image/*" />
-          <div id="newStorePreviewWrap" style="margin-top:8px;display:none;align-items:center;gap:10px;">
-            <img id="newStorePreviewImg" src="" alt="Shop Preview" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--border);" />
-            <button type="button" class="btn-mob danger" id="clearStoreImgBtn" style="width:auto;padding:6px 10px;">Remove</button>
-          </div>
-        </div>
-        <div class="field">
-          <label for="newStoreName">Shop / Restaurant / Service Name</label>
-          <input type="text" id="newStoreName" placeholder="e.g., Adama Habesha Restaurant" />
-        </div>
-        <div class="field">
-          <label for="newStoreCat">Service Category</label>
-          <select id="newStoreCat">
-            <option value="Food">Food</option>
-            <option value="Groceries">Groceries</option>
-            <option value="Pharmacy">Pharmacy</option>
-            <option value="Copy & Print">Copy &amp; Print</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="newStoreEta">Estimated Delivery Time</label>
-          <input type="text" id="newStoreEta" value="20–30 min" />
-        </div>
-        <div class="field">
-          <label for="newStoreFee">Delivery Fee (ETB)</label>
-          <input type="number" id="newStoreFee" value="60" min="0" />
-        </div>
-        <button type="button" class="btn-primary" id="createStoreBtn">Create Shop / Service</button>
-      `, (modalEl) => {
-        const fileInp = modalEl.querySelector('#newStorePhoto');
-        const prevWrap = modalEl.querySelector('#newStorePreviewWrap');
-        const prevImg = modalEl.querySelector('#newStorePreviewImg');
-        fileInp.addEventListener('change', async (e) => {
-          const f = e.target.files && e.target.files[0];
-          if (!f) return;
-          try {
-            stagedStoreImg = await compressImageFileToDataUrl(f, 340, 0.78);
-            prevImg.src = stagedStoreImg;
-            prevWrap.style.display = 'flex';
-            showToast('Shop picture uploaded');
-          } catch (err) {
-            showToast(err.message || 'Could not load image');
-          }
-        });
-        modalEl.querySelector('#clearStoreImgBtn').addEventListener('click', () => {
-          stagedStoreImg = '';
-          fileInp.value = '';
-          prevWrap.style.display = 'none';
-        });
-        modalEl.querySelector('#createStoreBtn').addEventListener('click', () => {
-          const name = modalEl.querySelector('#newStoreName').value.trim();
-          const category = modalEl.querySelector('#newStoreCat').value;
-          const eta = modalEl.querySelector('#newStoreEta').value.trim() || '20–30 min';
-          const fee = Number(modalEl.querySelector('#newStoreFee').value) || 60;
-          if (!name) {
-            showToast('Enter shop or service name');
-            return;
-          }
-          state.catalog.push({
-            id: 'st_' + Date.now(),
-            name,
-            category,
-            eta,
-            rating: '5.0',
-            fee,
-            image: stagedStoreImg,
-            active: true,
-            items: []
-          });
-          saveLocal();
-          renderCatalogAdmin();
-          closeAdminModal();
-          showToast('Shop created — add items and tap Publish Live to App');
-        });
-      });
-    });
-
-    document.getElementById('publishCatalogBtn').addEventListener('click', async () => {
-      try {
-        await cloudUpsertRow(CATALOG_FEED_KEY, {
-          stores: state.catalog,
-          updatedBy: state.admin.email,
-          updatedAt: Date.now()
-        });
-        showToast('Catalog & pictures published live to Customer App!');
+        showToast(msgMap[newStatus] || 'Order updated');
       } catch (err) {
-        showToast('Failed to publish: ' + (err && err.message ? err.message : 'check connection'));
+        showToast('Cloud update error: ' + (err && err.message ? err.message : 'try again'));
       }
-    });
+    }
 
-
-    const PAYMENT_INFO_KEY = 'ergaa_payment_info';
-    function populateAdminPaymentAccountInputs() {
-      const row = (state.dbRows || []).find(r => r.user_email === PAYMENT_INFO_KEY);
-      const cfg = (row && row.payload) || {
-        telebirrNumber: '+251 902 682 361',
-        telebirrName: 'E Delivery',
-        cbeAccount: '1000482917365',
-        cbeName: 'E Delivery'
+    // =========================================================================
+    // RENDER DISPATCH BOARDS (Incoming, My Active, Completed History)
+    // =========================================================================
+    function statusBadgeInfo(st) {
+      const map = {
+        pending: ['st-pending', 'New Request'],
+        accepted: ['st-accepted', 'Accepted'],
+        picked_up: ['st-picked_up', 'Picked Up'],
+        on_the_way: ['st-on_the_way', 'On The Way'],
+        delivered: ['st-delivered', 'Delivered'],
+        cancelled: ['st-cancelled', 'Cancelled']
       };
-      const tNum = document.getElementById('adminTelebirrNumInput');
-      const tNam = document.getElementById('adminTelebirrNameInput');
-      const cAcc = document.getElementById('adminCbeAccInput');
-      const cNam = document.getElementById('adminCbeNameInput');
-      if (tNum && !tNum.value) tNum.value = cfg.telebirrNumber || '';
-      if (tNam && !tNam.value) tNam.value = cfg.telebirrName || '';
-      if (cAcc && !cAcc.value) cAcc.value = cfg.cbeAccount || '';
-      if (cNam && !cNam.value) cNam.value = cfg.cbeName || '';
+      return map[st] || ['st-pending', st || 'Pending'];
     }
 
-    const savePayAccBtn = document.getElementById('savePaymentAccountsBtn');
-    if (savePayAccBtn) {
-      savePayAccBtn.addEventListener('click', async () => {
-        const payload = {
-          telebirrNumber: (document.getElementById('adminTelebirrNumInput')?.value || '').trim() || '+251 902 682 361',
-          telebirrName: (document.getElementById('adminTelebirrNameInput')?.value || '').trim() || 'E Delivery',
-          cbeAccount: (document.getElementById('adminCbeAccInput')?.value || '').trim() || '1000482917365',
-          cbeName: (document.getElementById('adminCbeNameInput')?.value || '').trim() || 'E Delivery',
-          updatedAt: Date.now()
-        };
-        savePayAccBtn.disabled = true;
-        try {
-          await cloudUpsertRow(PAYMENT_INFO_KEY, payload);
-          showToast('Payment accounts saved & synced');
-        } catch (_) {
-          showToast('Failed to save payment info');
-        } finally {
-          savePayAccBtn.disabled = false;
-        }
+    function renderAllBoards() {
+      const incomingWrap = document.getElementById('incomingOrdersContainer');
+      const activeWrap = document.getElementById('activeOrdersContainer');
+      const historyWrap = document.getElementById('historyOrdersContainer');
+      const badge = document.getElementById('incomingBadge');
+
+      const zoneFilter = (state.zone || 'All Zones').trim();
+      const zoneLower = zoneFilter.toLowerCase();
+      const incoming = state.feedOrders.filter(o => {
+        if (!o || o.status !== 'pending') return false;
+        if (!zoneFilter || zoneLower === 'all zones' || zoneLower === 'all') return true;
+        if (!o.city) return true;
+        const ordCity = String(o.city).toLowerCase();
+        const ordAddr = String(o.address || '').toLowerCase();
+        return ordCity.includes(zoneLower) || zoneLower.includes(ordCity) || ordAddr.includes(zoneLower);
       });
-    }
 
-    // =========================================================================
-    // SUPABASE DATABASE INSPECTOR & EMAILJS SUPPORT
-    // =========================================================================
-    function renderDbRows() {
-      const wrap = document.getElementById('dbRowsContainer');
-      const q = (document.getElementById('dbSearchInput').value || '').toLowerCase().trim();
-      const rows = state.dbRows.filter(r => !q || (r.user_email || '').toLowerCase().includes(q));
+      const myActive = state.feedOrders.filter(o =>
+        o && o.providerEmail === state.user.email &&
+        ['accepted', 'picked_up', 'on_the_way'].includes(o.status)
+      );
 
-      if (!rows.length) {
-        wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:20px;">No matching rows in <code>ergaa-delivery_user_data</code>.</div>`;
-        return;
+      const myHistory = state.feedOrders.filter(o =>
+        o && o.providerEmail === state.user.email &&
+        o.status === 'delivered'
+      );
+
+      window.__expandedRiderReceipts = window.__expandedRiderReceipts || {};
+
+      function calcOrderDeliveryFee(o) {
+        const fee = Number(o && o.deliveryFee);
+        if (!isNaN(fee) && fee > 0) return fee;
+        return 60;
       }
 
-      wrap.innerHTML = rows.map(r => {
-        const key = r.user_email || '';
-        let roleTag = 'Ledger / Data';
-        if (key === ORDERS_FEED_KEY) roleTag = 'Live Orders Feed';
-        else if (key === CATALOG_FEED_KEY) roleTag = 'Published Catalog';
-        else if (key.startsWith('ergaa_customer:')) roleTag = 'Customer';
-        else if (key.startsWith('ergaa_provider:')) roleTag = 'Rider / Provider';
+      const totalEarnedShareEtb = myHistory.reduce((s, o) => s + (calcOrderDeliveryFee(o) * 0.70), 0);
+      const myWithdrawals = Array.isArray(state.withdrawals) ? state.withdrawals : [];
+      const totalWithdrawnEtb = myWithdrawals
+        .filter(w => w && w.status !== 'rejected')
+        .reduce((s, w) => s + Number(w.amount || 0), 0);
+      const availableBalanceEtb = Math.max(0, totalEarnedShareEtb - totalWithdrawnEtb);
 
-        return `
-          <div class="card" style="padding:12px;">
-            <div style="font-size:0.83rem; font-weight:800; color:var(--navy-900); word-break:break-all;">${key}</div>
-            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">${roleTag} • ${r.payload && r.payload.updatedAt ? new Date(r.payload.updatedAt).toLocaleString() : '-'}</div>
-            <div class="btn-grid-2">
-              <button type="button" class="btn-mob" data-view-row="${encodeURIComponent(key)}">View JSON</button>
-              <button type="button" class="btn-mob danger" data-del-row="${encodeURIComponent(key)}">Delete Row</button>
+      document.getElementById('statNewCount').textContent = incoming.length;
+      document.getElementById('statActiveCount').textContent = myActive.length;
+      document.getElementById('statEarnedVal').textContent = money(availableBalanceEtb);
+      document.getElementById('historyTotalLabel').textContent = money(totalEarnedShareEtb);
+
+      const balAvailEl = document.getElementById('riderAvailableBalanceVal');
+      const balEarnedEl = document.getElementById('riderTotalEarnedShareVal');
+      const balWithdrawnEl = document.getElementById('riderTotalWithdrawnVal');
+      if (balAvailEl) balAvailEl.textContent = money(availableBalanceEtb);
+      if (balEarnedEl) balEarnedEl.textContent = money(totalEarnedShareEtb);
+      if (balWithdrawnEl) balWithdrawnEl.textContent = money(totalWithdrawnEtb);
+
+      const wListEl = document.getElementById('riderWithdrawalsList');
+      const wCntEl = document.getElementById('withdrawCountLabel');
+      if (wCntEl) wCntEl.textContent = `${myWithdrawals.length} request${myWithdrawals.length === 1 ? '' : 's'}`;
+      if (wListEl) {
+        if (!myWithdrawals.length) {
+          wListEl.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:20px;">No Telebirr withdrawals yet.</div>`;
+        } else {
+          wListEl.innerHTML = myWithdrawals.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(w => {
+            const st = (w.status || 'pending').toUpperCase();
+            const pillCls = w.status === 'paid' ? 'st-delivered' : (w.status === 'rejected' ? 'st-cancelled' : 'st-pending');
+            return `
+              <div class="order-card" style="padding:12px 14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <div>
+                    <strong style="font-size:0.92rem; color:var(--navy-900);">${money(w.amount)} → Telebirr</strong>
+                    <div style="font-size:0.75rem; color:var(--muted);">${w.telebirrPhone} (${w.telebirrName || 'Rider'})</div>
+                    <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">${toEthiopianDateTime(w.createdAt)}</div>
+                  </div>
+                  <span class="status-pill ${pillCls}">${st}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      badge.style.display = incoming.length > 0 ? 'grid' : 'none';
+      badge.textContent = incoming.length;
+
+      if (!state.online) {
+        incomingWrap.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:26px 16px;">You are currently <strong>Offline</strong>. Tap the status pill at the top to go Online and receive customer orders.</div>`;
+      } else if (!incoming.length) {
+        incomingWrap.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:26px 16px;">No waiting customer orders right now. Listening live for new broadcasts...</div>`;
+      } else {
+        incomingWrap.innerHTML = incoming.map(o => {
+          const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+          const riderCut = calcOrderDeliveryFee(o) * 0.70;
+          const isExp = Boolean(window.__expandedRiderReceipts[o.id]);
+          return `
+            <div class="order-card new-alert" style="padding:13px 15px;">
+              <div data-rider-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:0.9rem; color:var(--blue-600); font-weight:800;">🧾</span>
+                  <strong style="font-size:0.96rem; color:var(--navy-900);">${o.id}</strong>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="status-pill st-pending">Waiting for Rider</span>
+                  <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
+                </div>
+              </div>
+
+              <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
+                <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
+                <div style="font-size:0.86rem; font-weight:700; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
+
+                <div class="info-chip-row">
+                  <div>📍 <strong>Drop-off:</strong> ${o.address} ${o.city ? '(' + o.city + ')' : ''}</div>
+                  <div>👤 <strong>Customer:</strong> ${o.customerName || 'Customer'} (${o.customerPhone || ''})</div>
+                  <div>💳 <strong>Payment:</strong> ${o.paymentMethod}${o.paymentRef ? ' • Ref: ' + o.paymentRef : ''} • <strong>${money(o.total)}</strong></div>
+                  <div>💰 <strong>Your 70% Delivery Share:</strong> <strong style="color:var(--emerald-600);">${money(riderCut)}</strong></div>
+                  ${o.note ? `<div>📝 <strong>Note:</strong> ${o.note}</div>` : ''}
+                </div>
+
+                <button type="button" class="btn-accept" data-accept-id="${o.id}">✓ Accept Delivery Order</button>
+              </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
 
-      wrap.querySelectorAll('[data-view-row]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const key = decodeURIComponent(btn.dataset.viewRow);
-          const row = state.dbRows.find(x => x.user_email === key);
-          openAdminModal(`Row — ${key}`, `
-            <pre style="background:#091738;color:#e2e8f0;padding:12px;border-radius:12px;font-size:0.72rem;overflow-x:auto;max-height:55dvh;">${JSON.stringify(row ? row.payload : {}, null, 2)}</pre>
-          `);
+        incomingWrap.querySelectorAll('[data-accept-id]').forEach(btn => {
+          btn.addEventListener('click', () => updateOrderStatusInCloud(btn.dataset.acceptId, 'accepted'));
         });
-      });
+      }
 
-      wrap.querySelectorAll('[data-del-row]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const key = decodeURIComponent(btn.dataset.delRow);
-          try {
-            await cloudDeleteRow(key);
-            state.dbRows = state.dbRows.filter(x => x.user_email !== key);
-            renderDbRows();
-        renderAdminChatThreads();
-        populateAdminPaymentAccountInputs();
-            showToast(`Deleted: ${key}`);
-          } catch (_) {
-            showToast('Could not delete row');
-          }
+      if (!myActive.length) {
+        activeWrap.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:26px 16px;">No active deliveries in progress. Accept a request from the Requests tab.</div>`;
+      } else {
+        activeWrap.innerHTML = myActive.map(o => {
+          const [cls, label] = statusBadgeInfo(o.status);
+          const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+          const isExp = window.__expandedRiderReceipts[o.id] !== undefined ? Boolean(window.__expandedRiderReceipts[o.id]) : true;
+          let nextStatus = '';
+          let nextBtnLabel = '';
+          if (o.status === 'accepted') { nextStatus = 'picked_up'; nextBtnLabel = '📦 Confirm Package / Meal Picked Up'; }
+          else if (o.status === 'picked_up') { nextStatus = 'on_the_way'; nextBtnLabel = '🛵 Start Trip — On The Way'; }
+          else if (o.status === 'on_the_way') { nextStatus = 'delivered'; nextBtnLabel = '✅ Complete Delivery at Drop-off'; }
+
+          return `
+            <div class="order-card" style="padding:13px 15px;">
+              <div data-rider-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:0.9rem; color:var(--blue-600); font-weight:800;">🧾</span>
+                  <strong style="font-size:0.96rem; color:var(--navy-900);">${o.id}</strong>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="status-pill ${cls}">${label}</span>
+                  <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
+                </div>
+              </div>
+
+              <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
+                <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
+                <div style="font-size:0.86rem; font-weight:700; margin-bottom:6px;">${itemsSummary}</div>
+
+                <div class="info-chip-row">
+                  <div>📍 <strong>Drop-off:</strong> ${o.address}</div>
+                  <div>👤 <strong>Customer:</strong> ${o.customerName || 'Customer'}</div>
+                  <div>💳 <strong>Collect / Verify:</strong> ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
+                  ${o.note ? `<div>📝 <strong>Note:</strong> ${o.note}</div>` : ''}
+                </div>
+
+                <div style="margin-bottom:10px;">
+                  ${o.customerPhone ? `<a class="call-link" href="tel:${o.customerPhone}">📞 Call Customer (${o.customerPhone})</a>` : ''}
+                </div>
+
+                ${nextStatus ? `
+                  <button type="button" class="${nextStatus === 'delivered' ? 'btn-accept' : 'btn-step'}" data-step-id="${o.id}" data-next-st="${nextStatus}">${nextBtnLabel}</button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        activeWrap.querySelectorAll('[data-step-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ordId = btn.dataset.stepId;
+            const nextSt = btn.dataset.nextSt;
+            if (nextSt !== 'delivered') {
+              updateOrderStatusInCloud(ordId, nextSt);
+              return;
+            }
+            const ord = state.feedOrders.find(x => x && x.id === ordId);
+            if (ord && ord.handoverPin) {
+              settingsModalTitle.textContent = `Verify Handover PIN — ${ordId}`;
+              settingsModalBody.innerHTML = `
+                <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+                  Ask <strong>${ord.customerName || 'the customer'}</strong> for their 4-digit Delivery Handover PIN to confirm receipt:
+                </p>
+                <div class="field">
+                  <input type="text" id="handoverPinCheckInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="0000" />
+                </div>
+                <button type="button" class="btn-accept" id="confirmHandoverPinBtn">Verify PIN &amp; Complete Delivery</button>
+              `;
+              settingsModalBody.querySelector('#confirmHandoverPinBtn').addEventListener('click', () => {
+                const entered = settingsModalBody.querySelector('#handoverPinCheckInput').value.trim();
+                if (entered !== String(ord.handoverPin)) {
+                  showToast('Incorrect Handover PIN from customer');
+                  return;
+                }
+                settingsModal.classList.remove('open');
+                updateOrderStatusInCloud(ordId, 'delivered');
+              });
+              settingsModal.classList.add('open');
+            } else {
+              updateOrderStatusInCloud(ordId, 'delivered');
+            }
+          });
+        });
+      }
+
+      if (!myHistory.length) {
+        historyWrap.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:26px 16px;">No completed deliveries yet.</div>`;
+      } else {
+        historyWrap.innerHTML = myHistory.map(o => {
+          const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+          const riderCut = calcOrderDeliveryFee(o) * 0.70;
+          const isExp = Boolean(window.__expandedRiderReceipts[o.id]);
+          return `
+            <div class="order-card" style="padding:13px 15px;">
+              <div data-rider-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:0.9rem; color:var(--emerald-600); font-weight:800;">🧾</span>
+                  <strong style="font-size:0.92rem; color:var(--navy-900);">${o.id}</strong>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="status-pill st-delivered">Delivered</span>
+                  <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
+                </div>
+              </div>
+              <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.updatedAt || o.createdAt)}</div>
+                <div style="font-size:0.83rem; color:var(--text);">${itemsSummary}</div>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">📍 ${o.address} • Order: <strong>${money(o.total)}</strong> • Your 70% Share: <strong style="color:var(--emerald-600);">${money(riderCut)}</strong></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-rider-toggle-receipt]').forEach(hdr => {
+        hdr.addEventListener('click', () => {
+          const id = hdr.dataset.riderToggleReceipt;
+          const cur = window.__expandedRiderReceipts[id];
+          window.__expandedRiderReceipts[id] = cur === undefined ? true : !cur;
+          renderAllBoards();
         });
       });
     }
 
-    document.getElementById('dbSearchInput').addEventListener('input', renderDbRows);
-    document.getElementById('reloadDbRowsBtn').addEventListener('click', () => refreshPlatformData(false));
+    // =========================================================================
+    // EMAIL OTP AUTHENTICATION (EmailJS)
+    // =========================================================================
+    let isSignUp = false;
+    let pendingAuth = null;
+    let generatedOtp = '';
+    let otpExpiresAt = 0;
 
-    async function dispatchEmailJS(toEmail, toName, codeOrRef) {
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const nameField = document.getElementById('nameField');
+    const phoneField = document.getElementById('phoneField');
+    const vehicleField = document.getElementById('vehicleField');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+    document.getElementById('togglePwBtn').addEventListener('click', () => {
+      const pw = document.getElementById('authPassword');
+      const btn = document.getElementById('togglePwBtn');
+      const isHidden = pw.type === 'password';
+      pw.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    function setAuthMode(signup) {
+      isSignUp = signup;
+      tabSignIn.classList.toggle('active', !signup);
+      tabSignUp.classList.toggle('active', signup);
+      nameField.style.display = signup ? 'block' : 'none';
+      phoneField.style.display = signup ? 'block' : 'none';
+      vehicleField.style.display = signup ? 'block' : 'none';
+      authSubmitBtn.textContent = signup ? 'Send Email Verification Code' : 'Sign In';
+    }
+    tabSignIn.addEventListener('click', () => setAuthMode(false));
+    tabSignUp.addEventListener('click', () => setAuthMode(true));
+
+    async function dispatchOtpEmail(toEmail, toName, otpCode) {
       const payload = {
         service_id: EMAILJS_CFG.serviceId,
         template_id: EMAILJS_CFG.templateId,
@@ -1839,155 +1762,134 @@
           to_email: toEmail,
           email: toEmail,
           to_name: toName || toEmail.split('@')[0],
-          otp_code: codeOrRef,
-          code: codeOrRef,
-          from_name: 'E Delivery Admin',
+          otp_code: otpCode,
+          code: otpCode,
+          from_name: 'E Delivery',
           app_name: 'E Delivery'
         }
       };
       if (EMAILJS_CFG.privateKey) payload.accessToken = EMAILJS_CFG.privateKey;
+
       const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error(await res.text().catch(() => 'EmailJS failed'));
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
     }
 
-    document.getElementById('sendSupportEmailBtn').addEventListener('click', async () => {
-      const toEmail = document.getElementById('supRecipientEmail').value.trim();
-      const toName = document.getElementById('supRecipientName').value.trim();
-      const codeVal = document.getElementById('supMessageCode').value.trim();
-      if (!toEmail || !codeVal) {
-        showToast('Enter recipient email and reference/code');
-        return;
-      }
-      const btn = document.getElementById('sendSupportEmailBtn');
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
+    async function startSignupOtpFlow() {
+      if (!pendingAuth) return;
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpExpiresAt = Date.now() + 10 * 60 * 1000;
+
+      document.getElementById('authForm').style.display = 'none';
+      document.getElementById('otpSection').style.display = 'block';
+      document.getElementById('otpCodeInput').value = '';
+
       try {
-        await dispatchEmailJS(toEmail, toName, codeVal);
-        showToast(`Email sent to ${toEmail}`);
+        await dispatchOtpEmail(pendingAuth.email, pendingAuth.name, generatedOtp);
+        document.getElementById('otpHintText').textContent = `6-digit verification code sent to ${pendingAuth.email}`;
+        showToast('6-digit verification code sent to your email');
       } catch (err) {
-        showToast(`EmailJS notice: ${err.message || 'failed'}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Send Email via EmailJS';
+        document.getElementById('otpHintText').innerHTML =
+          `Email service notice (${err.message || 'offline'}). Use instant verification code: <strong style="color:var(--navy-900);font-size:0.95rem;">${generatedOtp}</strong>`;
+        showToast('Email notice — instant code displayed on screen');
       }
-    });
-
-    // =========================================================================
-    // AUTHENTICATION & SETTINGS HANDLERS
-    // =========================================================================
-    let pendingAdmin = null;
-    let generatedAdminOtp = '';
-
-    document.getElementById('togglePwBtn').addEventListener('click', () => {
-      const pw = document.getElementById('authPassword');
-      const btn = document.getElementById('togglePwBtn');
-      pw.type = pw.type === 'password' ? 'text' : 'password';
-      btn.textContent = pw.type === 'password' ? 'Show' : 'Hide';
-    });
-
-    const ADMIN_APPROVER_EMAIL = 'bookkeepingledger3@gmail.com';
-    const APPROVED_ADMINS_KEY = 'ergaa_approved_admins';
-    const LOCAL_APPROVED_KEY = 'ergaa_approved_admins_local_v1';
-
-    function getLocalApprovedAdmins() {
-      try { return JSON.parse(localStorage.getItem(LOCAL_APPROVED_KEY) || '{}') || {}; } catch (_) { return {}; }
-    }
-
-    function saveLocalApprovedAdmin(email, info) {
-      const map = getLocalApprovedAdmins();
-      map[email] = info;
-      try { localStorage.setItem(LOCAL_APPROVED_KEY, JSON.stringify(map)); } catch (_) {}
-    }
-
-    async function isAdminFirstTimeVerified(email) {
-      const localMap = getLocalApprovedAdmins();
-      if (localMap[email] && localMap[email].verified) return true;
-      try {
-        const remote = await cloudGetRow(APPROVED_ADMINS_KEY).catch(() => null);
-        if (remote && remote.admins && remote.admins[email] && remote.admins[email].verified) {
-          saveLocalApprovedAdmin(email, remote.admins[email]);
-          return true;
-        }
-      } catch (_) {}
-      return false;
-    }
-
-    async function markAdminFirstTimeVerified(email, name) {
-      const record = { email, name, verified: true, verifiedAt: Date.now(), approvedBy: ADMIN_APPROVER_EMAIL };
-      saveLocalApprovedAdmin(email, record);
-      try {
-        const remote = (await cloudGetRow(APPROVED_ADMINS_KEY).catch(() => null)) || { admins: {} };
-        if (!remote.admins || typeof remote.admins !== 'object') remote.admins = {};
-        remote.admins[email] = record;
-        remote.updatedAt = Date.now();
-        await cloudUpsertRow(APPROVED_ADMINS_KEY, remote);
-      } catch (_) {}
     }
 
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('authName').value.trim() || 'E Delivery Admin';
       const email = document.getElementById('authEmail').value.trim().toLowerCase();
       const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+      const phone = document.getElementById('authPhone').value.trim() || '+251 900 000 000';
+      const vehicle = document.getElementById('authVehicle').value;
 
       if (!email || password.length < 6) {
-        showToast('Enter valid admin email and 6+ character password');
+        showToast('Enter a valid email and 6+ character password');
         return;
       }
 
-      const btn = document.getElementById('authSubmitBtn');
-      btn.disabled = true;
-      try {
-        const alreadyVerified = await isAdminFirstTimeVerified(email);
-        if (alreadyVerified) {
-          state.admin = { name, email };
-          saveLocal();
-          enterAdminConsole();
-          return;
-        }
-
-        // First-time admin: send 6-digit approval OTP to bookkeepingledger3@gmail.com
-        generatedAdminOtp = String(Math.floor(100000 + Math.random() * 900000));
-        pendingAdmin = { name, email };
-        document.getElementById('authForm').style.display = 'none';
-        document.getElementById('otpSection').style.display = 'block';
-        document.getElementById('otpCodeInput').value = '';
+      if (!isSignUp) {
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = 'Signing in...';
         try {
-          await dispatchEmailJS(
-            ADMIN_APPROVER_EMAIL,
-            `Admin Approval (${name} — ${email})`,
-            generatedAdminOtp
-          );
-          document.getElementById('otpHintText').innerHTML =
-            `First-time admin approval code sent to <strong>${ADMIN_APPROVER_EMAIL}</strong> for <strong>${email}</strong>.`;
-          showToast(`OTP sent to ${ADMIN_APPROVER_EMAIL}`);
-        } catch (_) {
-          document.getElementById('otpHintText').innerHTML =
-            `Approval target: <strong>${ADMIN_APPROVER_EMAIL}</strong> • Code: <strong>${generatedAdminOtp}</strong>`;
+          const localAcct = getLocalAccounts()[email];
+          const remoteProfile = await cloudGetRow('ergaa_provider:' + email).catch(() => null);
+          const storedHash = (remoteProfile && remoteProfile.passwordHash) || (localAcct && localAcct.passwordHash) || '';
+
+          if (storedHash && storedHash !== btoa(password)) {
+            showToast('Incorrect password for this rider account');
+            return;
+          }
+
+          state.user = (remoteProfile && remoteProfile.user) ||
+            (localAcct && localAcct.user) ||
+            { email, name, phone, vehicle, passwordHash: btoa(password) };
+          if (!state.user.passwordHash) state.user.passwordHash = btoa(password);
+
+          if (remoteProfile && remoteProfile.zone) state.zone = remoteProfile.zone;
+          if (remoteProfile && remoteProfile.settings) state.settings = Object.assign(state.settings, remoteProfile.settings);
+
+          saveLocalAccount(email, { user: state.user, passwordHash: state.user.passwordHash });
+          saveLocal();
+          enterApp();
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = 'Sign In';
         }
-      } finally {
+        return;
+      }
+
+      pendingAuth = { email, name, phone, vehicle, passwordHash: btoa(password) };
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = 'Sending code...';
+      try { await startSignupOtpFlow(); } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = 'Send Email Verification Code';
+      }
+    });
+
+    document.getElementById('resendOtpBtn').addEventListener('click', async () => {
+      if (!pendingAuth) return;
+      const btn = document.getElementById('resendOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Resending...';
+      try { await startSignupOtpFlow(); } finally {
         btn.disabled = false;
+        btn.textContent = 'Resend Verification Code';
       }
     });
 
     document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
       const code = document.getElementById('otpCodeInput').value.trim();
-      if (!pendingAdmin || code !== generatedAdminOtp) {
-        showToast('Invalid verification code');
+      if (!pendingAuth || code !== generatedOtp) {
+        showToast('Incorrect 6-digit verification code');
         return;
       }
-      const verifiedAdmin = pendingAdmin;
-      pendingAdmin = null;
-      await markAdminFirstTimeVerified(verifiedAdmin.email, verifiedAdmin.name);
-      state.admin = verifiedAdmin;
+      if (Date.now() > otpExpiresAt) {
+        showToast('Code expired — tap Resend Verification Code');
+        return;
+      }
+      state.user = pendingAuth;
+      saveLocalAccount(pendingAuth.email, { user: pendingAuth, passwordHash: pendingAuth.passwordHash });
+      pendingAuth = null;
+      generatedOtp = '';
       saveLocal();
+      await cloudUpsertRow('ergaa_provider:' + state.user.email, {
+        user: state.user,
+        passwordHash: state.user.passwordHash,
+        zone: state.zone,
+        settings: state.settings
+      }).catch(() => {});
       document.getElementById('otpSection').style.display = 'none';
       document.getElementById('authForm').style.display = 'block';
-      enterAdminConsole();
+      enterApp();
+      showToast('Rider account verified & online');
     });
 
     document.getElementById('cancelOtpBtn').addEventListener('click', () => {
@@ -1995,121 +1897,175 @@
       document.getElementById('authForm').style.display = 'block';
     });
 
-    const adminModal = document.getElementById('adminModal');
-    const adminModalTitle = document.getElementById('adminModalTitle');
-    const adminModalBody = document.getElementById('adminModalBody');
+    // =========================================================================
+    // SETTINGS PICKERS, CSV BACKUP/RESTORE, PIN LOCK & SUPPORT
+    // =========================================================================
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsModalTitle = document.getElementById('settingsModalTitle');
+    const settingsModalBody = document.getElementById('settingsModalBody');
+    document.getElementById('closeSettingsModalBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
 
-    function openAdminModal(title, html, bindFn) {
-      adminModalTitle.textContent = title;
-      adminModalBody.innerHTML = html;
-      adminModal.classList.add('open');
-      if (typeof bindFn === 'function') bindFn(adminModalBody);
+    function openOptionPicker(title, options, currentVal, onSelect) {
+      settingsModalTitle.textContent = title;
+      settingsModalBody.innerHTML = options.map(opt => `
+        <button type="button" class="option-pill-btn ${opt.value === currentVal ? 'active' : ''}" data-opt="${opt.value}">
+          <span>${opt.label}</span>
+          <span>${opt.value === currentVal ? '✓' : ''}</span>
+        </button>
+      `).join('');
+      settingsModalBody.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          onSelect(btn.dataset.opt);
+          settingsModal.classList.remove('open');
+        });
+      });
+      settingsModal.classList.add('open');
     }
-    function closeAdminModal() { adminModal.classList.remove('open'); }
-    document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+
+    document.getElementById('languageRow').addEventListener('click', () => {
+      openOptionPicker('Select Language', [
+        { value: 'en', label: 'English' },
+        { value: 'om', label: 'Afaan Oromoo' },
+        { value: 'am', label: 'አማርኛ (Amharic)' }
+      ], state.settings.language, (val) => {
+        state.settings.language = val;
+        saveLocal();
+        applySettingsUI();
+        renderAllBoards();
+        showToast('Language updated');
+      });
+    });
 
     document.getElementById('currencyRow').addEventListener('click', () => {
-      openAdminModal('Select Currency', ['ETB', 'USD', 'EUR'].map(c => `
-        <button type="button" class="option-pill-btn ${state.settings.currency === c ? 'active' : ''}" data-cur="${c}">
-          <span>${c}</span><span>${state.settings.currency === c ? '✓' : ''}</span>
-        </button>
-      `).join(''), (el) => {
-        el.querySelectorAll('[data-cur]').forEach(b => b.addEventListener('click', () => {
-          state.settings.currency = b.dataset.cur;
-          saveLocal();
-          applySettingsUI();
-          renderKpis();
-          renderAdminOrders();
-          renderCatalogAdmin();
-          closeAdminModal();
-        }));
+      openOptionPicker('Select Currency', [
+        { value: 'ETB', label: 'ETB — Ethiopian Birr' },
+        { value: 'USD', label: 'USD — US Dollar' },
+        { value: 'EUR', label: 'EUR — Euro' }
+      ], state.settings.currency, (val) => {
+        state.settings.currency = val;
+        saveLocal();
+        applySettingsUI();
+        renderAllBoards();
+        showToast('Currency set to ' + val);
       });
     });
 
     document.getElementById('textSizeRow').addEventListener('click', () => {
-      openAdminModal('Select Text Size', ['Small', 'Medium', 'Large'].map(sz => `
-        <button type="button" class="option-pill-btn ${state.settings.textSize === sz ? 'active' : ''}" data-sz="${sz}">
-          <span>${sz}</span><span>${state.settings.textSize === sz ? '✓' : ''}</span>
-        </button>
-      `).join(''), (el) => {
-        el.querySelectorAll('[data-sz]').forEach(b => b.addEventListener('click', () => {
-          state.settings.textSize = b.dataset.sz;
-          saveLocal();
-          applySettingsUI();
-          closeAdminModal();
-        }));
+      openOptionPicker('Select Text Size', [
+        { value: 'Small', label: 'Small' },
+        { value: 'Medium', label: 'Medium (Default)' },
+        { value: 'Large', label: 'Large' }
+      ], state.settings.textSize, (val) => {
+        state.settings.textSize = val;
+        saveLocal();
+        applySettingsUI();
+        showToast('Text size: ' + val);
       });
     });
 
     document.getElementById('ethCalendarToggle').addEventListener('change', (e) => {
       state.settings.ethCalendar = Boolean(e.target.checked);
       saveLocal();
-      renderAdminOrders();
+      renderAllBoards();
+      showToast(state.settings.ethCalendar ? 'Ethiopian Calendar enabled' : 'Gregorian Calendar enabled');
     });
 
-    document.getElementById('exportAllCsvRow').addEventListener('click', () => {
-      const headers = ['order_id', 'date_iso', 'customer_name', 'customer_phone', 'address', 'rider_name', 'payment_method', 'total_etb', 'status', 'admin_confirmed', 'disputed', 'dispute_note'];
+    document.getElementById('pushToggle').addEventListener('change', async (e) => {
+      state.settings.pushEnabled = Boolean(e.target.checked);
+      if (state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+      saveLocal();
+      showToast(state.settings.pushEnabled ? 'Order alerts enabled' : 'Order alerts muted');
+    });
+document.getElementById('backupCsvRow').addEventListener('click', () => {
+      const headers = ['order_id', 'date_iso', 'customer_name', 'customer_phone', 'address', 'items', 'payment_method', 'total_etb', 'status'];
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const rows = [headers.join(',')];
-      state.orders.forEach(o => {
+      state.feedOrders.filter(o => o && o.providerEmail === state.user.email).forEach(o => {
+        const itemsStr = (o.items || []).map(i => `${i.qty}x ${i.name}`).join('; ');
         rows.push([
           o.id,
           new Date(o.createdAt || Date.now()).toISOString(),
           o.customerName || '',
           o.customerPhone || '',
           o.address || '',
-          o.providerName || '',
+          itemsStr,
           o.paymentMethod || '',
           o.total || 0,
-          o.status || '',
-          o.adminDeliveryConfirmed ? 'yes' : 'no',
-          o.disputed ? 'yes' : 'no',
-          o.disputeNote || ''
+          o.status || ''
         ].map(esc).join(','));
       });
       const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ergaa-admin-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `ergaa-provider-deliveries-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Audit CSV downloaded');
+      showToast('CSV delivery report downloaded');
+    });
+
+    const csvFileInput = document.getElementById('csvFileInput');
+    document.getElementById('restoreCsvRow').addEventListener('click', () => csvFileInput.click());
+    csvFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '');
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          if (lines.length < 2) throw new Error('Empty CSV');
+          showToast(`Verified ${lines.length - 1} record(s) in CSV backup`);
+        } catch (_) {
+          showToast('Invalid CSV file');
+        }
+        csvFileInput.value = '';
+      };
+      reader.readAsText(file);
     });
 
     document.getElementById('pinLockRow').addEventListener('click', () => {
-      openAdminModal(state.settings.pinCode ? 'Manage Admin PIN' : 'Set up 4-Digit PIN', `
+      settingsModalTitle.textContent = state.settings.pinCode ? 'Manage PIN Lock' : 'Set up 4-Digit PIN Lock';
+      settingsModalBody.innerHTML = `
         <div class="field">
-          <label for="newPinInput">4-Digit PIN</label>
+          <label for="newPinInput">Enter 4-Digit PIN</label>
           <input type="password" id="newPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="0000" />
         </div>
         <button type="button" class="btn-primary" id="savePinBtn">Enable PIN Lock</button>
-        ${state.settings.pinCode ? `<button type="button" class="btn-secondary" id="disablePinBtn" style="color:var(--rose-600);border-color:#fecdd3;">Turn Off PIN</button>` : ''}
-      `, (el) => {
-        el.querySelector('#savePinBtn').addEventListener('click', () => {
-          const pin = el.querySelector('#newPinInput').value.trim();
-          if (!/^\d{4}$/.test(pin)) { showToast('Enter 4 digits'); return; }
-          state.settings.pinCode = pin;
-          saveLocal();
-          applySettingsUI();
-          closeAdminModal();
-          showToast('Admin PIN enabled');
-        });
-        const dis = el.querySelector('#disablePinBtn');
-        if (dis) dis.addEventListener('click', () => {
+        ${state.settings.pinCode ? `<button type="button" class="btn-secondary" id="disablePinBtn" style="color:var(--rose-600);border-color:#fecdd3;">Turn Off PIN Lock</button>` : ''}
+      `;
+      document.getElementById('savePinBtn').addEventListener('click', () => {
+        const pin = document.getElementById('newPinInput').value.trim();
+        if (!/^\d{4}$/.test(pin)) {
+          showToast('Enter a valid 4-digit number');
+          return;
+        }
+        state.settings.pinCode = pin;
+        saveLocal();
+        applySettingsUI();
+        settingsModal.classList.remove('open');
+        showToast('4-digit PIN lock enabled');
+      });
+      const disBtn = document.getElementById('disablePinBtn');
+      if (disBtn) {
+        disBtn.addEventListener('click', () => {
           state.settings.pinCode = '';
           saveLocal();
           applySettingsUI();
-          closeAdminModal();
-          showToast('Admin PIN disabled');
+          settingsModal.classList.remove('open');
+          showToast('PIN lock turned off');
         });
-      });
+      }
+      settingsModal.classList.add('open');
     });
 
     document.getElementById('unlockPinBtn').addEventListener('click', () => {
-      if (document.getElementById('unlockPinInput').value.trim() === state.settings.pinCode) {
+      const entered = document.getElementById('unlockPinInput').value.trim();
+      if (entered === state.settings.pinCode) {
         document.getElementById('pinLockOverlay').classList.remove('open');
         document.getElementById('unlockPinInput').value = '';
       } else {
@@ -2117,15 +2073,22 @@
       }
     });
 
+    document.getElementById('emailSupportRow').addEventListener('click', () => {
+      const subject = encodeURIComponent(`E Rider Support — ${state.user ? state.user.email : ''}`);
+      const body = encodeURIComponent(`Hello E Dispatch Team,\n\nRider: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nZone: ${state.zone}\n\nIssue:\n`);
+      window.location.href = `mailto:support@ergaadelivery.com?subject=${subject}&body=${body}`;
+    });
+
     document.getElementById('signOutRow').addEventListener('click', () => {
-      state.admin = null;
+      state.user = null;
       saveLocal();
       document.getElementById('appShell').classList.remove('active');
       document.getElementById('authScreen').classList.remove('hidden');
+      showToast('Signed out');
     });
 
     // =========================================================================
-    // NAVIGATION & INIT
+    // NAVIGATION & INITIALIZATION
     // =========================================================================
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -2140,47 +2103,177 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    document.querySelectorAll('#orderFilterStrip .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#orderFilterStrip .chip-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.orderFilter = btn.dataset.filter;
-        renderAdminOrders();
-      });
+    document.getElementById('toggleDutyBtn').addEventListener('click', () => {
+      state.online = !state.online;
+      saveLocal();
+      applySettingsUI();
+      renderAllBoards();
+      showToast(state.online ? 'You are Online — receiving requests' : 'You are Offline');
     });
 
-    document.getElementById('cloudSyncChip').addEventListener('click', () => refreshPlatformData(false));
-    document.getElementById('refreshAllBtn').addEventListener('click', () => refreshPlatformData(false));
+    document.getElementById('cloudSyncChip').addEventListener('click', () => pollOrdersFeed(false));
+    document.getElementById('refreshFeedBtn').addEventListener('click', () => pollOrdersFeed(false));
 
-    function enterAdminConsole() {
+    document.getElementById('riderUseLiveGpsBtn').addEventListener('click', () => {
+      const statusEl = document.getElementById('riderGpsStatusText');
+      const zoneInp = document.getElementById('providerZoneInput');
+      if (!navigator.geolocation) {
+        showToast('GPS not supported on this device');
+        return;
+      }
+      if (statusEl) statusEl.textContent = '🛰️ Getting live GPS location...';
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          state.gpsLat = lat;
+          state.gpsLng = lng;
+          let detectedZone = `GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+          try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+            if (resp.ok) {
+              const geo = await resp.json();
+              const addrObj = (geo && geo.address) || {};
+              const cityPart = addrObj.city || addrObj.town || addrObj.village || addrObj.state_district || addrObj.county || '';
+              const subPart = addrObj.suburb || addrObj.neighbourhood || addrObj.quarter || addrObj.road || '';
+              const joined = [cityPart, subPart].filter(Boolean).join(' — ');
+              if (joined) detectedZone = joined;
+            }
+          } catch (_) {}
+          state.zone = detectedZone;
+          if (zoneInp) zoneInp.value = detectedZone;
+          if (statusEl) statusEl.textContent = `🛰️ Live GPS pinned: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          saveLocal();
+          renderAllBoards();
+          await cloudUpsertRow('ergaa_provider:' + state.user.email, {
+            user: state.user,
+            passwordHash: state.user.passwordHash || '',
+            zone: state.zone,
+            gpsLat: state.gpsLat,
+            gpsLng: state.gpsLng,
+            settings: state.settings
+          }).catch(() => {});
+          showToast('Live GPS zone updated');
+        },
+        () => {
+          if (statusEl) statusEl.textContent = '';
+          showToast('Enable location permission to use Live GPS');
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    });
+
+    document.getElementById('riderAllZonesBtn').addEventListener('click', () => {
+      const zoneInp = document.getElementById('providerZoneInput');
+      if (zoneInp) zoneInp.value = 'All Zones';
+      state.zone = 'All Zones';
+      saveLocal();
+      renderAllBoards();
+      showToast('Set to All Zones');
+    });
+
+    document.getElementById('saveProviderProfileBtn').addEventListener('click', async () => {
+      state.zone = document.getElementById('providerZoneInput').value.trim() || 'All Zones';
+      const newPhone = document.getElementById('providerPhoneInput').value.trim();
+      if (newPhone) state.user.phone = newPhone;
+      document.getElementById('profilePhone').textContent = state.user.phone || '';
+      saveLocal();
+      renderAllBoards();
+      await cloudUpsertRow('ergaa_provider:' + state.user.email, {
+        user: state.user,
+        passwordHash: state.user.passwordHash || '',
+        zone: state.zone,
+        settings: state.settings
+      }).catch(() => {});
+      showToast('Rider profile saved');
+    });
+
+
+    const submitWithdrawBtn = document.getElementById('submitTelebirrWithdrawBtn');
+    if (submitWithdrawBtn) {
+      submitWithdrawBtn.addEventListener('click', async () => {
+        if (!state.user) return;
+        const phone = (document.getElementById('withdrawTelebirrPhone')?.value || '').trim();
+        const holder = (document.getElementById('withdrawTelebirrName')?.value || '').trim() || state.user.name || 'Rider';
+        const amt = Number(document.getElementById('withdrawAmountInput')?.value || 0);
+
+        const myHistory = (state.feedOrders || []).filter(o => o && o.providerEmail === state.user.email && o.status === 'delivered');
+        const earned70 = myHistory.reduce((s, o) => s + ((Number(o.deliveryFee) > 0 ? Number(o.deliveryFee) : 60) * 0.70), 0);
+        const alreadyWithdrawn = (state.withdrawals || []).filter(w => w && w.status !== 'rejected').reduce((s, w) => s + Number(w.amount || 0), 0);
+        const avail = Math.max(0, earned70 - alreadyWithdrawn);
+
+        if (!phone) {
+          showToast('Enter your Telebirr phone number');
+          return;
+        }
+        if (!amt || amt <= 0) {
+          showToast('Enter a valid withdrawal amount');
+          return;
+        }
+        if (amt > avail + 0.01) {
+          showToast('Amount exceeds available balance (' + money(avail) + ')');
+          return;
+        }
+
+        const reqObj = {
+          id: 'WD-' + Date.now().toString().slice(-6),
+          riderEmail: String(state.user.email || '').trim().toLowerCase(),
+          riderName: state.user.name || 'Rider',
+          telebirrPhone: phone,
+          telebirrName: holder,
+          amount: amt,
+          status: 'pending',
+          createdAt: Date.now()
+        };
+
+        if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
+        state.withdrawals.unshift(reqObj);
+        saveLocal();
+        document.getElementById('withdrawAmountInput').value = '';
+        renderAllBoards();
+
+        submitWithdrawBtn.disabled = true;
+        try {
+          await cloudUpsertRow('ergaa_withdraw:' + reqObj.id, reqObj);
+          showToast('Telebirr withdrawal request submitted');
+        } catch (_) {
+          showToast('Saved locally — will sync when online');
+        } finally {
+          submitWithdrawBtn.disabled = false;
+        }
+      });
+    }
+
+    function enterApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.add('active');
-      document.getElementById('adminProfileName').textContent = state.admin.name || 'Owner';
-      document.getElementById('adminProfileEmail').textContent = state.admin.email || '';
+
+      document.getElementById('profileName').textContent = `${state.user.name || 'Rider'} (${state.user.vehicle || 'Courier'})`;
+      document.getElementById('profileEmail').textContent = state.user.email || '';
+      document.getElementById('profilePhone').textContent = state.user.phone || '';
+      document.getElementById('activeRiderNameLabel').textContent = state.user.name || 'Rider';
+      document.getElementById('providerZoneInput').value = state.zone || 'All Zones';
+      document.getElementById('providerPhoneInput').value = state.user.phone || '';
+      const wPhone = document.getElementById('withdrawTelebirrPhone'); if (wPhone && !wPhone.value) wPhone.value = state.user.phone || '';
+      const wName = document.getElementById('withdrawTelebirrName'); if (wName && !wName.value) wName.value = state.user.name || '';
 
       applySettingsUI();
-      renderKpis();
-      renderAdminOrders();
-      renderCatalogAdmin();
-      renderDbRows();
-        renderAdminChatThreads();
-        populateAdminPaymentAccountInputs();
+      renderAllBoards();
 
       if (state.settings.pinCode) {
         document.getElementById('pinLockOverlay').classList.add('open');
       }
-      broadcastAgentPresence();
-      refreshPlatformData(true);
+      pollOrdersFeed(true);
     }
 
     setInterval(() => {
-      if (state.admin && document.visibilityState === 'visible') {
-        refreshPlatformData(true);
+      if (state.user && document.visibilityState === 'visible') {
+        pollOrdersFeed(true);
       }
-    }, 8000);
+    }, 5000);
 
-    if (state.admin && state.admin.email) {
-      enterAdminConsole();
+    if (state.user && state.user.email) {
+      enterApp();
     }
   
     // Tap the sync chip to retry immediately and display exact reason if Offline Mode persists
@@ -2189,7 +2282,7 @@
       if (!chip) return;
       chip.style.cursor = 'pointer';
       chip.addEventListener('click', async () => {
-        await refreshPlatformData(false);
+        await pollOrdersFeed(false);
         if (lastSyncError) {
           showToast('Offline: ' + lastSyncError);
         }
@@ -2211,7 +2304,7 @@
 
 
     // =========================================================================
-    // CHECK FOR UPDATES (Force-clears SW & caches and reloads latest version)
+    // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
     const APP_BUILD = 'v31';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
@@ -2220,9 +2313,9 @@
       if (el) el.textContent = APP_BUILD;
       try { if (/[?&]_u=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
       let info = null;
-      try { info = JSON.parse(localStorage.getItem('ergaa_just_updated_admin') || 'null'); } catch (_) {}
+      try { info = JSON.parse(localStorage.getItem('ergaa_just_updated_provider') || 'null'); } catch (_) {}
       if (!info) return;
-      try { localStorage.removeItem('ergaa_just_updated_admin'); } catch (_) {}
+      try { localStorage.removeItem('ergaa_just_updated_provider'); } catch (_) {}
       setTimeout(() => {
         showToast('Updated');
       }, 600);
@@ -2230,9 +2323,13 @@
 
     async function hardRefreshApp(newVersion) {
       try {
-        await fetch('./index.html?_u=' + Date.now(), { cache: 'no-store' });
-      } catch (_) {}
-      try { localStorage.setItem('ergaa_just_updated_admin', JSON.stringify({ from: APP_BUILD, to: newVersion || APP_BUILD, t: Date.now() })); } catch (_) {}
+        const probe = await fetch('./index.html?_u=' + Date.now(), { cache: 'no-store' });
+        if (!probe.ok) throw new Error('server');
+      } catch (_) {
+        showToast('Could not reach the server. Update cancelled.');
+        return;
+      }
+      try { localStorage.setItem('ergaa_just_updated_provider', JSON.stringify({ from: APP_BUILD, to: newVersion || APP_BUILD })); } catch (_) {}
       try {
         if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -2245,8 +2342,7 @@
           await Promise.all(keys.map(k => caches.delete(k)));
         }
       } catch (_) {}
-      const targetUrl = location.pathname + '?_u=' + Date.now() + (location.hash || '#tab-settings');
-      location.replace(targetUrl);
+      location.replace(location.pathname + '?_u=' + Date.now() + location.hash);
     }
 
     let updateBusy = false;
@@ -2257,17 +2353,19 @@
         let remote = null;
         try {
           const res = await fetch('./sw.js?_u=' + Date.now(), { cache: 'no-store' });
-          if (res && res.ok) {
-            const m = (await res.text()).match(/CACHE_NAME\s*=\s*'[^']*?(v\d+)'/);
-            remote = m ? m[1] : null;
-          }
-        } catch (_) {}
-
-        if (remote && buildNum(remote) > buildNum(APP_BUILD)) {
+          if (!res.ok) throw new Error('http ' + res.status);
+          const m = (await res.text()).match(/CACHE_NAME\s*=\s*'[^']*?(v\d+)'/);
+          remote = m ? m[1] : null;
+        } catch (_) {
+          showToast('Could not reach the server. Check your internet.');
+          return;
+        }
+        if (!remote) {
+          showToast('Up to date');
+          return;
+        }
+        if (buildNum(remote) > buildNum(APP_BUILD)) {
           await hardRefreshApp(remote);
-        } else if (!remote) {
-          // If sw.js wasn't served or reached, force refresh once so latest deployed index.html loads
-          await hardRefreshApp(APP_BUILD);
         } else {
           showToast('Up to date');
         }
@@ -2383,312 +2481,270 @@
 
 
     // =========================================================================
-    // LIVE SUPPORT AGENT PRESENCE, ACCEPT HANDSHAKE & REAL-TIME CHAT
+    // LIVE AGENT HANDSHAKE & DIRECT SUPPORT CHAT
     // =========================================================================
+    const CHAT_PREFIX = 'ergaa_chat:';
     const SUPPORT_PRESENCE_KEY = 'ergaa_support_presence';
-    let adminAgentIsLive = true;
-    let adminChatRoleFilter = 'all';
-    let activeAdminChatKey = '';
-    let adminChatLiveTimer = null;
+    let supportChatThread = null;
+    let chatPollTimer = null;
+    let liveAgentPresence = { live: false, agentName: 'Support Team', updatedAt: 0 };
 
-    function updateAgentLiveUI() {
-      const chip = document.getElementById('agentLiveToggleChip');
-      const title = document.getElementById('agentLiveBannerTitle');
-      const sub = document.getElementById('agentLiveBannerSub');
-      const btn = document.getElementById('toggleAgentLiveBtn');
+    function getChatRowKey() {
+      if (!state.user || !state.user.email) return '';
+      return CHAT_PREFIX + 'provider:' + state.user.email.trim().toLowerCase();
+    }
 
-      if (chip) {
-        if (adminAgentIsLive) {
-          chip.textContent = '● Agent Live';
-          chip.style.background = 'rgba(16, 185, 129, 0.28)';
-          chip.style.color = '#6ee7b7';
+    function isSupportAgentCurrentlyLive(pres) {
+      if (!pres || !pres.live) return false;
+      const ageMs = Date.now() - Number(pres.updatedAt || 0);
+      return ageMs < 45000; // Live if agent heartbeated within last 45s
+    }
+
+    function buildDefaultWelcomeThread() {
+      const uName = (state.user && state.user.name) ? state.user.name : 'Rider';
+      return {
+        role: 'provider',
+        senderName: uName,
+        senderEmail: state.user ? state.user.email : '',
+        senderPhone: state.user ? (state.user.phone || '') : '',
+        chatStatus: 'idle',
+        acceptedByName: '',
+        acceptedByEmail: '',
+        acceptedAt: 0,
+        updatedAt: Date.now(),
+        unreadByAdmin: false,
+        messages: [
+          {
+            id: 'welcome_msg',
+            from: 'support',
+            senderName: 'E Delivery Support',
+            text: `Welcome to E Delivery, ${uName}! 👋 Do you have any question, suggestion, or recommendation for our team? Send your message below—once our live support agent accepts it, you can chat directly right here.`,
+            ts: Date.now()
+          }
+        ]
+      };
+    }
+
+    function updateChatPresenceAndHandshakeUI() {
+      const presEl = document.getElementById('agentPresenceIndicator');
+      const settingsPill = document.getElementById('settingsAgentLivePill');
+      const bannerEl = document.getElementById('chatHandshakeBanner');
+      const bannerTxt = document.getElementById('chatHandshakeText');
+      const inputEl = document.getElementById('supportChatInput');
+
+      const agentLive = isSupportAgentCurrentlyLive(liveAgentPresence);
+      const agentName = 'Agent';
+
+      if (presEl) {
+        if (agentLive) {
+          presEl.style.color = '#059669';
+          presEl.textContent = '● Agent is live';
         } else {
-          chip.textContent = '○ Agent Offline';
-          chip.style.background = 'rgba(148, 163, 184, 0.22)';
-          chip.style.color = '#cbd5e1';
+          presEl.style.color = '#64748b';
+          presEl.textContent = '○ Support Team (Leave a message anytime)';
         }
       }
-      if (title) {
-        title.textContent = adminAgentIsLive
-          ? '🟢 Support Agent Status: LIVE'
-          : '⚪ Support Agent Status: OFFLINE';
-        title.style.color = adminAgentIsLive ? '#065f46' : '#334155';
+      if (settingsPill) {
+        if (agentLive) {
+          settingsPill.textContent = '● Live';
+          settingsPill.style.background = '#d1fae5';
+          settingsPill.style.color = '#065f46';
+        } else {
+          settingsPill.textContent = 'Chat';
+          settingsPill.style.background = '#e0e7ff';
+          settingsPill.style.color = '#1e40af';
+        }
       }
-      if (sub) {
-        sub.textContent = adminAgentIsLive
-          ? 'Customers & riders see you are live. Tap Accept to start talking.'
-          : 'Switch to Live so customers & riders know an agent is ready.';
-        sub.style.color = adminAgentIsLive ? '#047857' : '#64748b';
-      }
-      if (btn) {
-        btn.textContent = adminAgentIsLive ? 'Go Offline' : 'Go Live Now';
-        btn.style.background = adminAgentIsLive ? '#475569' : '#059669';
+
+      if (!bannerEl || !bannerTxt) return;
+      const st = (supportChatThread && supportChatThread.chatStatus) || 'idle';
+      bannerEl.classList.remove('waiting', 'active', 'idle');
+
+      if (st === 'active') {
+        const handlerName = 'Agent';
+        bannerEl.classList.add('active');
+        bannerTxt.textContent = '🟢 Agent is live — You can start talking now!';
+        if (inputEl) inputEl.placeholder = 'Message Agent directly...';
+      } else if (st === 'waiting') {
+        bannerEl.classList.add('waiting');
+        bannerTxt.textContent = agentLive
+          ? '🟡 Request sent! Waiting for Agent to accept your chat...'
+          : '🟡 Message sent! Waiting for a live support agent to accept...';
+        if (inputEl) inputEl.placeholder = 'Add more details while waiting for agent...';
+      } else {
+        bannerEl.classList.add('idle');
+        bannerTxt.textContent = agentLive
+          ? '● Agent is live — Send your question, suggestion, or recommendation to start.'
+          : 'Ask a question, share a suggestion, or send a recommendation.';
+        if (inputEl) inputEl.placeholder = 'Write your question, suggestion, or recommendation...';
       }
     }
 
-    async function broadcastAgentPresence() {
-      if (!state.admin) return;
-      updateAgentLiveUI();
+    function renderSupportChatMessages() {
+      const box = document.getElementById('supportChatMessages');
+      if (!box) return;
+      if (!supportChatThread || !Array.isArray(supportChatThread.messages)) {
+        supportChatThread = buildDefaultWelcomeThread();
+      }
+      updateChatPresenceAndHandshakeUI();
+      box.innerHTML = supportChatThread.messages.map(m => {
+        const isMe = m.from === 'user';
+        const isSys = m.from === 'system';
+        const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        const safeText = String(m.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        if (isSys) {
+          return `<div class="chat-bubble system">${safeText} • ${timeStr}</div>`;
+        }
+        return `
+          <div class="chat-bubble ${isMe ? 'me' : 'support'}">
+            <div>${safeText}</div>
+            <span class="chat-meta">${isMe ? 'You' : (m.senderName || 'E Delivery Support')} • ${timeStr}</span>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function refreshAgentPresenceOnly() {
       try {
-        await cloudUpsertRow(SUPPORT_PRESENCE_KEY, {
-          live: Boolean(adminAgentIsLive),
-          agentName: 'E Delivery Agent',
-          agentEmail: state.admin.email || '',
-          updatedAt: Date.now()
-        });
+        const pres = await cloudGetRow(SUPPORT_PRESENCE_KEY).catch(() => null);
+        if (pres && typeof pres === 'object') {
+          liveAgentPresence = pres;
+          updateChatPresenceAndHandshakeUI();
+        }
       } catch (_) {}
     }
 
-    async function toggleAgentLiveState() {
-      adminAgentIsLive = !adminAgentIsLive;
-      await broadcastAgentPresence();
-      showToast(adminAgentIsLive ? 'You are now LIVE for Customer & Rider chats' : 'Agent status set to Offline');
-    }
-
-    const toggleAgentChipEl = document.getElementById('agentLiveToggleChip');
-    if (toggleAgentChipEl) toggleAgentChipEl.addEventListener('click', toggleAgentLiveState);
-    const toggleAgentBtnEl = document.getElementById('toggleAgentLiveBtn');
-    if (toggleAgentBtnEl) toggleAgentBtnEl.addEventListener('click', toggleAgentLiveState);
-
-    // Heartbeat presence every 15s while Admin console is open
-    setInterval(() => {
-      if (state.admin && adminAgentIsLive && document.visibilityState === 'visible') {
-        broadcastAgentPresence();
-      }
-    }, 15000);
-
-    function stopAdminChatLivePolling() {
-      activeAdminChatKey = '';
-      if (adminChatLiveTimer) {
-        clearInterval(adminChatLiveTimer);
-        adminChatLiveTimer = null;
-      }
-    }
-
-    const origCloseAdminModal = closeAdminModal;
-    closeAdminModal = function() {
-      stopAdminChatLivePolling();
-      origCloseAdminModal();
-    };
-
-    function buildAdminChatMessagesHtml(p) {
-      return (p.messages || []).map(m => {
-        const isAdmin = m.from === 'support';
-        const isSys = m.from === 'system';
-        const tStr = m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-        const safeText = String(m.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
-        if (isSys) {
-          return `<div style="align-self:center;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.76rem;font-weight:700;padding:6px 12px;border-radius:10px;margin-bottom:8px;text-align:center;">${safeText} • ${tStr}</div>`;
+    async function syncSupportChatThread(pushLocalFirst = false) {
+      const key = getChatRowKey();
+      if (!key) return;
+      try {
+        const [remote, pres] = await Promise.all([
+          cloudGetRow(key).catch(() => null),
+          cloudGetRow(SUPPORT_PRESENCE_KEY).catch(() => null)
+        ]);
+        if (pres && typeof pres === 'object') {
+          liveAgentPresence = pres;
         }
-        return `
-          <div style="margin-bottom:8px; padding:10px 13px; border-radius:15px; max-width:86%; ${isAdmin ? 'margin-left:auto; background:linear-gradient(135deg,#1d4ed8,#0f2557); color:#fff;' : 'background:#f1f5f9; color:#091738; border:1px solid #cbd5e1;'}">
-            <div style="font-size:0.88rem; line-height:1.42;">${safeText}</div>
-            <div style="font-size:0.68rem; opacity:0.75; margin-top:4px;">${isAdmin ? (m.senderName || 'Admin') : (p.senderName || 'User')} • ${tStr}</div>
-          </div>
-        `;
-      }).join('');
-    }
+        if (remote && Array.isArray(remote.messages)) {
+          const localMsgs = (supportChatThread && Array.isArray(supportChatThread.messages)) ? supportChatThread.messages : [];
+          const map = new Map();
+          remote.messages.forEach(m => { if (m && m.id) map.set(m.id, m); });
+          localMsgs.forEach(m => { if (m && m.id && !map.has(m.id)) map.set(m.id, m); });
+          const merged = Array.from(map.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
 
-    async function acceptAndOpenLiveChat(key) {
-      const row = state.dbRows.find(x => x.user_email === key);
-      let p = (row && row.payload) ? row.payload : await cloudGetRow(key).catch(() => null);
-      if (!p) return;
+          const prevStatus = supportChatThread ? supportChatThread.chatStatus : 'idle';
+          const nextStatus = pushLocalFirst
+            ? (remote.chatStatus === 'active' ? 'active' : 'waiting')
+            : (remote.chatStatus || prevStatus || 'idle');
 
-      const agentName = 'E Delivery Agent';
-      const wasAccepted = p.chatStatus === 'active';
+          supportChatThread = Object.assign({}, remote, {
+            role: 'provider',
+            senderName: (state.user && state.user.name) || remote.senderName || 'Rider',
+            senderEmail: (state.user && state.user.email) || remote.senderEmail || '',
+            senderPhone: (state.user && state.user.phone) || remote.senderPhone || '',
+            chatStatus: nextStatus,
+            messages: merged
+          });
 
-      // Ensure agent is marked Live and accept the incoming customer/rider question
-      adminAgentIsLive = true;
-      await broadcastAgentPresence();
-
-      if (!Array.isArray(p.messages)) p.messages = [];
-      if (!wasAccepted) {
-        p.chatStatus = 'active';
-        p.acceptedByName = agentName;
-        p.acceptedByEmail = (state.admin && state.admin.email) || '';
-        p.acceptedAt = Date.now();
-        p.messages.push({
-          id: 'sys_accept_' + Date.now(),
-          from: 'system',
-          senderName: agentName,
-          text: `✅ Agent is live and accepted your request. You can start talking now!`,
-          ts: Date.now()
-        });
-      }
-      p.unreadByAdmin = false;
-      p.updatedAt = Date.now();
-      await cloudUpsertRow(key, p);
-
-      const roleLabel = p.role === 'provider' ? '🛵 Rider' : '👤 Customer';
-      activeAdminChatKey = key;
-
-      openAdminModal(`${roleLabel}: ${p.senderName || key}`, `
-        <div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:8px 12px; border-radius:12px; font-size:0.78rem; font-weight:800; margin-bottom:8px;">
-          🟢 Live Session Active — Agent is Live
-        </div>
-        <div id="adminLiveChatFeed" style="max-height:46dvh; min-height:200px; overflow-y:auto; padding:6px; margin-bottom:10px; display:flex; flex-direction:column; background:#f8fbff; border:1px solid #e2e8f0; border-radius:14px;">
-          ${buildAdminChatMessagesHtml(p) || '<div style="color:var(--muted);text-align:center;padding:20px;">Ready to chat.</div>'}
-        </div>
-        <form id="adminLiveReplyForm" style="display:flex; gap:8px;">
-          <input type="text" id="adminReplyInput" placeholder="Type message to ${p.senderName || 'user'}..." autocomplete="off" style="flex:1; padding:11px 13px; border-radius:14px; border:1.5px solid #cbd5e1; font-size:0.9rem; background:#ffffff; color:#091738;" />
-          <button type="submit" id="sendAdminReplyBtn" class="btn-primary" style="width:auto; padding:0 18px;">Send</button>
-        </form>
-      `, (modalEl) => {
-        const feedEl = modalEl.querySelector('#adminLiveChatFeed');
-        const formEl = modalEl.querySelector('#adminLiveReplyForm');
-        const replyInp = modalEl.querySelector('#adminReplyInput');
-        const sendBtn = modalEl.querySelector('#sendAdminReplyBtn');
-        if (feedEl) feedEl.scrollTop = feedEl.scrollHeight;
-        if (replyInp) replyInp.focus();
-
-        formEl.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const replyTxt = (replyInp.value || '').trim();
-          if (!replyTxt) return;
-          sendBtn.disabled = true;
-          try {
-            const latest = await cloudGetRow(key).catch(() => p);
-            const cur = (latest && typeof latest === 'object') ? latest : p;
-            if (!Array.isArray(cur.messages)) cur.messages = [];
-            cur.chatStatus = 'active';
-            cur.acceptedByName = cur.acceptedByName || agentName;
-            cur.messages.push({
-              id: 'adm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              from: 'support',
-              senderName: agentName,
-              text: replyTxt,
-              ts: Date.now()
-            });
-            cur.unreadByAdmin = false;
-            cur.updatedAt = Date.now();
-            await cloudUpsertRow(key, cur);
-            p = cur;
-            replyInp.value = '';
-            if (feedEl) {
-              feedEl.innerHTML = buildAdminChatMessagesHtml(cur);
-              feedEl.scrollTop = feedEl.scrollHeight;
-            }
-          } finally {
-            sendBtn.disabled = false;
-            replyInp.focus();
+          if (pushLocalFirst) {
+            supportChatThread.updatedAt = Date.now();
+            supportChatThread.unreadByAdmin = true;
+            await cloudUpsertRow(key, supportChatThread);
           }
-        });
-
-        if (adminChatLiveTimer) clearInterval(adminChatLiveTimer);
-        adminChatLiveTimer = setInterval(async () => {
-          if (activeAdminChatKey !== key) return;
-          try {
-            const fresh = await cloudGetRow(key).catch(() => null);
-            if (fresh && Array.isArray(fresh.messages) && feedEl) {
-              const prevCount = (p.messages || []).length;
-              p = fresh;
-              if (fresh.unreadByAdmin) {
-                fresh.unreadByAdmin = false;
-                await cloudUpsertRow(key, fresh).catch(() => {});
-              }
-              if (fresh.messages.length !== prevCount) {
-                feedEl.innerHTML = buildAdminChatMessagesHtml(fresh);
-                feedEl.scrollTop = feedEl.scrollHeight;
-              }
-            }
-          } catch (_) {}
-        }, 2500);
-      });
-
-      await refreshPlatformData(true);
+        } else {
+          if (!supportChatThread) supportChatThread = buildDefaultWelcomeThread();
+          supportChatThread.updatedAt = Date.now();
+          await cloudUpsertRow(key, supportChatThread);
+        }
+        renderSupportChatMessages();
+      } catch (_) {
+        renderSupportChatMessages();
+      }
     }
 
-    function renderAdminChatThreads() {
-      const wrap = document.getElementById('adminChatThreadsContainer');
-      const badge = document.getElementById('unreadChatBadge');
-      if (!wrap) return;
-
-      const chatRows = (state.dbRows || []).filter(r => (r.user_email || '').startsWith('ergaa_chat:'));
-      let attentionCount = 0;
-
-      const threads = chatRows.map(r => {
-        const key = r.user_email || '';
-        const parts = key.split(':');
-        const role = (r.payload && r.payload.role) || parts[1] || 'customer';
-        const email = (r.payload && r.payload.senderEmail) || parts.slice(2).join(':') || '';
-        const name = (r.payload && r.payload.senderName) || email.split('@')[0] || 'User';
-        const phone = (r.payload && r.payload.senderPhone) || '';
-        const msgs = (r.payload && Array.isArray(r.payload.messages)) ? r.payload.messages : [];
-        const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
-        const chatStatus = (r.payload && r.payload.chatStatus) || 'waiting';
-        const unread = Boolean(r.payload && r.payload.unreadByAdmin);
-        if (unread || chatStatus === 'waiting') attentionCount++;
-        return { key, role, email, name, phone, msgs, lastMsg, chatStatus, unread, acceptedByName: (r.payload && r.payload.acceptedByName) || '', updatedAt: (r.payload && r.payload.updatedAt) || 0 };
-      }).sort((a, b) => {
-        if (a.chatStatus === 'waiting' && b.chatStatus !== 'waiting') return -1;
-        if (b.chatStatus === 'waiting' && a.chatStatus !== 'waiting') return 1;
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
-
-      if (badge) {
-        badge.style.display = attentionCount > 0 ? 'inline-block' : 'none';
-        badge.textContent = String(attentionCount);
+    async function openSupportChatModal() {
+      const backdrop = document.getElementById('supportChatBackdrop');
+      if (!backdrop) return;
+      if (!supportChatThread) {
+        supportChatThread = buildDefaultWelcomeThread();
       }
+      renderSupportChatMessages();
+      backdrop.classList.add('open');
+      await syncSupportChatThread(false);
+      if (chatPollTimer) clearInterval(chatPollTimer);
+      chatPollTimer = setInterval(() => {
+        if (backdrop.classList.contains('open')) {
+          syncSupportChatThread(false);
+        }
+      }, 2500);
+    }
 
-      const filtered = threads.filter(t => adminChatRoleFilter === 'all' || t.role === adminChatRoleFilter);
-      if (!filtered.length) {
-        wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:18px;">No direct messages from customers or riders yet.</div>`;
-        return;
+    function closeSupportChatModal() {
+      const backdrop = document.getElementById('supportChatBackdrop');
+      if (backdrop) backdrop.classList.remove('open');
+      if (chatPollTimer) {
+        clearInterval(chatPollTimer);
+        chatPollTimer = null;
       }
+    }
 
-      wrap.innerHTML = filtered.map(t => {
-        const isRider = t.role === 'provider';
-        const isWaiting = t.chatStatus === 'waiting';
-        const roleBadge = isRider
-          ? `<span style="background:#d1fae5;color:#065f46;padding:3px 8px;border-radius:999px;font-size:0.7rem;font-weight:800;">🛵 RIDER</span>`
-          : `<span style="background:#dbeafe;color:#1e40af;padding:3px 8px;border-radius:999px;font-size:0.7rem;font-weight:800;">👤 CUSTOMER</span>`;
-        const statusPill = isWaiting
-          ? `<span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;margin-left:6px;">🟡 WAITING TO ACCEPT</span>`
-          : `<span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;margin-left:6px;">🟢 LIVE CHAT</span>`;
-        const preview = t.lastMsg ? String(t.lastMsg.text || '').slice(0, 120) : 'Opened support chat';
-        const timeStr = t.updatedAt ? new Date(t.updatedAt).toLocaleString() : '';
-        const actionBtnLabel = isWaiting ? '✅ Accept &amp; Start Chat' : `💬 Continue Chat (${t.msgs.length})`;
-        const actionBtnBg = isWaiting ? '#059669' : '#1e3a8a';
+    const directChatRowEl = document.getElementById('directSupportChatRow');
+    if (directChatRowEl) directChatRowEl.addEventListener('click', openSupportChatModal);
 
-        return `
-          <div class="card" style="padding:13px; border-left:4px solid ${isWaiting ? '#f59e0b' : (isRider ? '#059669' : '#2563eb')};">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:4px;">
-              <div>
-                <strong style="font-size:0.95rem; color:var(--navy-900);">${t.name}</strong>${statusPill}
-                <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">${t.email}${t.phone ? ' • ' + t.phone : ''}</div>
-              </div>
-              ${roleBadge}
-            </div>
-            <div style="font-size:0.86rem; color:var(--text); background:#f8fafd; padding:9px 11px; border-radius:10px; margin:6px 0;">
-              ${preview}
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
-              <span style="font-size:0.7rem; color:var(--muted);">${timeStr}</span>
-              <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.8rem; background:${actionBtnBg};" data-accept-chat-key="${encodeURIComponent(t.key)}">${actionBtnLabel}</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+    const closeChatBtnEl = document.getElementById('closeSupportChatBtn');
+    if (closeChatBtnEl) closeChatBtnEl.addEventListener('click', closeSupportChatModal);
 
-      wrap.querySelectorAll('[data-accept-chat-key]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const key = decodeURIComponent(btn.dataset.acceptChatKey);
-          acceptAndOpenLiveChat(key);
-        });
+    const chatBackdropEl = document.getElementById('supportChatBackdrop');
+    if (chatBackdropEl) {
+      chatBackdropEl.addEventListener('click', (e) => {
+        if (e.target === chatBackdropEl) closeSupportChatModal();
       });
     }
 
-    document.querySelectorAll('#chatRoleFilterBar [data-chat-role]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#chatRoleFilterBar [data-chat-role]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        adminChatRoleFilter = btn.dataset.chatRole;
-        renderAdminChatThreads();
+    document.querySelectorAll('[data-chat-topic]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const inp = document.getElementById('supportChatInput');
+        if (!inp) return;
+        const topic = chip.dataset.chatTopic;
+        if (!inp.value.trim()) {
+          inp.value = `${topic}: `;
+        }
+        inp.focus();
       });
     });
 
-    const refreshChatsBtnEl = document.getElementById('refreshChatsBtn');
-    if (refreshChatsBtnEl) refreshChatsBtnEl.addEventListener('click', () => refreshPlatformData(true));
+    const chatFormEl = document.getElementById('supportChatForm');
+    if (chatFormEl) {
+      chatFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('supportChatInput');
+        const txt = (inp.value || '').trim();
+        if (!txt) return;
+        if (!supportChatThread) supportChatThread = buildDefaultWelcomeThread();
+        if (supportChatThread.chatStatus !== 'active') {
+          supportChatThread.chatStatus = 'waiting';
+        }
+        supportChatThread.messages.push({
+          id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          from: 'user',
+          senderName: (state.user && state.user.name) || 'Rider',
+          text: txt,
+          ts: Date.now()
+        });
+        supportChatThread.updatedAt = Date.now();
+        supportChatThread.unreadByAdmin = true;
+        inp.value = '';
+        renderSupportChatMessages();
+        await syncSupportChatThread(true);
+      });
+    }
+
+    setInterval(() => {
+      if (state.user && document.visibilityState === 'visible') {
+        refreshAgentPresenceOnly();
+      }
+    }, 12000);
 
   </script>
 
