@@ -162,10 +162,20 @@
     .duty-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
     .duty-dot.off { background: #f43f5e; }
     .sync-chip {
-      font-size: 0.72rem; font-weight: 700; padding: 6px 11px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35);
-      cursor: pointer; white-space: nowrap;
+      width: 36px; height: 36px; padding: 0; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.12); color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer; flex-shrink: 0; transition: transform .2s, background .2s, color .2s;
     }
+    .sync-chip.synced {
+      background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: rgba(110, 231, 183, 0.45);
+    }
+    .sync-chip.offline {
+      background: rgba(244, 63, 94, 0.25); color: #fda4af; border-color: rgba(253, 164, 175, 0.45);
+    }
+    .sync-chip.spinning svg { animation: spinSyncIcon 0.85s linear infinite; }
+    @keyframes spinSyncIcon { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
     .container { padding: 12px 14px 24px; }
     .tab-panel { display: none; }
@@ -628,7 +638,14 @@
           <span class="duty-dot" id="dutyDot"></span>
           <span id="dutyLabel">Online — Receiving Orders</span>
         </div>
-        <button type="button" class="sync-chip" id="cloudSyncChip">Synced</button>
+        <button type="button" class="sync-chip" id="cloudSyncChip" aria-label="Sync with server" title="Sync with server">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
+    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+    <path d="M16 16h5v5"/>
+  </svg>
+</button>
       </div>
     </header>
 
@@ -892,7 +909,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v32</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v34</span> ›</span>
           </div>
         </div>
       </section>
@@ -1364,6 +1381,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
     async function pollOrdersFeed(silent = true) {
       if (!state.user) return;
       const chip = document.getElementById('cloudSyncChip');
+      if (chip) chip.classList.add('spinning');
       try {
         const remoteOrders = await cloudFetchAllOrders();
 
@@ -1386,17 +1404,21 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         renderAllBoards();
 
         if (chip) {
-          chip.textContent = 'Synced';
-          chip.style.background = 'rgba(16, 185, 129, 0.2)';
-          chip.style.color = '#6ee7b7';
+          chip.classList.remove('offline', 'spinning');
+          chip.classList.add('synced');
+          chip.title = 'Synced with server';
+        }
+        if (!window.__providerSyncOpenedToastShown || !silent) {
+          window.__providerSyncOpenedToastShown = true;
+          showToast('Synced');
         }
         /* silent sync */
       } catch (err) {
         lastSyncError = err && err.message ? err.message : 'Network error';
         if (chip) {
-          chip.textContent = 'Offline Mode';
-          chip.style.background = 'rgba(244, 63, 94, 0.25)';
-          chip.style.color = '#fda4af';
+          chip.classList.remove('synced', 'spinning');
+          chip.classList.add('offline');
+          chip.title = 'Offline: ' + lastSyncError;
         }
         /* silent sync */
       }
@@ -1418,8 +1440,18 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         if (newStatus === 'accepted' && target.status !== 'pending' && target.providerEmail !== state.user.email) {
           showToast('Another rider already accepted this order');
           await pollOrdersFeed(true);
-      refreshAgentPresenceOnly();
+          refreshAgentPresenceOnly();
           return;
+        }
+
+        if (newStatus !== 'accepted' && !target.adminDispatchApproved) {
+          showToast('Waiting for Admin approval before moving to the next step');
+          return;
+        }
+
+        if (newStatus === 'accepted') {
+          target.adminDispatchApproved = false;
+          target.riderAcceptedAt = Date.now();
         }
 
         target.status = newStatus;
@@ -1438,7 +1470,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         renderAllBoards();
 
         const msgMap = {
-          accepted: 'Order accepted! Head to pickup location',
+          accepted: 'Order accepted! Waiting for Admin approval for next step',
           picked_up: 'Marked as Picked Up',
           on_the_way: 'Status set to On The Way',
           delivered: 'Delivery completed!'
@@ -1610,9 +1642,10 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
           const [cls, label] = statusBadgeInfo(o.status);
           const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
           const isExp = window.__expandedRiderReceipts[o.id] !== undefined ? Boolean(window.__expandedRiderReceipts[o.id]) : true;
+          const needsAdminApproval = (o.status === 'accepted' && !o.adminDispatchApproved);
           let nextStatus = '';
           let nextBtnLabel = '';
-          if (o.status === 'accepted') { nextStatus = 'picked_up'; nextBtnLabel = '📦 Confirm Package / Meal Picked Up'; }
+          if (o.status === 'accepted' && o.adminDispatchApproved) { nextStatus = 'picked_up'; nextBtnLabel = '📦 Confirm Package / Meal Picked Up'; }
           else if (o.status === 'picked_up') { nextStatus = 'on_the_way'; nextBtnLabel = '🛵 Start Trip — On The Way'; }
           else if (o.status === 'on_the_way') { nextStatus = 'delivered'; nextBtnLabel = '✅ Complete Delivery at Drop-off'; }
 
@@ -1645,6 +1678,11 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
                   ${o.customerPhone ? `<a class="call-link" href="tel:${o.customerPhone}">📞 Call Customer (${o.customerPhone})</a>` : ''}
                 </div>
 
+                ${needsAdminApproval ? `
+                  <div style="padding:10px 12px; border-radius:12px; background:#fffbeb; border:1.5px solid #fcd34d; color:#92400e; font-size:0.8rem; font-weight:800; text-align:center;">
+                    ⏳ Waiting for Admin Approval before Pickup &amp; Delivery
+                  </div>
+                ` : ''}
                 ${nextStatus ? `
                   <button type="button" class="${nextStatus === 'delivered' ? 'btn-accept' : 'btn-step'}" data-step-id="${o.id}" data-next-st="${nextStatus}">${nextBtnLabel}</button>
                 ` : ''}
@@ -2093,6 +2131,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     document.getElementById('signOutRow').addEventListener('click', () => {
       state.user = null;
       saveLocal();
+      window.__providerSyncOpenedToastShown = false;
       document.getElementById('appShell').classList.remove('active');
       document.getElementById('authScreen').classList.remove('hidden');
       showToast('Signed out');
@@ -2122,7 +2161,6 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       showToast(state.online ? 'You are Online — receiving requests' : 'You are Offline');
     });
 
-    document.getElementById('cloudSyncChip').addEventListener('click', () => pollOrdersFeed(false));
     document.getElementById('refreshFeedBtn').addEventListener('click', () => pollOrdersFeed(false));
 
     document.getElementById('riderUseLiveGpsBtn').addEventListener('click', () => {
@@ -2306,7 +2344,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v32')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v34')) {
             reg.update().catch(() => {});
           }
         });
@@ -2317,7 +2355,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v32';
+    const APP_BUILD = 'v34';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
