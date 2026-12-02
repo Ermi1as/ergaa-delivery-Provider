@@ -731,6 +731,7 @@
             <div style="font-size:1rem; font-weight:800; color:var(--navy-900);" id="profileName">Provider</div>
             <div style="font-size:0.8rem; color:var(--muted);" id="profileEmail">rider@example.com</div>
             <div style="font-size:0.8rem; color:var(--muted);" id="profilePhone">+251 ---</div>
+            <div style="font-size:0.8rem; font-weight:800; color:#b45309; margin-top:4px;" id="riderRatingSummaryLabel">⭐ Customer Rating: New Rider</div>
           </div>
           <div class="field" style="margin-bottom:8px;">
             <label for="providerZoneInput">Operating City / Zone</label>
@@ -891,7 +892,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v14</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v32</span> ›</span>
           </div>
         </div>
       </section>
@@ -1509,6 +1510,16 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       document.getElementById('statActiveCount').textContent = myActive.length;
       document.getElementById('statEarnedVal').textContent = money(availableBalanceEtb);
       document.getElementById('historyTotalLabel').textContent = money(totalEarnedShareEtb);
+      const ratedDeliveries = myHistory.filter(o => Number(o.riderRating) > 0);
+      const rRatingLbl = document.getElementById('riderRatingSummaryLabel');
+      if (rRatingLbl) {
+        if (ratedDeliveries.length) {
+          const avgR = ratedDeliveries.reduce((s, o) => s + Number(o.riderRating), 0) / ratedDeliveries.length;
+          rRatingLbl.textContent = `⭐ Customer Rating: ${avgR.toFixed(1)} / 5 (${ratedDeliveries.length} review${ratedDeliveries.length === 1 ? '' : 's'})`;
+        } else {
+          rRatingLbl.textContent = '⭐ Customer Rating: No ratings yet';
+        }
+      }
 
       const balAvailEl = document.getElementById('riderAvailableBalanceVal');
       const balEarnedEl = document.getElementById('riderTotalEarnedShareVal');
@@ -1701,7 +1712,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
               <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
                 <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.updatedAt || o.createdAt)}</div>
                 <div style="font-size:0.83rem; color:var(--text);">${itemsSummary}</div>
-                <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">📍 ${o.address} • Order: <strong>${money(o.total)}</strong> • Your 70% Share: <strong style="color:var(--emerald-600);">${money(riderCut)}</strong></div>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">📍 ${o.address} • Order: <strong>${money(o.total)}</strong> • Your 70% Share: <strong style="color:var(--emerald-600);">${money(riderCut)}</strong></div>${o.riderRating ? `<div style="font-size:0.78rem; color:#92400e; font-weight:700; margin-top:4px;">⭐ Customer Rating: ${'★'.repeat(Number(o.riderRating))} (${o.riderRating}/5)${o.riderReview ? ' — “' + o.riderReview + '”' : ''}</div>` : ''}
               </div>
             </div>
           `;
@@ -2295,7 +2306,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v31')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v32')) {
             reg.update().catch(() => {});
           }
         });
@@ -2306,7 +2317,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v31';
+    const APP_BUILD = 'v32';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
