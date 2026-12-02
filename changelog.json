@@ -1,4 +1,11 @@
 {
+  "v20": [
+    "Added live Support Agent status indicator and Accept-to-Chat handshake with real-time 2.5s messaging"
+  ],
+  "v19": [
+    "Added Direct Message chat with E Delivery Support Team",
+    "Increased base interface text size for improved readability"
+  ],
   "v18": [
     "Updated Supabase project URL and publishable API key"
   ],

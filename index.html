@@ -35,7 +35,7 @@
       --border: #e2e8f0;
       --radius-lg: 18px;
       --shadow: 0 6px 20px rgba(15, 37, 87, 0.06);
-      --app-scale: 1;
+      --app-scale: 1.07;
       --phone-max: 480px;
     }
 
@@ -399,6 +399,145 @@
       -webkit-backdrop-filter: blur(14px) saturate(150%);
     }
 
+  
+
+    /* Live Support Agent Handshake & Real-Time Chat */
+    .chat-modal-sheet {
+      width: 100%;
+      background: linear-gradient(168deg, rgba(255, 255, 255, 0.99), rgba(242, 247, 255, 0.96)) !important;
+      color: #091738 !important;
+      border-radius: 24px;
+      padding: 16px;
+      height: 84dvh;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: inset 0 1px 0 #ffffff, 0 18px 44px rgba(15, 37, 87, 0.18) !important;
+    }
+    .agent-status-banner {
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin: 8px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .agent-status-banner.waiting {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    .agent-status-banner.active {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .agent-status-banner.idle {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    .chat-messages-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-bubble {
+      max-width: 84%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+    .chat-bubble.support {
+      align-self: flex-start;
+      background: linear-gradient(155deg, #ffffff, #eef4ff);
+      border: 1px solid #d5e3fa;
+      color: #091738;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .chat-bubble.system {
+      align-self: center;
+      max-width: 94%;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .chat-bubble.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #1d4ed8, #0f2557);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+    }
+    .chat-meta {
+      font-size: 0.68rem;
+      opacity: 0.75;
+      margin-top: 4px;
+      display: block;
+    }
+    .chat-quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 0 8px;
+      flex-shrink: 0;
+    }
+    .chat-quick-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd9f2;
+      background: #f4f8ff;
+      color: #1e40af;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .chat-input-bar input {
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #091738;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .chat-input-bar input:focus { border-color: #2563eb; }
+    .chat-send-btn {
+      padding: 0 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #1d4ed8, #0f2557);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -691,6 +830,15 @@
 
         <div class="settings-group">
           <div class="settings-group-label" data-i18n="supportSec">SUPPORT TEAM</div>
+          <div class="settings-row" id="directSupportChatRow">
+            <div class="settings-left">
+              <div class="settings-icon" style="background:#d1fae5;color:#047857;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="directMessage">Direct Message</span>
+            </div>
+            <span class="settings-right"><span id="settingsAgentLivePill" style="padding:3px 9px;border-radius:999px;font-size:0.72rem;font-weight:800;background:#d1fae5;color:#065f46;">Chat</span> ›</span>
+          </div>
           <div class="settings-row" id="emailSupportRow">
             <div class="settings-left">
               <div class="settings-icon">
@@ -759,6 +907,34 @@
         <button type="button" id="closeLiquidSelectBtn" style="border:none;background:#eef2f7;color:#0f2557;width:30px;height:30px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;">✕</button>
       </div>
       <div id="liquidSelectBody" style="display:grid; gap:2px;"></div>
+    </div>
+  </div>
+
+  
+
+  <!-- ==================== DIRECT SUPPORT CHAT MODAL ==================== -->
+  <div class="modal-backdrop" id="supportChatBackdrop" style="z-index: 125;">
+    <div class="chat-modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid #e2e8f0; flex-shrink:0;">
+        <div>
+          <h3 style="font-size:1.04rem; font-weight:800; color:#091738;" id="supportChatTitle">Direct Message to Support Team</h3>
+          <div style="font-size:0.75rem; font-weight:800; color:#059669;" id="agentPresenceIndicator">● Checking E Delivery Support status...</div>
+        </div>
+        <button type="button" id="closeSupportChatBtn" style="border:none;background:#eef2f7;color:#0f2557;width:32px;height:32px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div class="agent-status-banner idle" id="chatHandshakeBanner">
+        <span id="chatHandshakeText">Ask a question, share a suggestion, or send a recommendation.</span>
+      </div>
+      <div class="chat-messages-box" id="supportChatMessages"></div>
+      <div class="chat-quick-chips" id="supportQuickChips">
+        <button type="button" class="chat-quick-chip" data-chat-topic="Question">❓ Ask a Question</button>
+        <button type="button" class="chat-quick-chip" data-chat-topic="Suggestion">💡 Share a Suggestion</button>
+        <button type="button" class="chat-quick-chip" data-chat-topic="Recommendation">⭐ Recommendation</button>
+      </div>
+      <form class="chat-input-bar" id="supportChatForm">
+        <input type="text" id="supportChatInput" placeholder="Write your question, suggestion, or recommendation..." autocomplete="off" />
+        <button type="submit" class="chat-send-btn">Send</button>
+      </form>
     </div>
   </div>
 
@@ -939,7 +1115,7 @@
         notifications: 'Notifications', autoSmsCapture: 'Auto-Capture SMS',
         dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
         securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
-        supportSec: 'SUPPORT TEAM', emailSupport: 'Email Support', appSec: 'APP', checkForUpdates: 'Check for Updates',
+        supportSec: 'SUPPORT TEAM', directMessage: 'Direct Message', emailSupport: 'Email Support', appSec: 'APP', checkForUpdates: 'Check for Updates',
         enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock Ergaa Provider', unlockBtn: 'Unlock'
       },
       om: {
@@ -954,7 +1130,7 @@
         notifications: 'Beeksisa', autoSmsCapture: 'SMS Ofumaan Galchi',
         dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
         securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
-        supportSec: 'GARGAARSA', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
+        supportSec: 'GARGAARSA', directMessage: 'Ergaa Kallattii', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
         enterPinTitle: 'PIN Galchi', enterPinSub: 'Ergaa Provider banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
       },
       am: {
@@ -969,7 +1145,7 @@
         notifications: 'ማሳወቂያዎች', autoSmsCapture: 'SMS በራስ-ሰር መዝግብ',
         dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
         securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
-        supportSec: 'የድጋፍ ቡድን', emailSupport: 'የኢሜይል ድጋፍ', appSec: 'መተግበሪያ', checkForUpdates: 'ዝማኔዎችን ይፈትሹ',
+        supportSec: 'የድጋፍ ቡድን', directMessage: 'ቀጥታ መልዕክት', emailSupport: 'የኢሜይል ድጋፍ', appSec: 'መተግበሪያ', checkForUpdates: 'ዝማኔዎችን ይፈትሹ',
         enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'Ergaa Provider ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
       }
     };
@@ -1082,8 +1258,8 @@
         if (lang[key]) el.textContent = lang[key];
       });
 
-      const scaleMap = { Small: '0.92', Medium: '1', Large: '1.1' };
-      document.documentElement.style.setProperty('--app-scale', scaleMap[state.settings.textSize] || '1');
+      const scaleMap = { Small: '0.98', Medium: '1.07', Large: '1.16' };
+      document.documentElement.style.setProperty('--app-scale', scaleMap[state.settings.textSize] || '1.07');
 
       document.getElementById('languageVal').textContent = lang.label;
       document.getElementById('currencyVal').textContent = state.settings.currency;
@@ -1162,6 +1338,7 @@
         if (newStatus === 'accepted' && target.status !== 'pending' && target.providerEmail !== state.user.email) {
           showToast('Another rider already accepted this order');
           await pollOrdersFeed(true);
+      refreshAgentPresenceOnly();
           return;
         }
 
@@ -1842,7 +2019,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v18')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v20')) {
             reg.update().catch(() => {});
           }
         });
@@ -1853,7 +2030,7 @@
     // =========================================================================
     // CHECK FOR UPDATES (Silently clears SW & caches and reloads latest version)
     // =========================================================================
-    const APP_BUILD = 'v18';
+    const APP_BUILD = 'v20';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -2037,6 +2214,274 @@
         }));
       }).observe(document.body, { childList: true, subtree: true });
     })();
+
+
+
+    // =========================================================================
+    // LIVE AGENT HANDSHAKE & DIRECT SUPPORT CHAT
+    // =========================================================================
+    const CHAT_PREFIX = 'ergaa_chat:';
+    const SUPPORT_PRESENCE_KEY = 'ergaa_support_presence';
+    let supportChatThread = null;
+    let chatPollTimer = null;
+    let liveAgentPresence = { live: false, agentName: 'Support Team', updatedAt: 0 };
+
+    function getChatRowKey() {
+      if (!state.user || !state.user.email) return '';
+      return CHAT_PREFIX + 'provider:' + state.user.email.trim().toLowerCase();
+    }
+
+    function isSupportAgentCurrentlyLive(pres) {
+      if (!pres || !pres.live) return false;
+      const ageMs = Date.now() - Number(pres.updatedAt || 0);
+      return ageMs < 45000; // Live if agent heartbeated within last 45s
+    }
+
+    function buildDefaultWelcomeThread() {
+      const uName = (state.user && state.user.name) ? state.user.name : 'Rider';
+      return {
+        role: 'provider',
+        senderName: uName,
+        senderEmail: state.user ? state.user.email : '',
+        senderPhone: state.user ? (state.user.phone || '') : '',
+        chatStatus: 'idle',
+        acceptedByName: '',
+        acceptedByEmail: '',
+        acceptedAt: 0,
+        updatedAt: Date.now(),
+        unreadByAdmin: false,
+        messages: [
+          {
+            id: 'welcome_msg',
+            from: 'support',
+            senderName: 'E Delivery Support',
+            text: `Welcome to E Delivery, ${uName}! 👋 Do you have any question, suggestion, or recommendation for our team? Send your message below—once our live support agent accepts it, you can chat directly right here.`,
+            ts: Date.now()
+          }
+        ]
+      };
+    }
+
+    function updateChatPresenceAndHandshakeUI() {
+      const presEl = document.getElementById('agentPresenceIndicator');
+      const settingsPill = document.getElementById('settingsAgentLivePill');
+      const bannerEl = document.getElementById('chatHandshakeBanner');
+      const bannerTxt = document.getElementById('chatHandshakeText');
+      const inputEl = document.getElementById('supportChatInput');
+
+      const agentLive = isSupportAgentCurrentlyLive(liveAgentPresence);
+      const agentName = (liveAgentPresence && liveAgentPresence.agentName) || 'E Delivery Agent';
+
+      if (presEl) {
+        if (agentLive) {
+          presEl.style.color = '#059669';
+          presEl.textContent = `● ${agentName} is Live Now`;
+        } else {
+          presEl.style.color = '#64748b';
+          presEl.textContent = '○ Support Team (Leave a message anytime)';
+        }
+      }
+      if (settingsPill) {
+        if (agentLive) {
+          settingsPill.textContent = '● Live';
+          settingsPill.style.background = '#d1fae5';
+          settingsPill.style.color = '#065f46';
+        } else {
+          settingsPill.textContent = 'Chat';
+          settingsPill.style.background = '#e0e7ff';
+          settingsPill.style.color = '#1e40af';
+        }
+      }
+
+      if (!bannerEl || !bannerTxt) return;
+      const st = (supportChatThread && supportChatThread.chatStatus) || 'idle';
+      bannerEl.classList.remove('waiting', 'active', 'idle');
+
+      if (st === 'active') {
+        const handlerName = (supportChatThread && supportChatThread.acceptedByName) || agentName;
+        bannerEl.classList.add('active');
+        bannerTxt.textContent = `🟢 Connected with ${handlerName} — Live conversation active!`;
+        if (inputEl) inputEl.placeholder = `Message ${handlerName} directly...`;
+      } else if (st === 'waiting') {
+        bannerEl.classList.add('waiting');
+        bannerTxt.textContent = agentLive
+          ? `🟡 Request sent! Waiting for ${agentName} to accept your chat...`
+          : '🟡 Message sent! Waiting for a live support agent to accept...';
+        if (inputEl) inputEl.placeholder = 'Add more details while waiting for agent...';
+      } else {
+        bannerEl.classList.add('idle');
+        bannerTxt.textContent = agentLive
+          ? `● ${agentName} is Live — Send your question, suggestion, or recommendation to start.`
+          : 'Ask a question, share a suggestion, or send a recommendation.';
+        if (inputEl) inputEl.placeholder = 'Write your question, suggestion, or recommendation...';
+      }
+    }
+
+    function renderSupportChatMessages() {
+      const box = document.getElementById('supportChatMessages');
+      if (!box) return;
+      if (!supportChatThread || !Array.isArray(supportChatThread.messages)) {
+        supportChatThread = buildDefaultWelcomeThread();
+      }
+      updateChatPresenceAndHandshakeUI();
+      box.innerHTML = supportChatThread.messages.map(m => {
+        const isMe = m.from === 'user';
+        const isSys = m.from === 'system';
+        const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        const safeText = String(m.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        if (isSys) {
+          return `<div class="chat-bubble system">${safeText} • ${timeStr}</div>`;
+        }
+        return `
+          <div class="chat-bubble ${isMe ? 'me' : 'support'}">
+            <div>${safeText}</div>
+            <span class="chat-meta">${isMe ? 'You' : (m.senderName || 'E Delivery Support')} • ${timeStr}</span>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function refreshAgentPresenceOnly() {
+      try {
+        const pres = await cloudGetRow(SUPPORT_PRESENCE_KEY).catch(() => null);
+        if (pres && typeof pres === 'object') {
+          liveAgentPresence = pres;
+          updateChatPresenceAndHandshakeUI();
+        }
+      } catch (_) {}
+    }
+
+    async function syncSupportChatThread(pushLocalFirst = false) {
+      const key = getChatRowKey();
+      if (!key) return;
+      try {
+        const [remote, pres] = await Promise.all([
+          cloudGetRow(key).catch(() => null),
+          cloudGetRow(SUPPORT_PRESENCE_KEY).catch(() => null)
+        ]);
+        if (pres && typeof pres === 'object') {
+          liveAgentPresence = pres;
+        }
+        if (remote && Array.isArray(remote.messages)) {
+          const localMsgs = (supportChatThread && Array.isArray(supportChatThread.messages)) ? supportChatThread.messages : [];
+          const map = new Map();
+          remote.messages.forEach(m => { if (m && m.id) map.set(m.id, m); });
+          localMsgs.forEach(m => { if (m && m.id && !map.has(m.id)) map.set(m.id, m); });
+          const merged = Array.from(map.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+          const prevStatus = supportChatThread ? supportChatThread.chatStatus : 'idle';
+          const nextStatus = pushLocalFirst
+            ? (remote.chatStatus === 'active' ? 'active' : 'waiting')
+            : (remote.chatStatus || prevStatus || 'idle');
+
+          supportChatThread = Object.assign({}, remote, {
+            role: 'provider',
+            senderName: (state.user && state.user.name) || remote.senderName || 'Rider',
+            senderEmail: (state.user && state.user.email) || remote.senderEmail || '',
+            senderPhone: (state.user && state.user.phone) || remote.senderPhone || '',
+            chatStatus: nextStatus,
+            messages: merged
+          });
+
+          if (pushLocalFirst) {
+            supportChatThread.updatedAt = Date.now();
+            supportChatThread.unreadByAdmin = true;
+            await cloudUpsertRow(key, supportChatThread);
+          }
+        } else {
+          if (!supportChatThread) supportChatThread = buildDefaultWelcomeThread();
+          supportChatThread.updatedAt = Date.now();
+          await cloudUpsertRow(key, supportChatThread);
+        }
+        renderSupportChatMessages();
+      } catch (_) {
+        renderSupportChatMessages();
+      }
+    }
+
+    async function openSupportChatModal() {
+      const backdrop = document.getElementById('supportChatBackdrop');
+      if (!backdrop) return;
+      if (!supportChatThread) {
+        supportChatThread = buildDefaultWelcomeThread();
+      }
+      renderSupportChatMessages();
+      backdrop.classList.add('open');
+      await syncSupportChatThread(false);
+      if (chatPollTimer) clearInterval(chatPollTimer);
+      chatPollTimer = setInterval(() => {
+        if (backdrop.classList.contains('open')) {
+          syncSupportChatThread(false);
+        }
+      }, 2500);
+    }
+
+    function closeSupportChatModal() {
+      const backdrop = document.getElementById('supportChatBackdrop');
+      if (backdrop) backdrop.classList.remove('open');
+      if (chatPollTimer) {
+        clearInterval(chatPollTimer);
+        chatPollTimer = null;
+      }
+    }
+
+    const directChatRowEl = document.getElementById('directSupportChatRow');
+    if (directChatRowEl) directChatRowEl.addEventListener('click', openSupportChatModal);
+
+    const closeChatBtnEl = document.getElementById('closeSupportChatBtn');
+    if (closeChatBtnEl) closeChatBtnEl.addEventListener('click', closeSupportChatModal);
+
+    const chatBackdropEl = document.getElementById('supportChatBackdrop');
+    if (chatBackdropEl) {
+      chatBackdropEl.addEventListener('click', (e) => {
+        if (e.target === chatBackdropEl) closeSupportChatModal();
+      });
+    }
+
+    document.querySelectorAll('[data-chat-topic]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const inp = document.getElementById('supportChatInput');
+        if (!inp) return;
+        const topic = chip.dataset.chatTopic;
+        if (!inp.value.trim()) {
+          inp.value = `${topic}: `;
+        }
+        inp.focus();
+      });
+    });
+
+    const chatFormEl = document.getElementById('supportChatForm');
+    if (chatFormEl) {
+      chatFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('supportChatInput');
+        const txt = (inp.value || '').trim();
+        if (!txt) return;
+        if (!supportChatThread) supportChatThread = buildDefaultWelcomeThread();
+        if (supportChatThread.chatStatus !== 'active') {
+          supportChatThread.chatStatus = 'waiting';
+        }
+        supportChatThread.messages.push({
+          id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          from: 'user',
+          senderName: (state.user && state.user.name) || 'Rider',
+          text: txt,
+          ts: Date.now()
+        });
+        supportChatThread.updatedAt = Date.now();
+        supportChatThread.unreadByAdmin = true;
+        inp.value = '';
+        renderSupportChatMessages();
+        await syncSupportChatThread(true);
+      });
+    }
+
+    setInterval(() => {
+      if (state.user && document.visibilityState === 'visible') {
+        refreshAgentPresenceOnly();
+      }
+    }, 12000);
 
   </script>
 
