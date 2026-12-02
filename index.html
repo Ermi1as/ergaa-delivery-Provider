@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Ergaa Delivery — Service Provider &amp; Rider App</title>
+  <title>E Delivery — Service Provider &amp; Rider App</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -547,7 +547,7 @@
     <div class="pin-lock-card">
       <div class="brand-badge" style="margin:0 auto 12px;">ER</div>
       <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;" data-i18n="enterPinTitle">Enter App PIN</h3>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock Ergaa Provider</p>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock E Provider</p>
       <div class="field">
         <input type="password" id="unlockPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="••••" />
       </div>
@@ -561,7 +561,7 @@
       <div class="brand-row">
         <div class="brand-badge">ER</div>
         <div>
-          <div class="brand-title">Ergaa Provider &amp; Rider</div>
+          <div class="brand-title">E Provider &amp; Rider</div>
           <div class="brand-sub">Receive &amp; Accept Live Customer Delivery Orders</div>
         </div>
       </div>
@@ -774,19 +774,6 @@
               <span class="slider"></span>
             </label>
           </div>
-
-          <div class="settings-row">
-            <div class="settings-left">
-              <div class="settings-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </div>
-              <span class="settings-name" data-i18n="autoSmsCapture">Auto-Capture SMS</span>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="autoSmsToggle">
-              <span class="slider"></span>
-            </label>
-          </div>
         </div>
 
         <div class="settings-group">
@@ -943,7 +930,7 @@
 
 
     // =========================================================================
-    // EXACT SUPABASE SYNC ENGINE FOR `ergaa-delivery_user_data` (Primary Key: `email`)
+    // RESILIENT SUPABASE SYNC ENGINE FOR `ergaa-delivery_user_data`
     // =========================================================================
     const SUPABASE_URL = 'https://qjuolditddurvzuamkka.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_jI6u5vZ5a7f5M47jxE3kwA_ihWGQ6dT';
@@ -970,11 +957,11 @@
     }
 
     async function rawRest(table, queryStr, method = 'GET', bodyObj = null, extraHeaders = {}) {
-      const url = `${SUPABASE_URL}/rest/v1/${table}${queryStr ? '?' + queryStr : ''}`;
+      const safeTable = encodeURIComponent(table);
+      const url = `${SUPABASE_URL}/rest/v1/${safeTable}${queryStr ? '?' + queryStr : ''}`;
       const opts = {
         method,
-        headers: sbHeaders(extraHeaders),
-        cache: 'no-store'
+        headers: sbHeaders(extraHeaders)
       };
       if (bodyObj !== null && method !== 'GET' && method !== 'HEAD') {
         opts.body = JSON.stringify(bodyObj);
@@ -1001,10 +988,13 @@
     }
 
     async function cloudGetRow(rowKey) {
-      const q = `email=eq.${encodeURIComponent(rowKey)}&select=email,payload,records&limit=1`;
-      const res = await rawRest(CLOUD_TABLE, q, 'GET');
+      const q = `email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
+      let res = await rawRest(CLOUD_TABLE, q, 'GET');
       if (!res.ok) {
-        throw new Error(`GET ${res.status}: ${res.text.slice(0, 180)}`);
+        const q2 = `user_email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
+        const res2 = await rawRest(CLOUD_TABLE, q2, 'GET');
+        if (!res2.ok) throw new Error(`GET ${res.status}: ${res.text.slice(0, 180)}`);
+        res = res2;
       }
       if (!Array.isArray(res.json) || !res.json.length) return null;
       const row = res.json[0];
@@ -1065,37 +1055,80 @@
     }
 
     async function cloudListAllRows() {
-      const q = `select=email,user_email,payload,updated_at&order=updated_at.desc&limit=300`;
-      const res = await rawRest(CLOUD_TABLE, q, 'GET');
+      const q = `select=*&order=updated_at.desc&limit=300`;
+      let res = await rawRest(CLOUD_TABLE, q, 'GET');
+      if (!res.ok) {
+        res = await rawRest(CLOUD_TABLE, 'select=*&limit=300', 'GET');
+      }
       if (!res.ok) throw new Error(`LIST ${res.status}: ${res.text.slice(0, 160)}`);
       return (Array.isArray(res.json) ? res.json : []).map(r => ({
         user_email: r.email || r.user_email || '',
-        payload: parsePayloadValue(r.payload),
+        payload: parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records),
         updated_at: r.updated_at || new Date().toISOString()
       }));
     }
 
     async function cloudFetchAllOrders() {
-      const q = `email=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=email,payload,updated_at&limit=500`;
-      const res = await rawRest(CLOUD_TABLE, q, 'GET');
-      if (!res.ok) {
-        throw new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
+      const patterns = [
+        `email=like.${encodeURIComponent(ORDER_PREFIX + '%')}&select=*&limit=500`,
+        `user_email=like.${encodeURIComponent(ORDER_PREFIX + '%')}&select=*&limit=500`
+      ];
+      let rows = [];
+      let lastErr = null;
+      for (const q of patterns) {
+        try {
+          const res = await rawRest(CLOUD_TABLE, q, 'GET');
+          if (res.ok && Array.isArray(res.json)) {
+            rows = rows.concat(res.json);
+          } else if (!res.ok) {
+            lastErr = new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
+          }
+        } catch (e) {
+          lastErr = e;
+        }
       }
+
+      try {
+        const allRows = await cloudListAllRows();
+        allRows.forEach(r => {
+          const key = String(r.user_email || r.email || '');
+          const p = parsePayloadValue(r.payload);
+          if (key.startsWith(ORDER_PREFIX) || (p && typeof p === 'object' && typeof p.id === 'string' && p.id.startsWith('ERG-'))) {
+            rows.push({
+              email: key,
+              user_email: key,
+              payload: p,
+              updated_at: r.updated_at
+            });
+          }
+        });
+      } catch (e) {
+        if (!rows.length && !lastErr) lastErr = e;
+      }
+
+      if (!rows.length && lastErr) {
+        throw lastErr;
+      }
+
       const map = new Map();
-      (Array.isArray(res.json) ? res.json : []).forEach(r => {
-        const p = parsePayloadValue(r.payload);
+      rows.forEach(r => {
+        const p = parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records);
         if (p && typeof p === 'object' && p.id) {
+          if (p.customerEmail) p.customerEmail = String(p.customerEmail).trim().toLowerCase();
+          if (p.providerEmail) p.providerEmail = String(p.providerEmail).trim().toLowerCase();
           const prev = map.get(p.id);
-          if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) {
-            map.set(p.id, p);
+          if (!prev || Number(p.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
+            map.set(p.id, Object.assign({}, prev || {}, p));
           }
         }
       });
-      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
 
     async function cloudSaveSingleOrder(orderObj) {
       if (!orderObj || !orderObj.id) return;
+      if (orderObj.customerEmail) orderObj.customerEmail = String(orderObj.customerEmail).trim().toLowerCase();
+      if (orderObj.providerEmail) orderObj.providerEmail = String(orderObj.providerEmail).trim().toLowerCase();
       orderObj.updatedAt = Date.now();
       await cloudUpsertRow(ORDER_PREFIX + orderObj.id, orderObj);
     }
@@ -1110,11 +1143,11 @@
         signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
         language: 'Language', currency: 'Currency', textSize: 'Text Size',
         preferencesSec: 'PREFERENCES', ethCalendar: 'Use Ethiopian Calendar',
-        notifications: 'Notifications', autoSmsCapture: 'Auto-Capture SMS',
+        notifications: 'Notifications',
         dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
         securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
         supportSec: 'SUPPORT TEAM', directMessage: 'Direct Message', emailSupport: 'Email Support', appSec: 'APP', checkForUpdates: 'Check for Updates',
-        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock Ergaa Provider', unlockBtn: 'Unlock'
+        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock E Provider', unlockBtn: 'Unlock'
       },
       om: {
         label: 'Afaan Oromoo',
@@ -1125,11 +1158,11 @@
         signOutSwitch: 'Ba\'i / Fayyadamaa Jijjiiri', settingsSec: 'QINDAA\'INA',
         language: 'Afaan', currency: 'Maallaqa', textSize: 'Guddina Barreeffamaa',
         preferencesSec: 'FILANNOOWWAN', ethCalendar: 'Kalaandarii Itoophiyaa Fayyadami',
-        notifications: 'Beeksisa', autoSmsCapture: 'SMS Ofumaan Galchi',
+        notifications: 'Beeksisa',
         dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
         securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
-        supportSec: 'GARGAARSA', directMessage: 'Ergaa Kallattii', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
-        enterPinTitle: 'PIN Galchi', enterPinSub: 'Ergaa Provider banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
+        supportSec: 'GARGAARSA', directMessage: 'E Kallattii', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
+        enterPinTitle: 'PIN Galchi', enterPinSub: 'E Provider banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
       },
       am: {
         label: 'አማርኛ',
@@ -1140,11 +1173,11 @@
         signOutSwitch: 'ውጣ / ተጠቃሚ ቀይር', settingsSec: 'ቅንብሮች',
         language: 'ቋንቋ', currency: 'ምንዛሬ', textSize: 'የጽሑፍ መጠን',
         preferencesSec: 'ምርጫዎች', ethCalendar: 'የኢትዮጵያ የቀን መቁጠሪያ ተጠቀም',
-        notifications: 'ማሳወቂያዎች', autoSmsCapture: 'SMS በራስ-ሰር መዝግብ',
+        notifications: 'ማሳወቂያዎች',
         dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
         securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
         supportSec: 'የድጋፍ ቡድን', directMessage: 'ቀጥታ መልዕክት', emailSupport: 'የኢሜይል ድጋፍ', appSec: 'መተግበሪያ', checkForUpdates: 'ዝማኔዎችን ይፈትሹ',
-        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'Ergaa Provider ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
+        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'E Provider ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
       }
     };
 
@@ -1171,7 +1204,6 @@
         textSize: 'Medium',
         ethCalendar: true,
         pushEnabled: true,
-        autoSmsCapture: true,
         pinCode: ''
       }
     };
@@ -1188,7 +1220,6 @@
           textSize: 'Medium',
           ethCalendar: true,
           pushEnabled: true,
-          autoSmsCapture: true,
           pinCode: ''
         }, saved.settings || {});
       }
@@ -1264,8 +1295,7 @@
       document.getElementById('textSizeVal').textContent = state.settings.textSize;
       document.getElementById('ethCalendarToggle').checked = Boolean(state.settings.ethCalendar);
       document.getElementById('pushToggle').checked = Boolean(state.settings.pushEnabled);
-      document.getElementById('autoSmsToggle').checked = Boolean(state.settings.autoSmsCapture);
-      document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
+document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
 
       const dot = document.getElementById('dutyDot');
       const lbl = document.getElementById('dutyLabel');
@@ -1290,7 +1320,7 @@
             knownPendingIds.add(o.id);
             if (state.online && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
               try {
-                new Notification('New Ergaa Delivery Request!', {
+                new Notification('New E Delivery Request!', {
                   body: `${o.id} • ${o.address} (${money(o.total)})`
                 });
               } catch (_) {}
@@ -1602,8 +1632,8 @@
           to_name: toName || toEmail.split('@')[0],
           otp_code: otpCode,
           code: otpCode,
-          from_name: 'Ergaa Delivery',
-          app_name: 'Ergaa Delivery'
+          from_name: 'E Delivery',
+          app_name: 'E Delivery'
         }
       };
       if (EMAILJS_CFG.privateKey) payload.accessToken = EMAILJS_CFG.privateKey;
@@ -1816,14 +1846,7 @@
       saveLocal();
       showToast(state.settings.pushEnabled ? 'Order alerts enabled' : 'Order alerts muted');
     });
-
-    document.getElementById('autoSmsToggle').addEventListener('change', (e) => {
-      state.settings.autoSmsCapture = Boolean(e.target.checked);
-      saveLocal();
-      showToast(state.settings.autoSmsCapture ? 'Auto-Capture SMS enabled' : 'Auto-Capture SMS off');
-    });
-
-    document.getElementById('backupCsvRow').addEventListener('click', () => {
+document.getElementById('backupCsvRow').addEventListener('click', () => {
       const headers = ['order_id', 'date_iso', 'customer_name', 'customer_phone', 'address', 'items', 'payment_method', 'total_etb', 'status'];
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const rows = [headers.join(',')];
@@ -1919,8 +1942,8 @@
     });
 
     document.getElementById('emailSupportRow').addEventListener('click', () => {
-      const subject = encodeURIComponent(`Ergaa Rider Support — ${state.user ? state.user.email : ''}`);
-      const body = encodeURIComponent(`Hello Ergaa Dispatch Team,\n\nRider: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nZone: ${state.zone}\n\nIssue:\n`);
+      const subject = encodeURIComponent(`E Rider Support — ${state.user ? state.user.email : ''}`);
+      const body = encodeURIComponent(`Hello E Dispatch Team,\n\nRider: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nZone: ${state.zone}\n\nIssue:\n`);
       window.location.href = `mailto:support@ergaadelivery.com?subject=${subject}&body=${body}`;
     });
 
@@ -2063,23 +2086,26 @@
       enterApp();
     }
   
-    // Tap the sync chip to see the exact reason for Offline Mode
+    // Tap the sync chip to retry immediately and display exact reason if Offline Mode persists
     (function () {
       const chip = document.getElementById('cloudSyncChip');
       if (!chip) return;
       chip.style.cursor = 'pointer';
-      chip.addEventListener('click', () => {
-        /* silent sync */
+      chip.addEventListener('click', async () => {
+        await pollOrdersFeed(false);
+        if (lastSyncError) {
+          showToast('Offline: ' + lastSyncError);
+        }
       });
       new MutationObserver(() => { chip.title = lastSyncError || ''; })
         .observe(chip, { childList: true, characterData: true, subtree: true });
     })();
   
-    // Auto-unregister any stale Ergaa service workers so updated builds activate immediately
+    // Auto-unregister any stale E service workers so updated builds activate immediately
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v23')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v30')) {
             reg.update().catch(() => {});
           }
         });
@@ -2090,7 +2116,7 @@
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v23';
+    const APP_BUILD = 'v30';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -2317,12 +2343,12 @@
       const inputEl = document.getElementById('supportChatInput');
 
       const agentLive = isSupportAgentCurrentlyLive(liveAgentPresence);
-      const agentName = (liveAgentPresence && liveAgentPresence.agentName) || 'E Delivery Agent';
+      const agentName = 'Agent';
 
       if (presEl) {
         if (agentLive) {
           presEl.style.color = '#059669';
-          presEl.textContent = `● ${agentName} is Live Now`;
+          presEl.textContent = '● Agent is live';
         } else {
           presEl.style.color = '#64748b';
           presEl.textContent = '○ Support Team (Leave a message anytime)';
@@ -2345,20 +2371,20 @@
       bannerEl.classList.remove('waiting', 'active', 'idle');
 
       if (st === 'active') {
-        const handlerName = (supportChatThread && supportChatThread.acceptedByName) || agentName;
+        const handlerName = 'Agent';
         bannerEl.classList.add('active');
-        bannerTxt.textContent = `🟢 Connected with ${handlerName} — Live conversation active!`;
-        if (inputEl) inputEl.placeholder = `Message ${handlerName} directly...`;
+        bannerTxt.textContent = '🟢 Agent is live — You can start talking now!';
+        if (inputEl) inputEl.placeholder = 'Message Agent directly...';
       } else if (st === 'waiting') {
         bannerEl.classList.add('waiting');
         bannerTxt.textContent = agentLive
-          ? `🟡 Request sent! Waiting for ${agentName} to accept your chat...`
+          ? '🟡 Request sent! Waiting for Agent to accept your chat...'
           : '🟡 Message sent! Waiting for a live support agent to accept...';
         if (inputEl) inputEl.placeholder = 'Add more details while waiting for agent...';
       } else {
         bannerEl.classList.add('idle');
         bannerTxt.textContent = agentLive
-          ? `● ${agentName} is Live — Send your question, suggestion, or recommendation to start.`
+          ? '● Agent is live — Send your question, suggestion, or recommendation to start.'
           : 'Ask a question, share a suggestion, or send a recommendation.';
         if (inputEl) inputEl.placeholder = 'Write your question, suggestion, or recommendation...';
       }
