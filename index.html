@@ -703,7 +703,91 @@
 
         <div class="settings-group">
           <div class="settings-group-label" data-i18n="accountSec">ACCOUNT</div>
-</div>
+          <div class="settings-row" id="signOutRow">
+            <div class="settings-left">
+              <div class="settings-icon danger">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </div>
+              <span class="settings-name danger" data-i18n="signOutSwitch">Sign Out / Switch User</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="settingsSec">SETTINGS</div>
+          <div class="settings-row" id="languageRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="language">Language</span>
+            </div>
+            <span class="settings-right"><span id="languageVal">English</span> ›</span>
+          </div>
+
+          <div class="settings-row" id="currencyRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="currency">Currency</span>
+            </div>
+            <span class="settings-right"><span id="currencyVal">ETB</span> ›</span>
+          </div>
+
+          <div class="settings-row" id="textSizeRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="textSize">Text Size</span>
+            </div>
+            <span class="settings-right"><span id="textSizeVal">Medium</span> ›</span>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="preferencesSec">PREFERENCES</div>
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="ethCalendar">Use Ethiopian Calendar</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ethCalendarToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="notifications">Notifications</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="pushToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="autoSmsCapture">Auto-Capture SMS</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autoSmsToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
 
         <div class="settings-group">
           <div class="settings-group-label" data-i18n="dataMgmtSec">DATA MANAGEMENT</div>
@@ -859,7 +943,7 @@
 
 
     // =========================================================================
-    // RESILIENT SUPABASE SYNC ENGINE FOR `ergaa-delivery_user_data`
+    // EXACT SUPABASE SYNC ENGINE FOR `ergaa-delivery_user_data` (Primary Key: `email`)
     // =========================================================================
     const SUPABASE_URL = 'https://qjuolditddurvzuamkka.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_jI6u5vZ5a7f5M47jxE3kwA_ihWGQ6dT';
@@ -886,11 +970,11 @@
     }
 
     async function rawRest(table, queryStr, method = 'GET', bodyObj = null, extraHeaders = {}) {
-      const safeTable = encodeURIComponent(table);
-      const url = `${SUPABASE_URL}/rest/v1/${safeTable}${queryStr ? '?' + queryStr : ''}`;
+      const url = `${SUPABASE_URL}/rest/v1/${table}${queryStr ? '?' + queryStr : ''}`;
       const opts = {
         method,
-        headers: sbHeaders(extraHeaders)
+        headers: sbHeaders(extraHeaders),
+        cache: 'no-store'
       };
       if (bodyObj !== null && method !== 'GET' && method !== 'HEAD') {
         opts.body = JSON.stringify(bodyObj);
@@ -917,13 +1001,10 @@
     }
 
     async function cloudGetRow(rowKey) {
-      const q = `email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
-      let res = await rawRest(CLOUD_TABLE, q, 'GET');
+      const q = `email=eq.${encodeURIComponent(rowKey)}&select=email,payload,records&limit=1`;
+      const res = await rawRest(CLOUD_TABLE, q, 'GET');
       if (!res.ok) {
-        const q2 = `user_email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
-        const res2 = await rawRest(CLOUD_TABLE, q2, 'GET');
-        if (!res2.ok) throw new Error(`GET ${res.status}: ${res.text.slice(0, 180)}`);
-        res = res2;
+        throw new Error(`GET ${res.status}: ${res.text.slice(0, 180)}`);
       }
       if (!Array.isArray(res.json) || !res.json.length) return null;
       const row = res.json[0];
@@ -984,80 +1065,37 @@
     }
 
     async function cloudListAllRows() {
-      const q = `select=*&order=updated_at.desc&limit=300`;
-      let res = await rawRest(CLOUD_TABLE, q, 'GET');
-      if (!res.ok) {
-        res = await rawRest(CLOUD_TABLE, 'select=*&limit=300', 'GET');
-      }
+      const q = `select=email,user_email,payload,updated_at&order=updated_at.desc&limit=300`;
+      const res = await rawRest(CLOUD_TABLE, q, 'GET');
       if (!res.ok) throw new Error(`LIST ${res.status}: ${res.text.slice(0, 160)}`);
       return (Array.isArray(res.json) ? res.json : []).map(r => ({
         user_email: r.email || r.user_email || '',
-        payload: parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records),
+        payload: parsePayloadValue(r.payload),
         updated_at: r.updated_at || new Date().toISOString()
       }));
     }
 
     async function cloudFetchAllOrders() {
-      const patterns = [
-        `email=like.${encodeURIComponent(ORDER_PREFIX + '%')}&select=*&limit=500`,
-        `user_email=like.${encodeURIComponent(ORDER_PREFIX + '%')}&select=*&limit=500`
-      ];
-      let rows = [];
-      let lastErr = null;
-      for (const q of patterns) {
-        try {
-          const res = await rawRest(CLOUD_TABLE, q, 'GET');
-          if (res.ok && Array.isArray(res.json)) {
-            rows = rows.concat(res.json);
-          } else if (!res.ok) {
-            lastErr = new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
-          }
-        } catch (e) {
-          lastErr = e;
-        }
+      const q = `email=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=email,payload,updated_at&limit=500`;
+      const res = await rawRest(CLOUD_TABLE, q, 'GET');
+      if (!res.ok) {
+        throw new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
       }
-
-      try {
-        const allRows = await cloudListAllRows();
-        allRows.forEach(r => {
-          const key = String(r.user_email || r.email || '');
-          const p = parsePayloadValue(r.payload);
-          if (key.startsWith(ORDER_PREFIX) || (p && typeof p === 'object' && typeof p.id === 'string' && p.id.startsWith('ERG-'))) {
-            rows.push({
-              email: key,
-              user_email: key,
-              payload: p,
-              updated_at: r.updated_at
-            });
-          }
-        });
-      } catch (e) {
-        if (!rows.length && !lastErr) lastErr = e;
-      }
-
-      if (!rows.length && lastErr) {
-        throw lastErr;
-      }
-
       const map = new Map();
-      rows.forEach(r => {
-        const p = parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records);
+      (Array.isArray(res.json) ? res.json : []).forEach(r => {
+        const p = parsePayloadValue(r.payload);
         if (p && typeof p === 'object' && p.id) {
-          if (p.customerEmail) p.customerEmail = String(p.customerEmail).trim().toLowerCase();
-          if (p.providerEmail) p.providerEmail = String(p.providerEmail).trim().toLowerCase();
           const prev = map.get(p.id);
-          if (!prev || Number(p.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
-            map.set(p.id, Object.assign({}, prev || {}, p));
+          if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) {
+            map.set(p.id, p);
           }
         }
       });
-      return Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
     async function cloudSaveSingleOrder(orderObj) {
       if (!orderObj || !orderObj.id) return;
-      if (orderObj.customerEmail) orderObj.customerEmail = String(orderObj.customerEmail).trim().toLowerCase();
-      if (orderObj.providerEmail) orderObj.providerEmail = String(orderObj.providerEmail).trim().toLowerCase();
       orderObj.updatedAt = Date.now();
       await cloudUpsertRow(ORDER_PREFIX + orderObj.id, orderObj);
     }
@@ -1072,7 +1110,7 @@
         signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
         language: 'Language', currency: 'Currency', textSize: 'Text Size',
         preferencesSec: 'PREFERENCES', ethCalendar: 'Use Ethiopian Calendar',
-        notifications: 'Notifications',
+        notifications: 'Notifications', autoSmsCapture: 'Auto-Capture SMS',
         dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
         securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
         supportSec: 'SUPPORT TEAM', directMessage: 'Direct Message', emailSupport: 'Email Support', appSec: 'APP', checkForUpdates: 'Check for Updates',
@@ -1087,7 +1125,7 @@
         signOutSwitch: 'Ba\'i / Fayyadamaa Jijjiiri', settingsSec: 'QINDAA\'INA',
         language: 'Afaan', currency: 'Maallaqa', textSize: 'Guddina Barreeffamaa',
         preferencesSec: 'FILANNOOWWAN', ethCalendar: 'Kalaandarii Itoophiyaa Fayyadami',
-        notifications: 'Beeksisa',
+        notifications: 'Beeksisa', autoSmsCapture: 'SMS Ofumaan Galchi',
         dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
         securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
         supportSec: 'GARGAARSA', directMessage: 'Ergaa Kallattii', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
@@ -1102,7 +1140,7 @@
         signOutSwitch: 'ውጣ / ተጠቃሚ ቀይር', settingsSec: 'ቅንብሮች',
         language: 'ቋንቋ', currency: 'ምንዛሬ', textSize: 'የጽሑፍ መጠን',
         preferencesSec: 'ምርጫዎች', ethCalendar: 'የኢትዮጵያ የቀን መቁጠሪያ ተጠቀም',
-        notifications: 'ማሳወቂያዎች',
+        notifications: 'ማሳወቂያዎች', autoSmsCapture: 'SMS በራስ-ሰር መዝግብ',
         dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
         securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
         supportSec: 'የድጋፍ ቡድን', directMessage: 'ቀጥታ መልዕክት', emailSupport: 'የኢሜይል ድጋፍ', appSec: 'መተግበሪያ', checkForUpdates: 'ዝማኔዎችን ይፈትሹ',
@@ -1133,6 +1171,7 @@
         textSize: 'Medium',
         ethCalendar: true,
         pushEnabled: true,
+        autoSmsCapture: true,
         pinCode: ''
       }
     };
@@ -1149,6 +1188,7 @@
           textSize: 'Medium',
           ethCalendar: true,
           pushEnabled: true,
+          autoSmsCapture: true,
           pinCode: ''
         }, saved.settings || {});
       }
@@ -1224,7 +1264,8 @@
       document.getElementById('textSizeVal').textContent = state.settings.textSize;
       document.getElementById('ethCalendarToggle').checked = Boolean(state.settings.ethCalendar);
       document.getElementById('pushToggle').checked = Boolean(state.settings.pushEnabled);
-document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
+      document.getElementById('autoSmsToggle').checked = Boolean(state.settings.autoSmsCapture);
+      document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
 
       const dot = document.getElementById('dutyDot');
       const lbl = document.getElementById('dutyLabel');
@@ -1775,7 +1816,14 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       saveLocal();
       showToast(state.settings.pushEnabled ? 'Order alerts enabled' : 'Order alerts muted');
     });
-document.getElementById('backupCsvRow').addEventListener('click', () => {
+
+    document.getElementById('autoSmsToggle').addEventListener('change', (e) => {
+      state.settings.autoSmsCapture = Boolean(e.target.checked);
+      saveLocal();
+      showToast(state.settings.autoSmsCapture ? 'Auto-Capture SMS enabled' : 'Auto-Capture SMS off');
+    });
+
+    document.getElementById('backupCsvRow').addEventListener('click', () => {
       const headers = ['order_id', 'date_iso', 'customer_name', 'customer_phone', 'address', 'items', 'payment_method', 'total_etb', 'status'];
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const rows = [headers.join(',')];
@@ -2015,16 +2063,13 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       enterApp();
     }
   
-    // Tap the sync chip to retry immediately and display exact reason if Offline Mode persists
+    // Tap the sync chip to see the exact reason for Offline Mode
     (function () {
       const chip = document.getElementById('cloudSyncChip');
       if (!chip) return;
       chip.style.cursor = 'pointer';
-      chip.addEventListener('click', async () => {
-        await pollOrdersFeed(false);
-        if (lastSyncError) {
-          showToast('Offline: ' + lastSyncError);
-        }
+      chip.addEventListener('click', () => {
+        /* silent sync */
       });
       new MutationObserver(() => { chip.title = lastSyncError || ''; })
         .observe(chip, { childList: true, characterData: true, subtree: true });
@@ -2034,7 +2079,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v26')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v23')) {
             reg.update().catch(() => {});
           }
         });
@@ -2045,7 +2090,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v26';
+    const APP_BUILD = 'v23';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
