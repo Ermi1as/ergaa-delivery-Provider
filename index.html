@@ -267,7 +267,7 @@
       border-top: 1px solid var(--border);
       box-shadow: 0 -4px 16px rgba(9, 23, 56, 0.08);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
     }
@@ -676,6 +676,53 @@
         <div id="historyOrdersContainer"></div>
       </section>
 
+      <!-- TAB 3.5: RIDER BALANCE (70% DELIVERY FEE) & TELEBIRR WITHDRAWAL -->
+      <section id="tab-balance" class="tab-panel">
+        <div class="sec-head">
+          <h3>Rider Earnings &amp; Balance</h3>
+          <span style="font-size:0.75rem; font-weight:800; color:var(--emerald-600);">70% Delivery Share</span>
+        </div>
+
+        <div class="order-card" style="background:linear-gradient(135deg,#0f2557,#1d4ed8); color:#ffffff; border:none;">
+          <div style="font-size:0.76rem; font-weight:700; opacity:0.86; text-transform:uppercase; letter-spacing:0.04em;">Available Withdrawable Balance</div>
+          <div style="font-size:1.75rem; font-weight:800; margin:6px 0;" id="riderAvailableBalanceVal">0.00 ETB</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.18); font-size:0.78rem;">
+            <div>
+              <div style="opacity:0.8;">Total Earned (70% Fee)</div>
+              <strong style="font-size:0.94rem;" id="riderTotalEarnedShareVal">0.00 ETB</strong>
+            </div>
+            <div>
+              <div style="opacity:0.8;">Total Withdrawn</div>
+              <strong style="font-size:0.94rem;" id="riderTotalWithdrawnVal">0.00 ETB</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-card">
+          <div style="font-size:0.94rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;">💸 Withdraw to Telebirr</div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">Enter your Telebirr number and withdrawal amount from your 70% delivery fee earnings.</div>
+          <div class="field">
+            <label for="withdrawTelebirrPhone">Telebirr Phone Number</label>
+            <input type="tel" id="withdrawTelebirrPhone" placeholder="09XXXXXXXX or +251 9XX XXX XXX" />
+          </div>
+          <div class="field">
+            <label for="withdrawTelebirrName">Telebirr Account Name</label>
+            <input type="text" id="withdrawTelebirrName" placeholder="Full Name on Telebirr" />
+          </div>
+          <div class="field">
+            <label for="withdrawAmountInput">Withdrawal Amount (ETB)</label>
+            <input type="number" id="withdrawAmountInput" min="10" step="1" placeholder="e.g., 250" />
+          </div>
+          <button type="button" class="btn-accept" id="submitTelebirrWithdrawBtn">Withdraw via Telebirr</button>
+        </div>
+
+        <div class="sec-head" style="margin-top:14px;">
+          <h3>Withdrawal History</h3>
+          <span style="font-size:0.74rem; color:var(--muted);" id="withdrawCountLabel">0 requests</span>
+        </div>
+        <div id="riderWithdrawalsList"></div>
+      </section>
+
       <!-- TAB 4: FULL SETTINGS -->
       <section id="tab-settings" class="tab-panel">
         <div class="settings-group">
@@ -864,6 +911,10 @@
       <button type="button" class="nav-btn" data-tab="history">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span data-i18n="navHistory">History</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="balance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span data-i18n="navBalance">Balance</span>
       </button>
       <button type="button" class="nav-btn" data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1136,7 +1187,7 @@
     const I18N = {
       en: {
         label: 'English',
-        navIncoming: 'Requests', navActive: 'Active', navHistory: 'History', navSettings: 'Settings',
+        navIncoming: 'Requests', navActive: 'Active', navHistory: 'History', navBalance: 'Balance', navSettings: 'Settings',
         statAvailable: 'Incoming', statActive: 'My Active', statEarned: 'Delivered',
         incomingRequests: 'New Customer Requests', activeDeliveries: 'My Active Deliveries', completedDeliveries: 'Completed Deliveries',
         providerProfileSec: 'RIDER & DISPATCH PROFILE', accountSec: 'ACCOUNT',
@@ -1151,7 +1202,7 @@
       },
       om: {
         label: 'Afaan Oromoo',
-        navIncoming: 'Gaaffii', navActive: 'Hojii Irra', navHistory: 'Seenaa', navSettings: 'Qindaa\'ina',
+        navIncoming: 'Gaaffii', navActive: 'Hojii Irra', navHistory: 'Seenaa', navBalance: 'Baalaansii', navSettings: 'Qindaa\'ina',
         statAvailable: 'Haaraa', statActive: 'Hojii Irra', statEarned: 'Xumurame',
         incomingRequests: 'Ajajawwan Haaraa Dhufan', activeDeliveries: 'Geessaawwan Hojii Irra Jiran', completedDeliveries: 'Geessaawwan Xumuraman',
         providerProfileSec: 'ODEFFANNOO KONKOLAACHISAA', accountSec: 'HERREGA',
@@ -1166,7 +1217,7 @@
       },
       am: {
         label: 'አማርኛ',
-        navIncoming: 'ትዕዛዞች', navActive: 'በሂደት ላይ', navHistory: 'ታሪክ', navSettings: 'ቅንብሮች',
+        navIncoming: 'ትዕዛዞች', navActive: 'በሂደት ላይ', navHistory: 'ታሪክ', navBalance: 'ቀሪ ሂሳብ', navSettings: 'ቅንብሮች',
         statAvailable: 'አዲስ', statActive: 'በሂደት ላይ', statEarned: 'የተጠናቀቀ',
         incomingRequests: 'አዲስ የደንበኛ ትዕዛዞች', activeDeliveries: 'በመድረስ ላይ ያሉ ትዕዛዞች', completedDeliveries: 'የተጠናቀቁ ትዕዛዞች',
         providerProfileSec: 'የአቅራቢ መገለጫ', accountSec: 'መለያ',
@@ -1439,12 +1490,58 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         o.status === 'delivered'
       );
 
-      const totalDeliveredEtb = myHistory.reduce((s, o) => s + Number(o.total || 0), 0);
+      window.__expandedRiderReceipts = window.__expandedRiderReceipts || {};
+
+      function calcOrderDeliveryFee(o) {
+        const fee = Number(o && o.deliveryFee);
+        if (!isNaN(fee) && fee > 0) return fee;
+        return 60;
+      }
+
+      const totalEarnedShareEtb = myHistory.reduce((s, o) => s + (calcOrderDeliveryFee(o) * 0.70), 0);
+      const myWithdrawals = Array.isArray(state.withdrawals) ? state.withdrawals : [];
+      const totalWithdrawnEtb = myWithdrawals
+        .filter(w => w && w.status !== 'rejected')
+        .reduce((s, w) => s + Number(w.amount || 0), 0);
+      const availableBalanceEtb = Math.max(0, totalEarnedShareEtb - totalWithdrawnEtb);
 
       document.getElementById('statNewCount').textContent = incoming.length;
       document.getElementById('statActiveCount').textContent = myActive.length;
-      document.getElementById('statEarnedVal').textContent = money(totalDeliveredEtb);
-      document.getElementById('historyTotalLabel').textContent = money(totalDeliveredEtb);
+      document.getElementById('statEarnedVal').textContent = money(availableBalanceEtb);
+      document.getElementById('historyTotalLabel').textContent = money(totalEarnedShareEtb);
+
+      const balAvailEl = document.getElementById('riderAvailableBalanceVal');
+      const balEarnedEl = document.getElementById('riderTotalEarnedShareVal');
+      const balWithdrawnEl = document.getElementById('riderTotalWithdrawnVal');
+      if (balAvailEl) balAvailEl.textContent = money(availableBalanceEtb);
+      if (balEarnedEl) balEarnedEl.textContent = money(totalEarnedShareEtb);
+      if (balWithdrawnEl) balWithdrawnEl.textContent = money(totalWithdrawnEtb);
+
+      const wListEl = document.getElementById('riderWithdrawalsList');
+      const wCntEl = document.getElementById('withdrawCountLabel');
+      if (wCntEl) wCntEl.textContent = `${myWithdrawals.length} request${myWithdrawals.length === 1 ? '' : 's'}`;
+      if (wListEl) {
+        if (!myWithdrawals.length) {
+          wListEl.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:20px;">No Telebirr withdrawals yet.</div>`;
+        } else {
+          wListEl.innerHTML = myWithdrawals.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(w => {
+            const st = (w.status || 'pending').toUpperCase();
+            const pillCls = w.status === 'paid' ? 'st-delivered' : (w.status === 'rejected' ? 'st-cancelled' : 'st-pending');
+            return `
+              <div class="order-card" style="padding:12px 14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <div>
+                    <strong style="font-size:0.92rem; color:var(--navy-900);">${money(w.amount)} → Telebirr</strong>
+                    <div style="font-size:0.75rem; color:var(--muted);">${w.telebirrPhone} (${w.telebirrName || 'Rider'})</div>
+                    <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">${toEthiopianDateTime(w.createdAt)}</div>
+                  </div>
+                  <span class="status-pill ${pillCls}">${st}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
 
       badge.style.display = incoming.length > 0 ? 'grid' : 'none';
       badge.textContent = incoming.length;
@@ -1456,27 +1553,36 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       } else {
         incomingWrap.innerHTML = incoming.map(o => {
           const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+          const riderCut = calcOrderDeliveryFee(o) * 0.70;
+          const isExp = Boolean(window.__expandedRiderReceipts[o.id]);
           return `
-            <div class="order-card new-alert">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                <div>
+            <div class="order-card new-alert" style="padding:13px 15px;">
+              <div data-rider-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:0.9rem; color:var(--blue-600); font-weight:800;">🧾</span>
                   <strong style="font-size:0.96rem; color:var(--navy-900);">${o.id}</strong>
-                  <div style="font-size:0.74rem; color:var(--muted);">${toEthiopianDateTime(o.createdAt)}</div>
                 </div>
-                <span class="status-pill st-pending">Waiting for Rider</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="status-pill st-pending">Waiting for Rider</span>
+                  <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
+                </div>
               </div>
 
-              <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
-              <div style="font-size:0.86rem; font-weight:700; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
+              <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
+                <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
+                <div style="font-size:0.86rem; font-weight:700; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
 
-              <div class="info-chip-row">
-                <div>📍 <strong>Drop-off:</strong> ${o.address} ${o.city ? '(' + o.city + ')' : ''}</div>
-                <div>👤 <strong>Customer:</strong> ${o.customerName || 'Customer'} (${o.customerPhone || ''})</div>
-                <div>💳 <strong>Payment:</strong> ${o.paymentMethod}${o.paymentRef ? ' • Ref: ' + o.paymentRef : ''} • <strong>${money(o.total)}</strong></div>
-                ${o.note ? `<div>📝 <strong>Note:</strong> ${o.note}</div>` : ''}
+                <div class="info-chip-row">
+                  <div>📍 <strong>Drop-off:</strong> ${o.address} ${o.city ? '(' + o.city + ')' : ''}</div>
+                  <div>👤 <strong>Customer:</strong> ${o.customerName || 'Customer'} (${o.customerPhone || ''})</div>
+                  <div>💳 <strong>Payment:</strong> ${o.paymentMethod}${o.paymentRef ? ' • Ref: ' + o.paymentRef : ''} • <strong>${money(o.total)}</strong></div>
+                  <div>💰 <strong>Your 70% Delivery Share:</strong> <strong style="color:var(--emerald-600);">${money(riderCut)}</strong></div>
+                  ${o.note ? `<div>📝 <strong>Note:</strong> ${o.note}</div>` : ''}
+                </div>
+
+                <button type="button" class="btn-accept" data-accept-id="${o.id}">✓ Accept Delivery Order</button>
               </div>
-
-              <button type="button" class="btn-accept" data-accept-id="${o.id}">✓ Accept Delivery Order</button>
             </div>
           `;
         }).join('');
@@ -1492,6 +1598,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         activeWrap.innerHTML = myActive.map(o => {
           const [cls, label] = statusBadgeInfo(o.status);
           const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+          const isExp = window.__expandedRiderReceipts[o.id] !== undefined ? Boolean(window.__expandedRiderReceipts[o.id]) : true;
           let nextStatus = '';
           let nextBtnLabel = '';
           if (o.status === 'accepted') { nextStatus = 'picked_up'; nextBtnLabel = '📦 Confirm Package / Meal Picked Up'; }
@@ -1499,32 +1606,38 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
           else if (o.status === 'on_the_way') { nextStatus = 'delivered'; nextBtnLabel = '✅ Complete Delivery at Drop-off'; }
 
           return `
-            <div class="order-card">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                <div>
+            <div class="order-card" style="padding:13px 15px;">
+              <div data-rider-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:0.9rem; color:var(--blue-600); font-weight:800;">🧾</span>
                   <strong style="font-size:0.96rem; color:var(--navy-900);">${o.id}</strong>
-                  <div style="font-size:0.74rem; color:var(--muted);">${toEthiopianDateTime(o.createdAt)}</div>
                 </div>
-                <span class="status-pill ${cls}">${label}</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="status-pill ${cls}">${label}</span>
+                  <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
+                </div>
               </div>
 
-              <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
-              <div style="font-size:0.86rem; font-weight:700; margin-bottom:6px;">${itemsSummary}</div>
+              <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
+                <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
+                <div style="font-size:0.86rem; font-weight:700; margin-bottom:6px;">${itemsSummary}</div>
 
-              <div class="info-chip-row">
-                <div>📍 <strong>Drop-off:</strong> ${o.address}</div>
-                <div>👤 <strong>Customer:</strong> ${o.customerName || 'Customer'}</div>
-                <div>💳 <strong>Collect / Verify:</strong> ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
-                ${o.note ? `<div>📝 <strong>Note:</strong> ${o.note}</div>` : ''}
+                <div class="info-chip-row">
+                  <div>📍 <strong>Drop-off:</strong> ${o.address}</div>
+                  <div>👤 <strong>Customer:</strong> ${o.customerName || 'Customer'}</div>
+                  <div>💳 <strong>Collect / Verify:</strong> ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
+                  ${o.note ? `<div>📝 <strong>Note:</strong> ${o.note}</div>` : ''}
+                </div>
+
+                <div style="margin-bottom:10px;">
+                  ${o.customerPhone ? `<a class="call-link" href="tel:${o.customerPhone}">📞 Call Customer (${o.customerPhone})</a>` : ''}
+                </div>
+
+                ${nextStatus ? `
+                  <button type="button" class="${nextStatus === 'delivered' ? 'btn-accept' : 'btn-step'}" data-step-id="${o.id}" data-next-st="${nextStatus}">${nextBtnLabel}</button>
+                ` : ''}
               </div>
-
-              <div style="margin-bottom:10px;">
-                ${o.customerPhone ? `<a class="call-link" href="tel:${o.customerPhone}">📞 Call Customer (${o.customerPhone})</a>` : ''}
-              </div>
-
-              ${nextStatus ? `
-                <button type="button" class="${nextStatus === 'delivered' ? 'btn-accept' : 'btn-step'}" data-step-id="${o.id}" data-next-st="${nextStatus}">${nextBtnLabel}</button>
-              ` : ''}
             </div>
           `;
         }).join('');
@@ -1571,19 +1684,38 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       } else {
         historyWrap.innerHTML = myHistory.map(o => {
           const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+          const riderCut = calcOrderDeliveryFee(o) * 0.70;
+          const isExp = Boolean(window.__expandedRiderReceipts[o.id]);
           return `
-            <div class="order-card">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                <strong style="font-size:0.92rem; color:var(--navy-900);">${o.id}</strong>
-                <span class="status-pill st-delivered">Delivered</span>
+            <div class="order-card" style="padding:13px 15px;">
+              <div data-rider-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:0.9rem; color:var(--emerald-600); font-weight:800;">🧾</span>
+                  <strong style="font-size:0.92rem; color:var(--navy-900);">${o.id}</strong>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="status-pill st-delivered">Delivered</span>
+                  <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
+                </div>
               </div>
-              <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.updatedAt || o.createdAt)}</div>
-              <div style="font-size:0.83rem; color:var(--text);">${itemsSummary}</div>
-              <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">📍 ${o.address} • <strong>${money(o.total)}</strong> (${o.paymentMethod})</div>
+              <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.updatedAt || o.createdAt)}</div>
+                <div style="font-size:0.83rem; color:var(--text);">${itemsSummary}</div>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">📍 ${o.address} • Order: <strong>${money(o.total)}</strong> • Your 70% Share: <strong style="color:var(--emerald-600);">${money(riderCut)}</strong></div>
+              </div>
             </div>
           `;
         }).join('');
       }
+
+      document.querySelectorAll('[data-rider-toggle-receipt]').forEach(hdr => {
+        hdr.addEventListener('click', () => {
+          const id = hdr.dataset.riderToggleReceipt;
+          const cur = window.__expandedRiderReceipts[id];
+          window.__expandedRiderReceipts[id] = cur === undefined ? true : !cur;
+          renderAllBoards();
+        });
+      });
     }
 
     // =========================================================================
@@ -2056,6 +2188,62 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       showToast('Rider profile saved');
     });
 
+
+    const submitWithdrawBtn = document.getElementById('submitTelebirrWithdrawBtn');
+    if (submitWithdrawBtn) {
+      submitWithdrawBtn.addEventListener('click', async () => {
+        if (!state.user) return;
+        const phone = (document.getElementById('withdrawTelebirrPhone')?.value || '').trim();
+        const holder = (document.getElementById('withdrawTelebirrName')?.value || '').trim() || state.user.name || 'Rider';
+        const amt = Number(document.getElementById('withdrawAmountInput')?.value || 0);
+
+        const myHistory = (state.feedOrders || []).filter(o => o && o.providerEmail === state.user.email && o.status === 'delivered');
+        const earned70 = myHistory.reduce((s, o) => s + ((Number(o.deliveryFee) > 0 ? Number(o.deliveryFee) : 60) * 0.70), 0);
+        const alreadyWithdrawn = (state.withdrawals || []).filter(w => w && w.status !== 'rejected').reduce((s, w) => s + Number(w.amount || 0), 0);
+        const avail = Math.max(0, earned70 - alreadyWithdrawn);
+
+        if (!phone) {
+          showToast('Enter your Telebirr phone number');
+          return;
+        }
+        if (!amt || amt <= 0) {
+          showToast('Enter a valid withdrawal amount');
+          return;
+        }
+        if (amt > avail + 0.01) {
+          showToast('Amount exceeds available balance (' + money(avail) + ')');
+          return;
+        }
+
+        const reqObj = {
+          id: 'WD-' + Date.now().toString().slice(-6),
+          riderEmail: String(state.user.email || '').trim().toLowerCase(),
+          riderName: state.user.name || 'Rider',
+          telebirrPhone: phone,
+          telebirrName: holder,
+          amount: amt,
+          status: 'pending',
+          createdAt: Date.now()
+        };
+
+        if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
+        state.withdrawals.unshift(reqObj);
+        saveLocal();
+        document.getElementById('withdrawAmountInput').value = '';
+        renderAllBoards();
+
+        submitWithdrawBtn.disabled = true;
+        try {
+          await cloudUpsertRow('ergaa_withdraw:' + reqObj.id, reqObj);
+          showToast('Telebirr withdrawal request submitted');
+        } catch (_) {
+          showToast('Saved locally — will sync when online');
+        } finally {
+          submitWithdrawBtn.disabled = false;
+        }
+      });
+    }
+
     function enterApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.add('active');
@@ -2066,6 +2254,8 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       document.getElementById('activeRiderNameLabel').textContent = state.user.name || 'Rider';
       document.getElementById('providerZoneInput').value = state.zone || 'All Zones';
       document.getElementById('providerPhoneInput').value = state.user.phone || '';
+      const wPhone = document.getElementById('withdrawTelebirrPhone'); if (wPhone && !wPhone.value) wPhone.value = state.user.phone || '';
+      const wName = document.getElementById('withdrawTelebirrName'); if (wName && !wName.value) wName.value = state.user.name || '';
 
       applySettingsUI();
       renderAllBoards();
@@ -2105,7 +2295,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v30')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v31')) {
             reg.update().catch(() => {});
           }
         });
@@ -2116,7 +2306,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v30';
+    const APP_BUILD = 'v31';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
