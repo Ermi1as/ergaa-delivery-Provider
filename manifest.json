@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "Ergaa Delivery - Service Provider",
-  "short_name": "Ergaa Provider",
-  "description": "Rider and dispatch workspace for incoming requests, active deliveries, and earnings history.",
+  "name": "Ergaa Delivery - Customer",
+  "short_name": "Ergaa Customer",
+  "description": "Fast local delivery for meals, groceries, pharmacy items, and express parcels with Telebirr, CBE, or Cash.",
   "start_url": "./index.html",
   "scope": "./",
   "lang": "en",
@@ -15,7 +15,7 @@
   ],
   "orientation": "portrait",
   "background_color": "#f4f6f9",
-  "theme_color": "#059669",
+  "theme_color": "#0f2557",
   "categories": [
     "shopping",
     "business",
@@ -47,14 +47,14 @@
       "sizes": "540x720",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Ergaa Provider Mobile View"
+      "label": "Ergaa Customer Mobile View"
     },
     {
       "src": "./screenshot-wide.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Ergaa Provider Desktop & Tablet View"
+      "label": "Ergaa Customer Desktop & Tablet View"
     }
   ],
   "prefer_related_applications": false,
@@ -69,10 +69,10 @@
   },
   "shortcuts": [
     {
-      "name": "Requests",
-      "short_name": "Requests",
-      "description": "View incoming delivery requests",
-      "url": "./index.html#incoming",
+      "name": "Browse",
+      "short_name": "Browse",
+      "description": "Browse stores and restaurants",
+      "url": "./index.html#browse",
       "icons": [
         {
           "src": "./icon-192.png",
@@ -82,10 +82,10 @@
       ]
     },
     {
-      "name": "Active",
-      "short_name": "Active",
-      "description": "View active deliveries",
-      "url": "./index.html#active",
+      "name": "Orders",
+      "short_name": "Orders",
+      "description": "Track live order status",
+      "url": "./index.html#orders",
       "icons": [
         {
           "src": "./icon-192.png",
@@ -95,10 +95,10 @@
       ]
     },
     {
-      "name": "History",
-      "short_name": "History",
-      "description": "View completed deliveries",
-      "url": "./index.html#history",
+      "name": "Express Parcel",
+      "short_name": "Parcel",
+      "description": "Send an express parcel",
+      "url": "./index.html?action=new",
       "icons": [
         {
           "src": "./icon-192.png",
@@ -111,7 +111,7 @@
   "file_handlers": [
     {
       "action": "./index.html",
-      "name": "Ergaa Provider data",
+      "name": "Ergaa Customer data",
       "accept": {
         "text/csv": [
           ".csv"
@@ -125,7 +125,7 @@
   ],
   "protocol_handlers": [
     {
-      "protocol": "web+ergaaprovider",
+      "protocol": "web+ergaacustomer",
       "url": "./index.html?entry=%s"
     }
   ],
@@ -144,11 +144,11 @@
   },
   "widgets": [
     {
-      "name": "Dispatch Queue",
-      "short_name": "Dispatch Queue",
-      "description": "Incoming delivery requests and active rider jobs",
-      "tag": "ergaa-provider-dispatch",
-      "template": "ergaa-provider-dispatch",
+      "name": "My Orders",
+      "short_name": "My Orders",
+      "description": "Track your active Ergaa Delivery orders and cart",
+      "tag": "ergaa-customer-orders",
+      "template": "ergaa-customer-orders",
       "ms_ac_template": "./widgets/status-template.json",
       "data": "./widgets/status-data.json",
       "type": "application/json",
@@ -164,7 +164,7 @@
         {
           "src": "./screenshot-mobile.png",
           "sizes": "540x720",
-          "label": "Dispatch Queue widget"
+          "label": "My Orders widget"
         }
       ]
     }

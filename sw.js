@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ergaa-provider-v25';
+const CACHE_NAME = 'ergaa-customer-v26';
 const ASSETS = [
   './',
   './index.html',
@@ -11,9 +11,9 @@ const ASSETS = [
   './widgets/status-data.json'
 ];
 
-const WIDGET_CACHE = 'ergaa-provider-widget-v1';
+const WIDGET_CACHE = 'ergaa-customer-widget-v1';
 const WIDGET_DATA_URL = './__widget-data';
-const WIDGET_TAG = 'ergaa-provider-dispatch';
+const WIDGET_TAG = 'ergaa-customer-orders';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -106,7 +106,7 @@ self.addEventListener('periodicsync', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : '' }; }
-  const title = data.title || 'Ergaa Delivery - Service Provider';
+  const title = data.title || 'Ergaa Delivery - Customer';
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
     icon: './icon-192.png',
