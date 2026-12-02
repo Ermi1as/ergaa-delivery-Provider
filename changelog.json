@@ -1,4 +1,11 @@
 {
+  "v22": [
+    "Replaced Operating City/Zone dropdown with free-text input and Live GPS location detection",
+    "Shortened latest-version update notice to 'Up to date'"
+  ],
+  "v21": [
+    "Simplified Check for Updates to silently update when a newer version exists or display 'You are already using the latest version'"
+  ],
   "v20": [
     "Added live Support Agent status indicator and Accept-to-Chat handshake with real-time 2.5s messaging"
   ],

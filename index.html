@@ -685,17 +685,15 @@
             <div style="font-size:0.8rem; color:var(--muted);" id="profileEmail">rider@example.com</div>
             <div style="font-size:0.8rem; color:var(--muted);" id="profilePhone">+251 ---</div>
           </div>
-          <div class="field">
-            <label for="providerZoneSelect">Operating City / Zone</label>
-            <select id="providerZoneSelect">
-              <option value="All Zones">All Zones (Receive Everywhere)</option>
-              <option value="Adama — Bole / Franco">Adama — Bole / Franco</option>
-              <option value="Adama — Posta / Stadium">Adama — Posta / Stadium</option>
-              <option value="Bishoftu — Babogaya / Town">Bishoftu — Babogaya / Town</option>
-              <option value="Addis Ababa — Bole / Kazanchis">Addis Ababa — Bole / Kazanchis</option>
-              <option value="Dire Dawa — Kezira / Sabian">Dire Dawa — Kezira / Sabian</option>
-            </select>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="providerZoneInput">Operating City / Zone</label>
+            <input type="text" id="providerZoneInput" placeholder="Enter city/zone or tap Use Live GPS (leave 'All Zones' for everywhere)" />
           </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <button type="button" id="riderUseLiveGpsBtn" style="width:100%;padding:9px 10px;border-radius:12px;border:1.5px solid #a7f3d0;background:linear-gradient(155deg,#ecfdf5,#d1fae5);color:#065f46;font-weight:800;font-size:0.8rem;cursor:pointer;">🛰️ Use Live GPS</button>
+            <button type="button" id="riderAllZonesBtn" style="width:100%;padding:9px 10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f2557;font-weight:800;font-size:0.8rem;cursor:pointer;">🌍 All Zones</button>
+          </div>
+          <div id="riderGpsStatusText" style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;"></div>
           <div class="field" style="margin-bottom:10px;">
             <label for="providerPhoneInput">Contact Phone for Customers</label>
             <input type="tel" id="providerPhoneInput" placeholder="+251 9XX XXX XXX" />
@@ -1390,11 +1388,15 @@
       const historyWrap = document.getElementById('historyOrdersContainer');
       const badge = document.getElementById('incomingBadge');
 
-      const zoneFilter = state.zone || 'All Zones';
+      const zoneFilter = (state.zone || 'All Zones').trim();
+      const zoneLower = zoneFilter.toLowerCase();
       const incoming = state.feedOrders.filter(o => {
         if (!o || o.status !== 'pending') return false;
-        if (zoneFilter === 'All Zones') return true;
-        return !o.city || o.city === zoneFilter;
+        if (!zoneFilter || zoneLower === 'all zones' || zoneLower === 'all') return true;
+        if (!o.city) return true;
+        const ordCity = String(o.city).toLowerCase();
+        const ordAddr = String(o.address || '').toLowerCase();
+        return ordCity.includes(zoneLower) || zoneLower.includes(ordCity) || ordAddr.includes(zoneLower);
       });
 
       const myActive = state.feedOrders.filter(o =>
@@ -1957,8 +1959,66 @@
     document.getElementById('cloudSyncChip').addEventListener('click', () => pollOrdersFeed(false));
     document.getElementById('refreshFeedBtn').addEventListener('click', () => pollOrdersFeed(false));
 
+    document.getElementById('riderUseLiveGpsBtn').addEventListener('click', () => {
+      const statusEl = document.getElementById('riderGpsStatusText');
+      const zoneInp = document.getElementById('providerZoneInput');
+      if (!navigator.geolocation) {
+        showToast('GPS not supported on this device');
+        return;
+      }
+      if (statusEl) statusEl.textContent = '🛰️ Getting live GPS location...';
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          state.gpsLat = lat;
+          state.gpsLng = lng;
+          let detectedZone = `GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+          try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+            if (resp.ok) {
+              const geo = await resp.json();
+              const addrObj = (geo && geo.address) || {};
+              const cityPart = addrObj.city || addrObj.town || addrObj.village || addrObj.state_district || addrObj.county || '';
+              const subPart = addrObj.suburb || addrObj.neighbourhood || addrObj.quarter || addrObj.road || '';
+              const joined = [cityPart, subPart].filter(Boolean).join(' — ');
+              if (joined) detectedZone = joined;
+            }
+          } catch (_) {}
+          state.zone = detectedZone;
+          if (zoneInp) zoneInp.value = detectedZone;
+          if (statusEl) statusEl.textContent = `🛰️ Live GPS pinned: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          saveLocal();
+          renderAllBoards();
+          await cloudUpsertRow('ergaa_provider:' + state.user.email, {
+            user: state.user,
+            passwordHash: state.user.passwordHash || '',
+            zone: state.zone,
+            gpsLat: state.gpsLat,
+            gpsLng: state.gpsLng,
+            settings: state.settings
+          }).catch(() => {});
+          showToast('Live GPS zone updated');
+        },
+        () => {
+          if (statusEl) statusEl.textContent = '';
+          showToast('Enable location permission to use Live GPS');
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    });
+
+    document.getElementById('riderAllZonesBtn').addEventListener('click', () => {
+      const zoneInp = document.getElementById('providerZoneInput');
+      if (zoneInp) zoneInp.value = 'All Zones';
+      state.zone = 'All Zones';
+      saveLocal();
+      renderAllBoards();
+      showToast('Set to All Zones');
+    });
+
     document.getElementById('saveProviderProfileBtn').addEventListener('click', async () => {
-      state.zone = document.getElementById('providerZoneSelect').value;
+      state.zone = document.getElementById('providerZoneInput').value.trim() || 'All Zones';
       const newPhone = document.getElementById('providerPhoneInput').value.trim();
       if (newPhone) state.user.phone = newPhone;
       document.getElementById('profilePhone').textContent = state.user.phone || '';
@@ -1981,7 +2041,7 @@
       document.getElementById('profileEmail').textContent = state.user.email || '';
       document.getElementById('profilePhone').textContent = state.user.phone || '';
       document.getElementById('activeRiderNameLabel').textContent = state.user.name || 'Rider';
-      document.getElementById('providerZoneSelect').value = state.zone || 'All Zones';
+      document.getElementById('providerZoneInput').value = state.zone || 'All Zones';
       document.getElementById('providerPhoneInput').value = state.user.phone || '';
 
       applySettingsUI();
@@ -2019,7 +2079,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v20')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v22')) {
             reg.update().catch(() => {});
           }
         });
@@ -2028,9 +2088,9 @@
 
 
     // =========================================================================
-    // CHECK FOR UPDATES (Silently clears SW & caches and reloads latest version)
+    // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v20';
+    const APP_BUILD = 'v22';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -2040,26 +2100,9 @@
       try { info = JSON.parse(localStorage.getItem('ergaa_just_updated_provider') || 'null'); } catch (_) {}
       if (!info) return;
       try { localStorage.removeItem('ergaa_just_updated_provider'); } catch (_) {}
-      setTimeout(async () => {
-        if (info.from === APP_BUILD) {
-          showToast('Updated (' + APP_BUILD + ')');
-          return;
-        }
-        try {
-          const res = await fetch('./changelog.json?_u=' + Date.now(), { cache: 'no-store' });
-          if (res.ok) {
-            const log = await res.json();
-            const notes = Object.keys(log)
-              .filter(k => buildNum(k) > buildNum(info.from) && buildNum(k) <= buildNum(APP_BUILD))
-              .sort((x, y) => buildNum(y) - buildNum(x))
-              .map(k => k + ': ' + (log[k] || []).join('; '))
-              .join(' | ');
-            showToast(notes ? 'Updated to ' + APP_BUILD + ' — ' + notes : 'Updated to ' + APP_BUILD);
-            return;
-          }
-        } catch (_) {}
-        showToast('Updated to ' + APP_BUILD);
-      }, 700);
+      setTimeout(() => {
+        showToast('Updated');
+      }, 600);
     })();
 
     async function hardRefreshApp(newVersion) {
@@ -2102,10 +2145,14 @@
           return;
         }
         if (!remote) {
-          showToast('Could not read the latest version.');
+          showToast('Up to date');
           return;
         }
-        await hardRefreshApp(remote);
+        if (buildNum(remote) > buildNum(APP_BUILD)) {
+          await hardRefreshApp(remote);
+        } else {
+          showToast('Up to date');
+        }
       } finally {
         updateBusy = false;
       }
