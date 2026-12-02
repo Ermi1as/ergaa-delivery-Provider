@@ -1,47 +1,49 @@
 {
   "v26": [
-    "Fixed Supabase order query wildcard (%) and case-insensitive customer order sync across apps"
+    "Removed Auto-Capture SMS setting and handler across the apps"
   ],
   "v25": [
-    "Fixed Supabase REST select & fallback queries to prevent false Offline Mode and added automatic reconnect sync"
+    "Fixed Supabase order query wildcard (%) and fallback row merge so customer & admin orders appear reliably"
   ],
   "v24": [
-    "Regenerated complete ergaa-delivery-Customer package (v24) with all fixes, Supabase sync, live agent chat, and PWA assets"
+    "Fixed Supabase REST select & fallback queries to prevent false Offline Mode and added automatic reconnect sync"
   ],
   "v23": [
-    "Replaced City/Zone dropdown with free-text input and automatic GPS city/zone detection",
-    "Shortened latest-version update notice to 'Up to date'"
+    "Regenerated complete ergaa-delivery-Provider package (v23) with all fixes, Supabase sync, live agent chat, and PWA assets"
   ],
   "v22": [
-    "Simplified Check for Updates to silently update when a newer version exists or display 'You are already using the latest version'"
+    "Replaced Operating City/Zone dropdown with free-text input and Live GPS location detection",
+    "Shortened latest-version update notice to 'Up to date'"
   ],
   "v21": [
-    "Added live Support Agent status indicator and Accept-to-Chat handshake with real-time 2.5s messaging"
+    "Simplified Check for Updates to silently update when a newer version exists or display 'You are already using the latest version'"
   ],
   "v20": [
-    "Added Direct Message chat with E Delivery Support Team",
-    "Replaced top location pill with user account list supporting manual and live GPS location updates",
-    "Increased base interface text size for improved readability"
+    "Added live Support Agent status indicator and Accept-to-Chat handshake with real-time 2.5s messaging"
   ],
   "v19": [
-    "Updated Supabase project URL and publishable API key"
+    "Added Direct Message chat with E Delivery Support Team",
+    "Increased base interface text size for improved readability"
   ],
   "v18": [
-    "Renamed Supabase cloud sync table from galmee_user_data to ergaa-delivery_user_data"
+    "Updated Supabase project URL and publishable API key"
   ],
   "v17": [
-    "Configured Supabase cloud sync table to galmee_user_data with full schema and RLS policy"
+    "Renamed Supabase cloud sync table from galmee_user_data to ergaa-delivery_user_data"
   ],
   "v16": [
+    "Configured Supabase cloud sync table to galmee_user_data with full schema and RLS policy"
+  ],
+  "v15": [
     "Made cloud sync completely silent with no popup toast banners",
     "Replaced dark dropdown/modal/toast backgrounds with static white liquid glass surfaces"
   ],
-  "v15": [
+  "v14": [
     "Added Check for Updates in Settings (APP section)",
     "Simplified top sync status badge to Synced",
     "Renamed Account section header to ACCOUNT"
   ],
-  "v14": [
+  "v13": [
     "Organized PWA structure with PNG icons, wide/narrow screenshots, Adaptive Card widgets, _headers, .well-known/assetlinks.json, and offline/push service worker"
   ]
 }
