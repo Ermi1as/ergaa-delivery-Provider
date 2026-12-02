@@ -1,0 +1,23 @@
+{
+  "v18": [
+    "Updated Supabase project URL and publishable API key"
+  ],
+  "v17": [
+    "Renamed Supabase cloud sync table from galmee_user_data to ergaa-delivery_user_data"
+  ],
+  "v16": [
+    "Configured Supabase cloud sync table to galmee_user_data with full schema and RLS policy"
+  ],
+  "v15": [
+    "Made cloud sync completely silent with no popup toast banners",
+    "Replaced dark dropdown/modal/toast backgrounds with static white liquid glass surfaces"
+  ],
+  "v14": [
+    "Added Check for Updates in Settings (APP section)",
+    "Simplified top sync status badge to Synced",
+    "Renamed Account section header to ACCOUNT"
+  ],
+  "v13": [
+    "Organized PWA structure with PNG icons, wide/narrow screenshots, Adaptive Card widgets, _headers, .well-known/assetlinks.json, and offline/push service worker"
+  ]
+}

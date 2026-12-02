@@ -1,15 +1,172 @@
 {
-  "name": "Ergaa Delivery — Service Provider",
+  "id": "./index.html",
+  "name": "Ergaa Delivery - Service Provider",
   "short_name": "Ergaa Provider",
+  "description": "Rider and dispatch workspace for incoming requests, active deliveries, and earnings history.",
   "start_url": "./index.html",
+  "scope": "./",
+  "lang": "en",
+  "dir": "ltr",
   "display": "standalone",
-  "background_color": "#091738",
-  "theme_color": "#091738",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#f4f6f9",
+  "theme_color": "#059669",
+  "categories": [
+    "shopping",
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23059669'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='76' fill='%23ffffff'%3EER%3C/text%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshot-mobile.png",
+      "sizes": "540x720",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Ergaa Provider Mobile View"
+    },
+    {
+      "src": "./screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Ergaa Provider Desktop & Tablet View"
+    }
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "edge_side_panel": {
+    "preferred_width": 480
+  },
+  "shortcuts": [
+    {
+      "name": "Requests",
+      "short_name": "Requests",
+      "description": "View incoming delivery requests",
+      "url": "./index.html#incoming",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Active",
+      "short_name": "Active",
+      "description": "View active deliveries",
+      "url": "./index.html#active",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "short_name": "History",
+      "description": "View completed deliveries",
+      "url": "./index.html#history",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "name": "Ergaa Provider data",
+      "accept": {
+        "text/csv": [
+          ".csv"
+        ],
+        "application/json": [
+          ".json"
+        ]
+      },
+      "launch_type": "single-client"
+    }
+  ],
+  "protocol_handlers": [
+    {
+      "protocol": "web+ergaaprovider",
+      "url": "./index.html?entry=%s"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "note_taking": {
+    "new_note_url": "./index.html?action=new"
+  },
+  "widgets": [
+    {
+      "name": "Dispatch Queue",
+      "short_name": "Dispatch Queue",
+      "description": "Incoming delivery requests and active rider jobs",
+      "tag": "ergaa-provider-dispatch",
+      "template": "ergaa-provider-dispatch",
+      "ms_ac_template": "./widgets/status-template.json",
+      "data": "./widgets/status-data.json",
+      "type": "application/json",
+      "auth": false,
+      "update": 3600,
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "./screenshot-mobile.png",
+          "sizes": "540x720",
+          "label": "Dispatch Queue widget"
+        }
+      ]
     }
   ]
 }
