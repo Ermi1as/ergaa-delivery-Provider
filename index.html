@@ -943,7 +943,7 @@
 
 
     // =========================================================================
-    // EXACT SUPABASE SYNC ENGINE FOR `ergaa-delivery_user_data` (Primary Key: `email`)
+    // RESILIENT SUPABASE SYNC ENGINE FOR `ergaa-delivery_user_data`
     // =========================================================================
     const SUPABASE_URL = 'https://qjuolditddurvzuamkka.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_jI6u5vZ5a7f5M47jxE3kwA_ihWGQ6dT';
@@ -970,11 +970,11 @@
     }
 
     async function rawRest(table, queryStr, method = 'GET', bodyObj = null, extraHeaders = {}) {
-      const url = `${SUPABASE_URL}/rest/v1/${table}${queryStr ? '?' + queryStr : ''}`;
+      const safeTable = encodeURIComponent(table);
+      const url = `${SUPABASE_URL}/rest/v1/${safeTable}${queryStr ? '?' + queryStr : ''}`;
       const opts = {
         method,
-        headers: sbHeaders(extraHeaders),
-        cache: 'no-store'
+        headers: sbHeaders(extraHeaders)
       };
       if (bodyObj !== null && method !== 'GET' && method !== 'HEAD') {
         opts.body = JSON.stringify(bodyObj);
@@ -1001,10 +1001,13 @@
     }
 
     async function cloudGetRow(rowKey) {
-      const q = `email=eq.${encodeURIComponent(rowKey)}&select=email,payload,records&limit=1`;
-      const res = await rawRest(CLOUD_TABLE, q, 'GET');
+      const q = `email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
+      let res = await rawRest(CLOUD_TABLE, q, 'GET');
       if (!res.ok) {
-        throw new Error(`GET ${res.status}: ${res.text.slice(0, 180)}`);
+        const q2 = `user_email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
+        const res2 = await rawRest(CLOUD_TABLE, q2, 'GET');
+        if (!res2.ok) throw new Error(`GET ${res.status}: ${res.text.slice(0, 180)}`);
+        res = res2;
       }
       if (!Array.isArray(res.json) || !res.json.length) return null;
       const row = res.json[0];
@@ -1065,25 +1068,33 @@
     }
 
     async function cloudListAllRows() {
-      const q = `select=email,user_email,payload,updated_at&order=updated_at.desc&limit=300`;
-      const res = await rawRest(CLOUD_TABLE, q, 'GET');
+      const q = `select=*&order=updated_at.desc&limit=300`;
+      let res = await rawRest(CLOUD_TABLE, q, 'GET');
+      if (!res.ok) {
+        res = await rawRest(CLOUD_TABLE, 'select=*&limit=300', 'GET');
+      }
       if (!res.ok) throw new Error(`LIST ${res.status}: ${res.text.slice(0, 160)}`);
       return (Array.isArray(res.json) ? res.json : []).map(r => ({
         user_email: r.email || r.user_email || '',
-        payload: parsePayloadValue(r.payload),
+        payload: parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records),
         updated_at: r.updated_at || new Date().toISOString()
       }));
     }
 
     async function cloudFetchAllOrders() {
-      const q = `email=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=email,payload,updated_at&limit=500`;
-      const res = await rawRest(CLOUD_TABLE, q, 'GET');
+      const q = `email=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=*&limit=500`;
+      let res = await rawRest(CLOUD_TABLE, q, 'GET');
       if (!res.ok) {
-        throw new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
+        const q2 = `user_email=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=*&limit=500`;
+        const res2 = await rawRest(CLOUD_TABLE, q2, 'GET');
+        if (!res2.ok) {
+          throw new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
+        }
+        res = res2;
       }
       const map = new Map();
       (Array.isArray(res.json) ? res.json : []).forEach(r => {
-        const p = parsePayloadValue(r.payload);
+        const p = parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records);
         if (p && typeof p === 'object' && p.id) {
           const prev = map.get(p.id);
           if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) {
@@ -2063,13 +2074,16 @@
       enterApp();
     }
   
-    // Tap the sync chip to see the exact reason for Offline Mode
+    // Tap the sync chip to retry immediately and display exact reason if Offline Mode persists
     (function () {
       const chip = document.getElementById('cloudSyncChip');
       if (!chip) return;
       chip.style.cursor = 'pointer';
-      chip.addEventListener('click', () => {
-        /* silent sync */
+      chip.addEventListener('click', async () => {
+        await pollOrdersFeed(false);
+        if (lastSyncError) {
+          showToast('Offline: ' + lastSyncError);
+        }
       });
       new MutationObserver(() => { chip.title = lastSyncError || ''; })
         .observe(chip, { childList: true, characterData: true, subtree: true });
@@ -2079,7 +2093,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v22')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v24')) {
             reg.update().catch(() => {});
           }
         });
@@ -2090,7 +2104,7 @@
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v22';
+    const APP_BUILD = 'v24';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');

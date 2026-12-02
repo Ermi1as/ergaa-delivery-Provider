@@ -1,4 +1,10 @@
 {
+  "v24": [
+    "Fixed Supabase REST select & fallback queries to prevent false Offline Mode and added automatic reconnect sync"
+  ],
+  "v23": [
+    "Regenerated complete ergaa-delivery-Provider package (v23) with all fixes, Supabase sync, live agent chat, and PWA assets"
+  ],
   "v22": [
     "Replaced Operating City/Zone dropdown with free-text input and Live GPS location detection",
     "Shortened latest-version update notice to 'Up to date'"
