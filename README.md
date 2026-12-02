@@ -1,4 +1,4 @@
-# Ergaa Delivery - Service Provider – PWA
+# E Deliver Rider – PWA
 
 ## Files
 - index.html – the full application

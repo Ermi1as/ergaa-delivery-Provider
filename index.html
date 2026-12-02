@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Ergaa Delivery — Service Provider &amp; Rider App</title>
+  <title>E Deliver — Rider App</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -547,7 +547,7 @@
     <div class="pin-lock-card">
       <div class="brand-badge" style="margin:0 auto 12px;">ER</div>
       <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;" data-i18n="enterPinTitle">Enter App PIN</h3>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock Ergaa Provider</p>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock E Deliver Rider</p>
       <div class="field">
         <input type="password" id="unlockPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="••••" />
       </div>
@@ -561,7 +561,7 @@
       <div class="brand-row">
         <div class="brand-badge">ER</div>
         <div>
-          <div class="brand-title">Ergaa Provider &amp; Rider</div>
+          <div class="brand-title">E Deliver Rider</div>
           <div class="brand-sub">Receive &amp; Accept Live Customer Delivery Orders</div>
         </div>
       </div>
@@ -857,7 +857,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v14</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v25</span> ›</span>
           </div>
         </div>
       </section>
@@ -916,7 +916,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid #e2e8f0; flex-shrink:0;">
         <div>
           <h3 style="font-size:1.04rem; font-weight:800; color:#091738;" id="supportChatTitle">Direct Message to Support Team</h3>
-          <div style="font-size:0.75rem; font-weight:800; color:#059669;" id="agentPresenceIndicator">● Checking E Delivery Support status...</div>
+          <div style="font-size:0.75rem; font-weight:800; color:#059669;" id="agentPresenceIndicator">● Checking E Deliver Support status...</div>
         </div>
         <button type="button" id="closeSupportChatBtn" style="border:none;background:#eef2f7;color:#0f2557;width:32px;height:32px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;">✕</button>
       </div>
@@ -1125,7 +1125,7 @@
         dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
         securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
         supportSec: 'SUPPORT TEAM', directMessage: 'Direct Message', emailSupport: 'Email Support', appSec: 'APP', checkForUpdates: 'Check for Updates',
-        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock Ergaa Provider', unlockBtn: 'Unlock'
+        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock E Deliver Rider', unlockBtn: 'Unlock'
       },
       om: {
         label: 'Afaan Oromoo',
@@ -1140,7 +1140,7 @@
         dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
         securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
         supportSec: 'GARGAARSA', directMessage: 'Ergaa Kallattii', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
-        enterPinTitle: 'PIN Galchi', enterPinSub: 'Ergaa Provider banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
+        enterPinTitle: 'PIN Galchi', enterPinSub: 'E Deliver Rider banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
       },
       am: {
         label: 'አማርኛ',
@@ -1155,7 +1155,7 @@
         dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
         securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
         supportSec: 'የድጋፍ ቡድን', directMessage: 'ቀጥታ መልዕክት', emailSupport: 'የኢሜይል ድጋፍ', appSec: 'መተግበሪያ', checkForUpdates: 'ዝማኔዎችን ይፈትሹ',
-        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'Ergaa Provider ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
+        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'E Deliver Rider ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
       }
     };
 
@@ -1301,7 +1301,7 @@
             knownPendingIds.add(o.id);
             if (state.online && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
               try {
-                new Notification('New Ergaa Delivery Request!', {
+                new Notification('New E Deliver Request!', {
                   body: `${o.id} • ${o.address} (${money(o.total)})`
                 });
               } catch (_) {}
@@ -1613,8 +1613,8 @@
           to_name: toName || toEmail.split('@')[0],
           otp_code: otpCode,
           code: otpCode,
-          from_name: 'Ergaa Delivery',
-          app_name: 'Ergaa Delivery'
+          from_name: 'E Deliver',
+          app_name: 'E Deliver'
         }
       };
       if (EMAILJS_CFG.privateKey) payload.accessToken = EMAILJS_CFG.privateKey;
@@ -1856,7 +1856,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ergaa-provider-deliveries-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `e-deliver-rider-deliveries-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1930,8 +1930,8 @@
     });
 
     document.getElementById('emailSupportRow').addEventListener('click', () => {
-      const subject = encodeURIComponent(`Ergaa Rider Support — ${state.user ? state.user.email : ''}`);
-      const body = encodeURIComponent(`Hello Ergaa Dispatch Team,\n\nRider: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nZone: ${state.zone}\n\nIssue:\n`);
+      const subject = encodeURIComponent(`E Deliver Rider Support — ${state.user ? state.user.email : ''}`);
+      const body = encodeURIComponent(`Hello E Deliver Dispatch Team,\n\nRider: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nZone: ${state.zone}\n\nIssue:\n`);
       window.location.href = `mailto:support@ergaadelivery.com?subject=${subject}&body=${body}`;
     });
 
@@ -2089,11 +2089,11 @@
         .observe(chip, { childList: true, characterData: true, subtree: true });
     })();
   
-    // Auto-unregister any stale Ergaa service workers so updated builds activate immediately
+    // Auto-unregister any stale E Deliver service workers so updated builds activate immediately
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v24')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v25')) {
             reg.update().catch(() => {});
           }
         });
@@ -2104,7 +2104,7 @@
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v24';
+    const APP_BUILD = 'v25';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -2173,6 +2173,33 @@
     }
     const checkUpdateRowEl = document.getElementById('checkUpdateRow');
     if (checkUpdateRowEl) checkUpdateRowEl.addEventListener('click', checkForUpdates);
+
+    // Silent update check on launch (loop-guarded) + gentle notice when returning to the app
+    let _autoChkAt = 0;
+    async function autoCheckUpdate(silentReload) {
+      const now = Date.now();
+      if (now - _autoChkAt < 60000) return;
+      _autoChkAt = now;
+      try {
+        const res = await fetch('./sw.js?_u=' + now, { cache: 'no-store' });
+        if (!res || !res.ok) return;
+        const m = (await res.text()).match(/CACHE_NAME\s*=\s*'[^']*?(v\d+)'/);
+        const remote = m ? m[1] : null;
+        if (remote && buildNum(remote) > buildNum(APP_BUILD)) {
+          if (silentReload) {
+            const tries = Number(sessionStorage.getItem('e_upd_tries') || 0);
+            if (tries < 2) { sessionStorage.setItem('e_upd_tries', String(tries + 1)); await hardRefreshApp(remote); }
+          } else {
+            showToast('New version available — open Settings › Check for Updates');
+          }
+        } else {
+          sessionStorage.removeItem('e_upd_tries');
+        }
+      } catch (_) {}
+    }
+    setTimeout(() => autoCheckUpdate(true), 2500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) autoCheckUpdate(false); });
+
 
 
     // =========================================================================
@@ -2315,8 +2342,8 @@
           {
             id: 'welcome_msg',
             from: 'support',
-            senderName: 'E Delivery Support',
-            text: `Welcome to E Delivery, ${uName}! 👋 Do you have any question, suggestion, or recommendation for our team? Send your message below—once our live support agent accepts it, you can chat directly right here.`,
+            senderName: 'E Deliver Support',
+            text: `Welcome to E Deliver, ${uName}! 👋 Do you have any question, suggestion, or recommendation for our team? Send your message below—once our live support agent accepts it, you can chat directly right here.`,
             ts: Date.now()
           }
         ]
@@ -2331,7 +2358,7 @@
       const inputEl = document.getElementById('supportChatInput');
 
       const agentLive = isSupportAgentCurrentlyLive(liveAgentPresence);
-      const agentName = (liveAgentPresence && liveAgentPresence.agentName) || 'E Delivery Agent';
+      const agentName = (liveAgentPresence && liveAgentPresence.agentName) || 'E Deliver Agent';
 
       if (presEl) {
         if (agentLive) {
@@ -2396,7 +2423,7 @@
         return `
           <div class="chat-bubble ${isMe ? 'me' : 'support'}">
             <div>${safeText}</div>
-            <span class="chat-meta">${isMe ? 'You' : (m.senderName || 'E Delivery Support')} • ${timeStr}</span>
+            <span class="chat-meta">${isMe ? 'You' : (m.senderName || 'E Deliver Support')} • ${timeStr}</span>
           </div>
         `;
       }).join('');
