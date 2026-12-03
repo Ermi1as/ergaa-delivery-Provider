@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="Rider and dispatch workspace for incoming requests, active deliveries, and history." />
-  <meta name="theme-color" content="#059669" />
+  <meta name="description" content="Fast local delivery for food, groceries, pharmacy items, and express parcels." />
+  <meta name="theme-color" content="#0f2557" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>E Delivery — Service Provider &amp; Rider App</title>
+  <title>E Delivery — Customer App</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -21,7 +21,6 @@
       --blue-500: #2563eb;
       --sky-400: #38bdf8;
       --emerald-600: #059669;
-      --emerald-700: #047857;
       --emerald-50: #ecfdf5;
       --amber-600: #d97706;
       --amber-50: #fffbeb;
@@ -34,6 +33,7 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --radius-lg: 18px;
+      --radius-md: 13px;
       --shadow: 0 6px 20px rgba(15, 37, 87, 0.06);
       --app-scale: 1.07;
       --phone-max: 480px;
@@ -57,7 +57,7 @@
     /* ---------- Auth Screen (Mobile Frame) ---------- */
     .auth-screen {
       min-height: 100dvh;
-      background: linear-gradient(160deg, #06122e 0%, #0f2557 52%, #047857 100%);
+      background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-800) 52%, var(--blue-600) 100%);
       display: flex; align-items: center; justify-content: center; padding: 20px 16px;
     }
     .auth-screen.hidden { display: none; }
@@ -68,11 +68,11 @@
     .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
     .brand-badge {
       width: 48px; height: 48px; border-radius: 15px;
-      background: linear-gradient(135deg, var(--navy-800), var(--emerald-600));
-      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.1rem;
-      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.15rem;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
     }
-    .brand-title { font-size: 1.2rem; font-weight: 800; color: var(--navy-900); }
+    .brand-title { font-size: 1.22rem; font-weight: 800; color: var(--navy-900); }
     .brand-sub { font-size: 0.78rem; color: var(--muted); }
 
     .auth-tabs {
@@ -87,11 +87,11 @@
 
     .field { margin-bottom: 13px; }
     .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy-800); margin-bottom: 5px; }
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
       border-radius: 12px; font-size: 0.92rem; color: var(--text); background: #f8fafd; outline: none;
     }
-    .field input:focus, .field select:focus { border-color: var(--emerald-600); background: #fff; }
+    .field input:focus, .field select:focus { border-color: var(--blue-500); background: #fff; }
 
     .pw-wrap { position: relative; }
     .pw-toggle {
@@ -101,22 +101,11 @@
 
     .btn-primary {
       width: 100%; border: none; border-radius: 13px; padding: 13px;
-      background: linear-gradient(135deg, var(--navy-800), var(--emerald-600));
+      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
       color: #fff; font-weight: 700; font-size: 0.94rem; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-accept {
-      width: 100%; border: none; border-radius: 12px; padding: 13px;
-      background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700));
-      color: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer;
-      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
-    }
-    .btn-step {
-      width: 100%; border: none; border-radius: 12px; padding: 13px;
-      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
-      color: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer;
-    }
     .btn-secondary {
       width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px;
       background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.86rem; cursor: pointer; margin-top: 8px;
@@ -148,19 +137,17 @@
       position: sticky; top: 0; z-index: 30;
       background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
       color: #fff; padding: 12px 14px;
-      box-shadow: 0 4px 18px rgba(9, 23, 56, 0.22);
+      box-shadow: 0 4px 18px rgba(9, 23, 56, 0.2);
     }
     .topbar-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .duty-pill {
-      display: inline-flex; align-items: center; gap: 7px;
+    .loc-pill {
+      display: inline-flex; align-items: center; gap: 6px;
       background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      white-space: nowrap;
+      padding: 7px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%;
     }
-    .duty-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
-    .duty-dot.off { background: #f43f5e; }
     .sync-chip {
       width: 36px; height: 36px; padding: 0; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
@@ -181,45 +168,121 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Stats Banner */
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy-800) 0%, var(--blue-600) 100%);
+      color: #fff; border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
-    .stat-box {
-      background: #fff; border-radius: 14px; padding: 11px 6px;
-      border: 1px solid var(--border); box-shadow: var(--shadow); text-align: center;
+    .hero-card h2 { font-size: 1.08rem; font-weight: 800; margin-bottom: 4px; }
+    .hero-card p { font-size: 0.79rem; color: #dbeafe; line-height: 1.4; }
+    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .hero-btn {
+      border: none; border-radius: 11px; padding: 10px 10px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center;
     }
-    .stat-val { font-size: 0.96rem; font-weight: 800; color: var(--navy-900); }
-    .stat-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .hero-btn.light { background: #fff; color: var(--navy-800); }
+    .hero-btn.ghost { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+    .search-bar {
+      display: flex; align-items: center; gap: 8px; background: #fff;
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 13px; margin-bottom: 10px;
+    }
+    .search-bar input { border: none; outline: none; width: 100%; font-size: 0.88rem; background: transparent; }
+
+    .cat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cat-chip {
+      border: 1.5px solid var(--border);
+      background: linear-gradient(160deg, #ffffff, #f4f8ff);
+      color: var(--navy-800);
+      padding: 10px 8px;
+      border-radius: 13px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .cat-chip.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
 
     .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 10px; }
     .sec-head h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy-900); }
+    .sec-head span { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
 
-    /* Order Dispatch Cards */
+    .store-card {
+      background: var(--card); border-radius: var(--radius-lg); padding: 14px;
+      margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .store-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .store-name { font-size: 0.98rem; font-weight: 800; color: var(--navy-900); }
+    .store-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .rating-badge {
+      background: var(--emerald-50); color: var(--emerald-600);
+      font-size: 0.73rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; flex-shrink: 0;
+    }
+
+    .item-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px; border-radius: 12px; background: #f8fafd; border: 1px solid #edf2f7;
+    }
+    .item-info h4 { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .item-info p { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .item-price { font-size: 0.82rem; font-weight: 800; color: var(--navy-800); margin-top: 4px; }
+
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-btn {
+      width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border);
+      background: #fff; color: var(--navy-800); font-weight: 800; font-size: 1rem; cursor: pointer;
+    }
+    .qty-btn.add {
+      background: var(--navy-800); color: #fff; border-color: var(--navy-800);
+      width: auto; padding: 0 13px; font-size: 0.78rem;
+    }
+
+    /* Order Tracking & History Cards */
     .order-card {
       background: #fff; border-radius: var(--radius-lg); padding: 14px;
       margin-bottom: 12px; border: 1px solid var(--border); box-shadow: var(--shadow);
     }
-    .order-card.new-alert { border: 2px solid var(--emerald-600); }
     .status-pill {
       display: inline-block; padding: 4px 9px; border-radius: 999px;
-      font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em;
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
     }
     .st-pending { background: var(--amber-50); color: var(--amber-600); }
     .st-accepted, .st-picked_up, .st-on_the_way { background: #eff6ff; color: var(--blue-600); }
     .st-delivered { background: var(--emerald-50); color: var(--emerald-600); }
     .st-cancelled { background: var(--rose-50); color: var(--rose-600); }
 
-    .info-chip-row {
-      display: grid; gap: 6px; background: #f8fafd; border: 1px solid #edf2f7;
-      border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: 0.81rem;
+    .timeline {
+      margin: 12px 0; padding-left: 14px; border-left: 2px solid #cbd5e1;
+      display: grid; gap: 8px;
     }
-    .call-link {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      width: 100%; padding: 10px 12px;
-      border-radius: 11px; background: #eff6ff; color: var(--blue-600);
-      font-weight: 700; font-size: 0.82rem; text-decoration: none;
+    .tl-step { font-size: 0.79rem; color: var(--muted); position: relative; }
+    .tl-step.done { color: var(--navy-900); font-weight: 700; }
+    .tl-step::before {
+      content: ""; width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1;
+      position: absolute; left: -19.5px; top: 4px;
     }
+    .tl-step.done::before { background: var(--emerald-600); }
+
+    /* Payment Selector */
+    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pay-option {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px;
+      background: #f8fafd; cursor: pointer; text-align: left;
+    }
+    .pay-option.active { border-color: var(--blue-600); background: #eff6ff; }
+    .pay-option strong { display: block; font-size: 0.82rem; color: var(--navy-900); }
+    .pay-option span { font-size: 0.7rem; color: var(--muted); }
 
     /* ---------- BK-Style Settings Groups & Rows ---------- */
     .settings-group {
@@ -277,7 +340,7 @@
       border-top: 1px solid var(--border);
       box-shadow: 0 -4px 16px rgba(9, 23, 56, 0.08);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
     }
@@ -304,11 +367,11 @@
       color: var(--navy-800);
       background: #eef4ff;
     }
-    .nav-badge {
+    .cart-badge {
       position: absolute;
       top: 4px;
       right: calc(50% - 18px);
-      background: var(--emerald-600);
+      background: var(--rose-600);
       color: #fff;
       font-size: 0.62rem;
       font-weight: 800;
@@ -320,6 +383,7 @@
       padding: 0 4px;
     }
 
+    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0;
       max-width: var(--phone-max); margin: 0 auto;
@@ -557,7 +621,7 @@
     <div class="pin-lock-card">
       <div class="brand-badge" style="margin:0 auto 12px;">ER</div>
       <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;" data-i18n="enterPinTitle">Enter App PIN</h3>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock E Provider</p>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock E Delivery</p>
       <div class="field">
         <input type="password" id="unlockPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="••••" />
       </div>
@@ -565,43 +629,34 @@
     </div>
   </div>
 
-  <!-- ==================== PROVIDER AUTH SCREEN ==================== -->
+  <!-- ==================== AUTH SCREEN ==================== -->
   <section id="authScreen" class="auth-screen">
     <div class="auth-card">
       <div class="brand-row">
         <div class="brand-badge">ER</div>
         <div>
-          <div class="brand-title">E Provider &amp; Rider</div>
-          <div class="brand-sub">Receive &amp; Accept Live Customer Delivery Orders</div>
+          <div class="brand-title">E Delivery</div>
+          <div class="brand-sub">Customer App — Food, Groceries, Pharmacy &amp; Express Parcel</div>
         </div>
       </div>
 
       <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tabSignIn">Rider Sign In</button>
-        <button type="button" class="auth-tab" id="tabSignUp">Register Rider</button>
+        <button type="button" class="auth-tab active" id="tabSignIn">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUp">Create Account</button>
       </div>
 
       <form id="authForm">
         <div class="field" id="nameField" style="display:none;">
-          <label for="authName">Rider / Provider Full Name</label>
-          <input type="text" id="authName" placeholder="e.g., Dawit Tadesse" />
+          <label for="authName">Full Name</label>
+          <input type="text" id="authName" placeholder="e.g., Abebe Kebede" />
         </div>
         <div class="field">
           <label for="authEmail">Email Address</label>
-          <input type="email" id="authEmail" required placeholder="rider@example.com" />
+          <input type="email" id="authEmail" required placeholder="you@example.com" />
         </div>
         <div class="field" id="phoneField" style="display:none;">
-          <label for="authPhone">Phone Number (Shown to Customer)</label>
+          <label for="authPhone">Phone Number (Ethiopia)</label>
           <input type="tel" id="authPhone" placeholder="+251 9XX XXX XXX" />
-        </div>
-        <div class="field" id="vehicleField" style="display:none;">
-          <label for="authVehicle">Vehicle / Service Type</label>
-          <select id="authVehicle">
-            <option value="Motorbike Courier">Motorbike Courier</option>
-            <option value="Bicycle / E-Bike">Bicycle / E-Bike</option>
-            <option value="Bajaj / Mini Van">Bajaj / Mini Van</option>
-            <option value="Store / Restaurant Dispatcher">Store / Restaurant Dispatcher</option>
-          </select>
         </div>
         <div class="field">
           <label for="authPassword">Password</label>
@@ -623,20 +678,21 @@
           </div>
           <input type="text" id="otpCodeInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
         </div>
-        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Start Receiving Orders</button>
+        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Enter App</button>
         <button type="button" class="btn-secondary" id="resendOtpBtn">Resend Verification Code</button>
         <button type="button" class="btn-secondary" id="cancelOtpBtn">Back</button>
       </div>
     </div>
   </section>
 
-  <!-- ==================== MAIN PROVIDER APP ==================== -->
+  <!-- ==================== MAIN CUSTOMER APP ==================== -->
   <div id="appShell" class="app-shell">
     <header class="topbar">
       <div class="topbar-row">
-        <div class="duty-pill" id="toggleDutyBtn">
-          <span class="duty-dot" id="dutyDot"></span>
-          <span id="dutyLabel">Online — Receiving Orders</span>
+        <div class="loc-pill" id="topUserProfileBtn" title="Account &amp; Live GPS / Manual Location">
+          <span>👤</span>
+          <span id="topUserNameLabel">Customer</span>
+          <span>▾</span>
         </div>
         <button type="button" class="sync-chip" id="cloudSyncChip" aria-label="Sync with server" title="Sync with server">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -650,121 +706,148 @@
     </header>
 
     <main class="container">
-      <!-- Summary KPI Strip -->
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-val" id="statNewCount">0</div>
-          <div class="stat-lbl" data-i18n="statAvailable">Incoming</div>
+      <!-- TAB 1: HOME / MARKETPLACE -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="hero-card">
+          <h2 data-i18n="heroTitle">E Delivery — Fast Delivery to Your Door</h2>
+          <p data-i18n="heroSub">Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.</p>
+          <div class="hero-actions">
+            <button type="button" class="hero-btn light" id="openParcelModalBtn" data-i18n="sendParcelBtn">📦 Express Parcel</button>
+            <button type="button" class="hero-btn ghost" id="jumpOrdersBtn" data-i18n="trackOrderBtn">Track Order</button>
+          </div>
         </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statActiveCount">0</div>
-          <div class="stat-lbl" data-i18n="statActive">My Active</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statEarnedVal">0 ETB</div>
-          <div class="stat-lbl" data-i18n="statEarned">Delivered</div>
-        </div>
-      </div>
 
-      <!-- TAB 1: INCOMING BROADCAST ORDERS -->
-      <section id="tab-incoming" class="tab-panel active">
-        <div class="sec-head">
-          <h3 data-i18n="incomingRequests">New Customer Requests</h3>
-          <button type="button" id="refreshFeedBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Check Now</button>
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="search" id="searchInput" placeholder="Search restaurants, groceries, medicine, items..." />
         </div>
-        <div id="incomingOrdersContainer"></div>
+
+        <div class="cat-strip" id="categoryStrip">
+          <button type="button" class="cat-chip active" data-cat="All">All</button>
+          <button type="button" class="cat-chip" data-cat="Food">🍽️ Food</button>
+          <button type="button" class="cat-chip" data-cat="Groceries">🛒 Groceries</button>
+          <button type="button" class="cat-chip" data-cat="Pharmacy">💊 Pharmacy</button>
+          <button type="button" class="cat-chip" data-cat="Copy & Print">🖨️ Copy &amp; Print</button>
+        </div>
+
+        <div class="sec-head">
+          <h3 data-i18n="nearbyStores">Nearby Stores &amp; Providers</h3>
+          <span id="storeCountLabel">4 open now</span>
+        </div>
+
+        <div id="storesContainer"></div>
       </section>
 
-      <!-- TAB 2: MY ACTIVE DELIVERIES -->
-      <section id="tab-active" class="tab-panel">
+      <!-- TAB 2: CART & CHECKOUT -->
+      <section id="tab-cart" class="tab-panel">
         <div class="sec-head">
-          <h3 data-i18n="activeDeliveries">My Active Deliveries</h3>
-          <span style="font-size:0.78rem; color:var(--muted);" id="activeRiderNameLabel">Rider</span>
-        </div>
-        <div id="activeOrdersContainer"></div>
-      </section>
-
-      <!-- TAB 3: COMPLETED HISTORY & EARNINGS -->
-      <section id="tab-history" class="tab-panel">
-        <div class="sec-head">
-          <h3 data-i18n="completedDeliveries">Completed Deliveries</h3>
-          <span style="font-size:0.78rem; font-weight:700; color:var(--emerald-600);" id="historyTotalLabel">0.00 ETB</span>
-        </div>
-        <div id="historyOrdersContainer"></div>
-      </section>
-
-      <!-- TAB 3.5: RIDER BALANCE (70% DELIVERY FEE) & TELEBIRR WITHDRAWAL -->
-      <section id="tab-balance" class="tab-panel">
-        <div class="sec-head">
-          <h3>Rider Earnings &amp; Balance</h3>
-          <span style="font-size:0.75rem; font-weight:800; color:var(--emerald-600);">70% Delivery Share</span>
+          <h3 data-i18n="yourCart">Your E Cart</h3>
+          <button type="button" id="clearCartBtn" style="border:none;background:none;color:var(--rose-600);font-weight:700;font-size:0.8rem;cursor:pointer;">Clear</button>
         </div>
 
-        <div class="order-card" style="background:linear-gradient(135deg,#0f2557,#1d4ed8); color:#ffffff; border:none;">
-          <div style="font-size:0.76rem; font-weight:700; opacity:0.86; text-transform:uppercase; letter-spacing:0.04em;">Available Withdrawable Balance</div>
-          <div style="font-size:1.75rem; font-weight:800; margin:6px 0;" id="riderAvailableBalanceVal">0.00 ETB</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.18); font-size:0.78rem;">
-            <div>
-              <div style="opacity:0.8;">Total Earned (70% Fee)</div>
-              <strong style="font-size:0.94rem;" id="riderTotalEarnedShareVal">0.00 ETB</strong>
+        <div id="cartItemsContainer"></div>
+
+        <div id="checkoutCard" class="store-card" style="display:none;">
+          <div class="field">
+            <label for="deliveryAddressInput">Drop-off Address &amp; Landmark</label>
+            <input type="text" id="deliveryAddressInput" placeholder="e.g., Adama, Kebele 04, near German Hotel" />
+          </div>
+          <div class="field">
+            <label for="deliveryPhoneInput">Receiver Phone Number</label>
+            <input type="tel" id="deliveryPhoneInput" placeholder="+251 9XX XXX XXX" />
+          </div>
+          <div class="field">
+            <label for="deliveryNoteInput">Rider Instructions (Optional)</label>
+            <input type="text" id="deliveryNoteInput" placeholder="Call on arrival at the main gate" />
+          </div>
+
+          <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--navy-800);margin-bottom:6px;">Payment Method</label>
+          <div class="pay-grid" id="paymentMethodGrid">
+            <button type="button" class="pay-option active" data-pay="Telebirr">
+              <strong>Telebirr SuperApp</strong>
+              <span>Instant mobile transfer</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="CBE Mobile">
+              <strong>CBE Mobile Banking</strong>
+              <span>Commercial Bank transfer</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="Cash on Delivery">
+              <strong>Cash on Delivery</strong>
+              <span>Pay rider at drop-off</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="Chapa / Card">
+              <strong>Chapa / Wallet</strong>
+              <span>Online checkout</span>
+            </button>
+          </div>
+
+          <div id="paymentAccountInfoBox" style="background:linear-gradient(155deg,#eff6ff,#f8fbff); border:1.5px solid #bfdbfe; border-radius:14px; padding:11px 13px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div style="font-size:0.72rem; font-weight:800; color:#1d4ed8; text-transform:uppercase; letter-spacing:0.03em;" id="payAccountProviderLabel">Telebirr Number &amp; Name</div>
+                <div style="font-size:0.95rem; font-weight:800; color:#091738; margin-top:2px;" id="payAccountNumberVal">+251 902 682 361</div>
+                <div style="font-size:0.8rem; font-weight:700; color:#334155;" id="payAccountHolderVal">Account Name: E Delivery</div>
+              </div>
+              <button type="button" id="copyPayAccountBtn" style="border:1.5px solid #93c5fd; background:#ffffff; color:#1d4ed8; font-weight:800; font-size:0.76rem; padding:7px 11px; border-radius:10px; cursor:pointer; flex-shrink:0;">Copy</button>
             </div>
-            <div>
-              <div style="opacity:0.8;">Total Withdrawn</div>
-              <strong style="font-size:0.94rem;" id="riderTotalWithdrawnVal">0.00 ETB</strong>
+          </div>
+
+          <div class="field" id="txRefField">
+            <label for="paymentRefInput">Payment Reference / FT Number (Optional)</label>
+            <input type="text" id="paymentRefInput" placeholder="e.g., FT26335XXXX or Telebirr Ref" />
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:10px; display:grid; gap:6px; font-size:0.85rem;">
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--muted);">Items Subtotal</span>
+              <strong id="subTotalText">0.00 ETB</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--muted);">Delivery Fee</span>
+              <strong id="deliveryFeeText">60.00 ETB</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:1rem; color:var(--navy-900); margin-top:4px;">
+              <strong>Total Payable</strong>
+              <strong id="grandTotalText">0.00 ETB</strong>
             </div>
           </div>
-        </div>
 
-        <div class="order-card">
-          <div style="font-size:0.94rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;">💸 Withdraw to Telebirr</div>
-          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">Enter your Telebirr number and withdrawal amount from your 70% delivery fee earnings.</div>
-          <div style="font-size:0.74rem;background:#fffbeb;color:#92400e;border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.4;">⏱ The admin has <b>30 minutes</b> to review your request. After that it is released automatically if your balance and number check out. You will see <b>Successful</b> or <b>Rejected</b> below.</div>
-          <div class="field">
-            <label for="withdrawTelebirrPhone">Telebirr Phone Number</label>
-            <input type="tel" id="withdrawTelebirrPhone" placeholder="09XXXXXXXX or +251 9XX XXX XXX" />
-          </div>
-          <div class="field">
-            <label for="withdrawTelebirrName">Telebirr Account Name</label>
-            <input type="text" id="withdrawTelebirrName" placeholder="Full Name on Telebirr" />
-          </div>
-          <div class="field">
-            <label for="withdrawAmountInput">Withdrawal Amount (ETB)</label>
-            <input type="number" id="withdrawAmountInput" min="10" step="1" placeholder="e.g., 250" />
-          </div>
-          <button type="button" class="btn-accept" id="submitTelebirrWithdrawBtn">Withdraw via Telebirr</button>
+          <button type="button" class="btn-primary" id="placeOrderBtn" style="margin-top:14px;">Place Delivery Order</button>
         </div>
+      </section>
 
-        <div class="sec-head" style="margin-top:14px;">
-          <h3>Withdrawal History</h3>
-          <span style="font-size:0.74rem; color:var(--muted);" id="withdrawCountLabel">0 requests</span>
+      <!-- TAB 3: LIVE ORDERS & TRACKING -->
+      <section id="tab-orders" class="tab-panel">
+        <div class="sec-head">
+          <h3 data-i18n="myOrdersTitle">My Orders &amp; Live Status</h3>
+          <button type="button" id="refreshOrdersBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Refresh</button>
         </div>
-        <div id="riderWithdrawalsList"></div>
+        <div id="ordersContainer"></div>
       </section>
 
       <!-- TAB 4: FULL SETTINGS -->
       <section id="tab-settings" class="tab-panel">
         <div class="settings-group">
-          <div class="settings-group-label" data-i18n="providerProfileSec">RIDER &amp; DISPATCH PROFILE</div>
+          <div class="settings-group-label" data-i18n="deliveryAddressSec">DELIVERY PROFILE &amp; ADDRESS</div>
           <div style="margin-bottom:10px;">
-            <div style="font-size:1rem; font-weight:800; color:var(--navy-900);" id="profileName">Provider</div>
-            <div style="font-size:0.8rem; color:var(--muted);" id="profileEmail">rider@example.com</div>
+            <div style="font-size:1rem; font-weight:800; color:var(--navy-900);" id="profileName">Customer</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="profileEmail">user@example.com</div>
             <div style="font-size:0.8rem; color:var(--muted);" id="profilePhone">+251 ---</div>
-            <div style="font-size:0.8rem; font-weight:800; color:#b45309; margin-top:4px;" id="riderRatingSummaryLabel">⭐ Customer Rating: New Rider</div>
+          </div>
+          <div class="field">
+            <label for="savedCityInput">City / Zone</label>
+            <input type="text" id="savedCityInput" placeholder="Enter your city or zone (e.g., Adama — Bole)" />
           </div>
           <div class="field" style="margin-bottom:8px;">
-            <label for="providerZoneInput">Operating City / Zone</label>
-            <input type="text" id="providerZoneInput" placeholder="Enter city/zone or tap Use Live GPS (leave 'All Zones' for everywhere)" />
+            <label for="savedAddressInput">Manual Address / Default Landmark</label>
+            <input type="text" id="savedAddressInput" placeholder="Enter street, kebele, house, or shop landmark" />
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-            <button type="button" id="riderUseLiveGpsBtn" style="width:100%;padding:9px 10px;border-radius:12px;border:1.5px solid #a7f3d0;background:linear-gradient(155deg,#ecfdf5,#d1fae5);color:#065f46;font-weight:800;font-size:0.8rem;cursor:pointer;">🛰️ Use Live GPS</button>
-            <button type="button" id="riderAllZonesBtn" style="width:100%;padding:9px 10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f2557;font-weight:800;font-size:0.8rem;cursor:pointer;">🌍 All Zones</button>
+          <div class="gps-btn-row">
+            <button type="button" class="btn-gps" id="useLiveGpsBtn">🛰️ Use Live GPS</button>
+            <button type="button" class="btn-manual-loc" id="focusManualLocBtn">✍️ Enter Manually</button>
           </div>
-          <div id="riderGpsStatusText" style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;"></div>
-          <div class="field" style="margin-bottom:10px;">
-            <label for="providerPhoneInput">Contact Phone for Customers</label>
-            <input type="tel" id="providerPhoneInput" placeholder="+251 9XX XXX XXX" />
-          </div>
-          <button type="button" class="btn-primary" id="saveProviderProfileBtn" style="padding:11px;">Save Rider Details</button>
+          <div id="liveGpsStatusText" style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;"></div>
+          <button type="button" class="btn-primary" id="saveProfileBtn" style="padding:11px;">Save Location &amp; Address</button>
         </div>
 
         <div class="settings-group">
@@ -883,12 +966,12 @@
           <div class="settings-group-label" data-i18n="supportSec">SUPPORT TEAM</div>
           <div class="settings-row" id="directSupportChatRow">
             <div class="settings-left">
-              <div class="settings-icon" style="background:#d1fae5;color:#047857;">
+              <div class="settings-icon" style="background:#dbeafe;color:#1d4ed8;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
               </div>
               <span class="settings-name" data-i18n="directMessage">Direct Message</span>
             </div>
-            <span class="settings-right"><span id="settingsAgentLivePill" style="padding:3px 9px;border-radius:999px;font-size:0.72rem;font-weight:800;background:#d1fae5;color:#065f46;">Chat</span> ›</span>
+            <span class="settings-right"><span id="settingsAgentLivePill" style="padding:3px 9px;border-radius:999px;font-size:0.72rem;font-weight:800;background:#e0e7ff;color:#1e40af;">Chat</span> ›</span>
           </div>
           <div class="settings-row" id="emailSupportRow">
             <div class="settings-left">
@@ -910,7 +993,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v37</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v38</span> ›</span>
           </div>
         </div>
       </section>
@@ -918,28 +1001,55 @@
 
     <!-- Mobile Bottom Navigation -->
     <nav class="bottom-nav">
-      <button type="button" class="nav-btn active" data-tab="incoming">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-        <span data-i18n="navIncoming">Requests</span>
-        <span class="nav-badge" id="incomingBadge" style="display:none;">0</span>
+      <button type="button" class="nav-btn active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navBrowse">Browse</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h3l2 5h-5V6zM5.5 15L9 9h6v8.5H8"/></svg>
-        <span data-i18n="navActive">Active</span>
+      <button type="button" class="nav-btn" data-tab="cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span data-i18n="navCart">Cart</span>
+        <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="history">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span data-i18n="navHistory">History</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="balance">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-        <span data-i18n="navBalance">Balance</span>
+      <button type="button" class="nav-btn" data-tab="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span data-i18n="navOrders">Orders</span>
       </button>
       <button type="button" class="nav-btn" data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span data-i18n="navSettings">Settings</span>
       </button>
     </nav>
+  </div>
+
+  <!-- ==================== EXPRESS PARCEL MODAL ==================== -->
+  <div class="modal-backdrop" id="parcelModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.02rem; font-weight:800;">Send Express Parcel / Document</h3>
+        <button type="button" id="closeParcelModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div class="field">
+        <label for="parcelPickupInput">Pickup Location</label>
+        <input type="text" id="parcelPickupInput" placeholder="e.g., Franco Copy House, Adama" />
+      </div>
+      <div class="field">
+        <label for="parcelDropoffInput">Drop-off Location</label>
+        <input type="text" id="parcelDropoffInput" placeholder="e.g., ASTU Main Gate, Adama" />
+      </div>
+      <div class="field">
+        <label for="parcelDescInput">Package Description &amp; Size</label>
+        <input type="text" id="parcelDescInput" placeholder="e.g., Printed documents / Small box (1.5 kg)" />
+      </div>
+      <div class="field">
+        <label for="parcelPhotoInput">Upload Parcel Picture (Optional)</label>
+        <input type="file" id="parcelPhotoInput" accept="image/*" />
+      </div>
+      <div class="field">
+        <label for="parcelRecipientPhone">Recipient Phone</label>
+        <input type="tel" id="parcelRecipientPhone" placeholder="+251 9XX XXX XXX" />
+      </div>
+      <button type="button" class="btn-primary" id="addParcelToCartBtn">Add Parcel Delivery (90.00 ETB)</button>
+    </div>
   </div>
 
   <!-- ==================== SETTINGS PICKER MODAL ==================== -->
@@ -966,6 +1076,35 @@
   </div>
 
   
+  <!-- ==================== USER ACCOUNT & LOCATION MODAL ==================== -->
+  <div class="modal-backdrop" id="userLocationModal" style="z-index: 120;">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.04rem; font-weight:800; color:#091738;">Account &amp; Delivery Location</h3>
+        <button type="button" id="closeUserLocModalBtn" style="border:none;background:#eef2f7;color:#0f2557;width:30px;height:30px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div style="background:#f4f8ff; border:1px solid #dbeafe; border-radius:14px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:1rem; font-weight:800; color:#091738;" id="modalUserName">Customer</div>
+        <div style="font-size:0.8rem; color:#475569;" id="modalUserEmail">user@example.com</div>
+        <div style="font-size:0.78rem; color:#1d4ed8; font-weight:700; margin-top:4px;" id="modalCurrentLocSummary">📍 Adama — Bole / Franco</div>
+      </div>
+      <div class="field">
+        <label for="modalCityInput">City / Zone</label>
+        <input type="text" id="modalCityInput" placeholder="Enter your city or zone (e.g., Adama — Bole)" />
+      </div>
+      <div class="field">
+        <label for="modalManualAddressInput">Manual Address / Landmark</label>
+        <input type="text" id="modalManualAddressInput" placeholder="Type street, kebele, or landmark manually" />
+      </div>
+      <div class="gps-btn-row">
+        <button type="button" class="btn-gps" id="modalLiveGpsBtn">🛰️ Update Live GPS</button>
+        <button type="button" class="btn-manual-loc" id="modalManualFocusBtn">✍️ Manual Location</button>
+      </div>
+      <div id="modalGpsCoordInfo" style="font-size:0.75rem; color:#475569; margin-bottom:10px;"></div>
+      <button type="button" class="btn-primary" id="saveModalLocationBtn">Save Location</button>
+    </div>
+  </div>
+
 
   <!-- ==================== DIRECT SUPPORT CHAT MODAL ==================== -->
   <div class="modal-backdrop" id="supportChatBackdrop" style="z-index: 125;">
@@ -1048,7 +1187,7 @@
 
 
     window.addEventListener('online', () => {
-      if (state.admin || state.user) { pollOrdersFeed(true).catch(() => {}); }
+      if (state.admin || state.user) { syncCustomerAndOrders(true).catch(() => {}); }
       __consecutiveSyncFailures = 0;
       const chip = document.getElementById('cloudSyncChip');
       if (chip) {
@@ -1247,10 +1386,12 @@
     const I18N = {
       en: {
         label: 'English',
-        navIncoming: 'Requests', navActive: 'Active', navHistory: 'History', navBalance: 'Balance', navSettings: 'Settings',
-        statAvailable: 'Incoming', statActive: 'My Active', statEarned: 'Delivered',
-        incomingRequests: 'New Customer Requests', activeDeliveries: 'My Active Deliveries', completedDeliveries: 'Completed Deliveries',
-        providerProfileSec: 'RIDER & DISPATCH PROFILE', accountSec: 'ACCOUNT',
+        navBrowse: 'Browse', navCart: 'Cart', navOrders: 'Orders', navSettings: 'Settings',
+        heroTitle: 'E Delivery — Fast Delivery to Your Door',
+        heroSub: 'Order meals, groceries, pharmacy items, or send an express rider with E Delivery.',
+        sendParcelBtn: '📦 Express Parcel', trackOrderBtn: 'Track Order',
+        nearbyStores: 'Nearby Stores & Providers', yourCart: 'Your E Delivery Cart', myOrdersTitle: 'My Orders & Live Status',
+        deliveryAddressSec: 'DELIVERY PROFILE & ADDRESS', accountSec: 'ACCOUNT',
         signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
         language: 'Language', currency: 'Currency', textSize: 'Text Size',
         preferencesSec: 'PREFERENCES', ethCalendar: 'Use Ethiopian Calendar',
@@ -1258,14 +1399,16 @@
         dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
         securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
         supportSec: 'SUPPORT TEAM', directMessage: 'Direct Message', emailSupport: 'Email Support', appSec: 'APP', checkForUpdates: 'Check for Updates',
-        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock E Provider', unlockBtn: 'Unlock'
+        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock E Delivery', unlockBtn: 'Unlock'
       },
       om: {
         label: 'Afaan Oromoo',
-        navIncoming: 'Gaaffii', navActive: 'Hojii Irra', navHistory: 'Seenaa', navBalance: 'Baalaansii', navSettings: 'Qindaa\'ina',
-        statAvailable: 'Haaraa', statActive: 'Hojii Irra', statEarned: 'Xumurame',
-        incomingRequests: 'Ajajawwan Haaraa Dhufan', activeDeliveries: 'Geessaawwan Hojii Irra Jiran', completedDeliveries: 'Geessaawwan Xumuraman',
-        providerProfileSec: 'ODEFFANNOO KONKOLAACHISAA', accountSec: 'HERREGA',
+        navBrowse: 'Sakatta\'i', navCart: 'Kaartii', navOrders: 'Ajaja', navSettings: 'Qindaa\'ina',
+        heroTitle: 'E Delivery — Balbala Keessanitti',
+        heroSub: 'Nyaata, mi\'a manaa, qoricha ykn ergaa ariifachiisaa E Delivery irratti ajajadhaa.',
+        sendParcelBtn: '📦 E Delivery Parcel', trackOrderBtn: 'Ajaja Hordofi',
+        nearbyStores: 'Suuqiiwwan Dhihoo Jiran', yourCart: 'Kaartii E Delivery Keessan', myOrdersTitle: 'Ajajawwan Koo',
+        deliveryAddressSec: 'TEESSOO GEESSAA', accountSec: 'HERREGA',
         signOutSwitch: 'Ba\'i / Fayyadamaa Jijjiiri', settingsSec: 'QINDAA\'INA',
         language: 'Afaan', currency: 'Maallaqa', textSize: 'Guddina Barreeffamaa',
         preferencesSec: 'FILANNOOWWAN', ethCalendar: 'Kalaandarii Itoophiyaa Fayyadami',
@@ -1273,14 +1416,16 @@
         dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
         securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
         supportSec: 'GARGAARSA', directMessage: 'E Kallattii', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
-        enterPinTitle: 'PIN Galchi', enterPinSub: 'E Provider banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
+        enterPinTitle: 'PIN Galchi', enterPinSub: 'E Delivery banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
       },
       am: {
         label: 'አማርኛ',
-        navIncoming: 'ትዕዛዞች', navActive: 'በሂደት ላይ', navHistory: 'ታሪክ', navBalance: 'ቀሪ ሂሳብ', navSettings: 'ቅንብሮች',
-        statAvailable: 'አዲስ', statActive: 'በሂደት ላይ', statEarned: 'የተጠናቀቀ',
-        incomingRequests: 'አዲስ የደንበኛ ትዕዛዞች', activeDeliveries: 'በመድረስ ላይ ያሉ ትዕዛዞች', completedDeliveries: 'የተጠናቀቁ ትዕዛዞች',
-        providerProfileSec: 'የአቅራቢ መገለጫ', accountSec: 'መለያ',
+        navBrowse: 'ፈልግ', navCart: 'ጋሪ', navOrders: 'ትዕዛዞች', navSettings: 'ቅንብሮች',
+        heroTitle: 'E Delivery — ፈጣን አገልግሎት እስከ በርዎ',
+        heroSub: 'ምግብ፣ ግሮሰሪ፣ መድኃኒት ወይም ፈጣን እሽግ በ E Delivery ይዘዙ።',
+        sendParcelBtn: '📦 ፈጣን እሽግ', trackOrderBtn: 'ትዕዛዝ ተከታተል',
+        nearbyStores: 'በአቅራቢያ ያሉ መደብሮች', yourCart: 'የእርስዎ ጋሪ', myOrdersTitle: 'የእኔ ትዕዛዞች',
+        deliveryAddressSec: 'የመድረሻ አድራሻ', accountSec: 'መለያ',
         signOutSwitch: 'ውጣ / ተጠቃሚ ቀይር', settingsSec: 'ቅንብሮች',
         language: 'ቋንቋ', currency: 'ምንዛሬ', textSize: 'የጽሑፍ መጠን',
         preferencesSec: 'ምርጫዎች', ethCalendar: 'የኢትዮጵያ የቀን መቁጠሪያ ተጠቀም',
@@ -1288,7 +1433,7 @@
         dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
         securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
         supportSec: 'የድጋፍ ቡድን', directMessage: 'ቀጥታ መልዕክት', emailSupport: 'የኢሜይል ድጋፍ', appSec: 'መተግበሪያ', checkForUpdates: 'ዝማኔዎችን ይፈትሹ',
-        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'E Provider ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
+        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'E Delivery ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
       }
     };
 
@@ -1298,17 +1443,75 @@
       EUR: { symbol: 'EUR', rate: 1 / 140 }
     };
 
+    const DEFAULT_STORE_CATALOG = [
+      {
+        id: 'st_rift_grill',
+        name: 'Rift Valley Kitchen & Grill',
+        category: 'Food',
+        eta: '25–35 min',
+        rating: '4.9',
+        fee: 60,
+        items: [
+          { id: 'itm_tibs', name: 'Special Beef Tibs + Injera', desc: 'Sizzling pan-fried beef with awaze & salad', price: 420 },
+          { id: 'itm_beyaynet', name: 'Fasting Beyaynetu Platter', desc: 'Lentils, shiro, gomen, beetroot & injera', price: 240 },
+          { id: 'itm_burger', name: 'Double Cheese Burger & Fries', desc: 'Grilled patty, cheddar, crispy fries', price: 360 }
+        ]
+      },
+      {
+        id: 'st_adama_mart',
+        name: 'Adama Fresh Supermarket',
+        category: 'Groceries',
+        eta: '20–30 min',
+        rating: '4.8',
+        fee: 50,
+        items: [
+          { id: 'itm_oil', name: 'Sunflower Cooking Oil (3L)', desc: 'Pure fortified cooking oil bottle', price: 690 },
+          { id: 'itm_sugar', name: 'White Sugar (2 kg Pack)', desc: 'Fine granulated household sugar', price: 230 },
+          { id: 'itm_water', name: 'Bottled Mineral Water (6 × 1L)', desc: 'Sealed pack of 6 bottles', price: 180 }
+        ]
+      },
+      {
+        id: 'st_care_pharm',
+        name: 'Bole Community Pharmacy',
+        category: 'Pharmacy',
+        eta: '15–25 min',
+        rating: '4.9',
+        fee: 55,
+        items: [
+          { id: 'itm_para', name: 'Paracetamol 500mg (Strip of 10)', desc: 'Pain & fever relief tablets', price: 65 },
+          { id: 'itm_vitc', name: 'Vitamin C + Zinc Effervescent', desc: '20 tablets immune support tube', price: 340 },
+          { id: 'itm_firstaid', name: 'First Aid Bandage & Antiseptic Kit', desc: 'Sterile gauze, tape & povidone', price: 290 }
+        ]
+      },
+      {
+        id: 'st_copy_hub',
+        name: 'Digital Copy & Print Express',
+        category: 'Copy & Print',
+        eta: '20–30 min',
+        rating: '5.0',
+        fee: 50,
+        items: [
+          { id: 'itm_fayda_card', name: 'Fayda ID CR80 PVC Card Print', desc: 'Wallet-size laminated double-sided print', price: 120 },
+          { id: 'itm_doc_bind', name: 'Spiral Document Print & Binding (50p)', desc: 'A4 crisp laser print + clear cover', price: 260 },
+          { id: 'itm_usb_c', name: 'Fast Type-C Braided Cable (1.5m)', desc: 'High-speed charging & data cable', price: 320 }
+        ]
+      }
+    ];
+
     // =========================================================================
-    // STATE & LOCAL STORAGE
+    // STATE, SETTINGS & LOCAL STORAGE
     // =========================================================================
-    const STORAGE_KEY = 'ergaa_delivery_provider_v3';
-    const ACCOUNTS_KEY = 'ergaa_provider_accounts_v1';
+    const STORAGE_KEY = 'ergaa_delivery_customer_v4';
+    const ACCOUNTS_KEY = 'ergaa_customer_accounts_v1';
 
     let state = {
       user: null,
-      online: true,
-      zone: 'All Zones',
-      feedOrders: [],
+      city: 'Adama — Bole / Franco',
+      address: '',
+      cart: [],
+      orders: [],
+      catalog: JSON.parse(JSON.stringify(DEFAULT_STORE_CATALOG)),
+      paymentMethod: 'Telebirr',
       settings: {
         language: 'en',
         currency: 'ETB',
@@ -1319,12 +1522,13 @@
       }
     };
 
-    let knownPendingIds = new Set();
-
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved && typeof saved === 'object') {
         state = Object.assign(state, saved);
+        if (!Array.isArray(state.catalog) || !state.catalog.length) {
+          state.catalog = JSON.parse(JSON.stringify(DEFAULT_STORE_CATALOG));
+        }
         state.settings = Object.assign({
           language: 'en',
           currency: 'ETB',
@@ -1407,56 +1611,93 @@
       document.getElementById('ethCalendarToggle').checked = Boolean(state.settings.ethCalendar);
       document.getElementById('pushToggle').checked = Boolean(state.settings.pushEnabled);
 document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
-
-      const dot = document.getElementById('dutyDot');
-      const lbl = document.getElementById('dutyLabel');
-      dot.classList.toggle('off', !state.online);
-      lbl.textContent = state.online ? 'Online — Receiving Orders' : 'Offline — Paused';
     }
 
     // =========================================================================
-    // SUPABASE REST SYNC (Reads Customer Orders & Pushes Rider Status Updates)
+// =========================================================================
+    // SUPABASE REST SYNC (Orders Feed + Admin Published Store Catalog)
     // =========================================================================
 
 
 
-    async function pollOrdersFeed(silent = true) {
+    async function syncCustomerAndOrders(silent = true) {
       if (__lowDataSyncInFlight && silent) return;
       __lowDataSyncInFlight = true;
-      try { return await __run_pollOrdersFeed(silent); } finally { __lowDataSyncInFlight = false; }
+      try { return await __run_syncCustomerAndOrders(silent); } finally { __lowDataSyncInFlight = false; }
     }
-    async function __run_pollOrdersFeed(silent = true) {
+    async function __run_syncCustomerAndOrders(silent = true) {
       if (!state.user) return;
       const chip = document.getElementById('cloudSyncChip');
       if (chip) chip.classList.add('spinning');
       try {
-        const remoteOrders = await cloudFetchAllOrders();
+        // 1. Pull Admin-published Store Catalog
+        const [remoteCatalog, remotePayCfg] = await Promise.all([
+          cloudGetRow(CATALOG_FEED_KEY).catch(() => null),
+          cloudGetRow(PAYMENT_INFO_KEY).catch(() => null)
+        ]);
+        if (remotePayCfg && typeof remotePayCfg === 'object') {
+          paymentAccountsConfig = Object.assign(paymentAccountsConfig, remotePayCfg);
+          renderSelectedPaymentAccountBox();
+        }
+        if (remoteCatalog && Array.isArray(remoteCatalog.stores) && remoteCatalog.stores.length) {
+          state.catalog = remoteCatalog.stores;
+          renderStores();
+        }
 
-        remoteOrders.forEach(o => {
-          if (o && o.status === 'pending' && !knownPendingIds.has(o.id)) {
-            knownPendingIds.add(o.id);
-            if (state.online && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
-              try {
-                new Notification('New E Delivery Request!', {
-                  body: `${o.id} • ${o.address} (${money(o.total)})`
-                });
-              } catch (_) {}
+        // 2. Fetch all atomic order rows from Supabase
+        const allRemote = await cloudFetchAllOrders();
+        const remoteById = new Map(allRemote.map(o => [o.id, o]));
+
+        // 3. Push any local customer orders that are newer or not yet in cloud
+        for (let i = 0; i < state.orders.length; i++) {
+          const lo = state.orders[i];
+          const ro = remoteById.get(lo.id);
+          if (!ro || (lo.updatedAt || 0) > (ro.updatedAt || 0)) {
+            await cloudSaveSingleOrder(lo);
+            remoteById.set(lo.id, lo);
+          }
+        }
+
+        // 4. Merge latest rider/admin updates into local customer orders
+        const myEmailLower = String((state.user && state.user.email) || '').trim().toLowerCase();
+        const myOrders = [];
+        remoteById.forEach(o => {
+          if (!o) return;
+          const oCustLower = String(o.customerEmail || '').trim().toLowerCase();
+          if (!myEmailLower || !oCustLower || oCustLower === myEmailLower) {
+            const prev = state.orders.find(x => x.id === o.id);
+            if (prev && prev.status !== o.status && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
+              try { new Notification('E Delivery Update', { body: `Order ${o.id} is now ${o.status.replace('_', ' ')}` }); } catch (_) {}
             }
+            myOrders.push(o);
           }
         });
+        (state.orders || []).forEach(lo => {
+          if (lo && lo.id && !myOrders.some(m => m.id === lo.id)) {
+            myOrders.push(lo);
+          }
+        });
+        state.orders = myOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-        state.feedOrders = remoteOrders;
+        // 5. Save customer profile snapshot
+        await cloudUpsertRow('ergaa_customer:' + state.user.email, {
+          user: state.user,
+          passwordHash: state.user.passwordHash || '',
+          city: state.city,
+          address: state.address,
+          settings: state.settings
+        });
+
         lastSyncError = '';
         saveLocal();
-        renderAllBoards();
-
+        renderOrders();
         if (chip) {
           chip.classList.remove('offline', 'spinning');
           chip.classList.add('synced');
           chip.title = 'Synced with server';
         }
-        if (!window.__providerSyncOpenedToastShown || !silent) {
-          window.__providerSyncOpenedToastShown = true;
+        if (!window.__customerSyncOpenedToastShown || !silent) {
+          window.__customerSyncOpenedToastShown = true;
           showToast('Synced');
         }
         /* silent sync */
@@ -1471,361 +1712,6 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       }
     }
 
-    async function updateOrderStatusInCloud(orderId, newStatus) {
-      if (!state.user) return;
-      try {
-        // Read latest atomic order row directly from Supabase
-        let target = await cloudGetRow(ORDER_PREFIX + orderId).catch(() => null);
-        if (!target) {
-          target = state.feedOrders.find(o => o && o.id === orderId);
-        }
-        if (!target) {
-          showToast('Order not found in cloud');
-          return;
-        }
-
-        if (newStatus === 'accepted' && target.status !== 'pending' && target.providerEmail !== state.user.email) {
-          showToast('Another rider already accepted this order');
-          await pollOrdersFeed(true);
-          refreshAgentPresenceOnly();
-          return;
-        }
-
-        if (newStatus !== 'accepted' && !target.adminDispatchApproved) {
-          showToast('Waiting for Admin approval before moving to the next step');
-          return;
-        }
-
-        if (newStatus === 'accepted') {
-          target.adminDispatchApproved = false;
-          target.riderAcceptedAt = Date.now();
-        }
-
-        target.status = newStatus;
-        target.providerEmail = state.user.email;
-        target.providerName = state.user.name;
-        target.providerPhone = state.user.phone;
-        target.updatedAt = Date.now();
-
-        await cloudSaveSingleOrder(target);
-
-        const idx = state.feedOrders.findIndex(o => o && o.id === orderId);
-        if (idx !== -1) state.feedOrders[idx] = target;
-        else state.feedOrders.unshift(target);
-
-        saveLocal();
-        renderAllBoards();
-
-        const msgMap = {
-          accepted: 'Order accepted! Waiting for Admin approval for next step',
-          picked_up: 'Marked as Picked Up',
-          on_the_way: 'Status set to On The Way',
-          delivered: 'Delivery completed!'
-        };
-        showToast(msgMap[newStatus] || 'Order updated');
-      } catch (err) {
-        showToast('Cloud update error: ' + (err && err.message ? err.message : 'try again'));
-      }
-    }
-
-    // =========================================================================
-    // RENDER DISPATCH BOARDS (Incoming, My Active, Completed History)
-    // =========================================================================
-    function statusBadgeInfo(st) {
-      const map = {
-        pending: ['st-pending', 'New Request'],
-        accepted: ['st-accepted', 'Accepted'],
-        picked_up: ['st-picked_up', 'Picked Up'],
-        on_the_way: ['st-on_the_way', 'On The Way'],
-        delivered: ['st-delivered', 'Delivered'],
-        cancelled: ['st-cancelled', 'Cancelled']
-      };
-      return map[st] || ['st-pending', st || 'Pending'];
-    }
-
-    function renderAllBoards() {
-      const incomingWrap = document.getElementById('incomingOrdersContainer');
-      const activeWrap = document.getElementById('activeOrdersContainer');
-      const historyWrap = document.getElementById('historyOrdersContainer');
-      const badge = document.getElementById('incomingBadge');
-
-      const zoneFilter = (state.zone || 'All Zones').trim();
-      const zoneLower = zoneFilter.toLowerCase();
-      const incoming = state.feedOrders.filter(o => {
-        if (!o || o.status !== 'pending') return false;
-        if (!zoneFilter || zoneLower === 'all zones' || zoneLower === 'all') return true;
-        if (!o.city) return true;
-        const ordCity = String(o.city).toLowerCase();
-        const ordAddr = String(o.address || '').toLowerCase();
-        return ordCity.includes(zoneLower) || zoneLower.includes(ordCity) || ordAddr.includes(zoneLower);
-      });
-
-      const myActive = state.feedOrders.filter(o =>
-        o && o.providerEmail === state.user.email &&
-        ['accepted', 'picked_up', 'on_the_way'].includes(o.status)
-      );
-
-      const myHistory = state.feedOrders.filter(o =>
-        o && o.providerEmail === state.user.email &&
-        o.status === 'delivered'
-      );
-
-      window.__expandedRiderReceipts = window.__expandedRiderReceipts || {};
-
-      function calcOrderDeliveryFee(o) {
-        const fee = Number(o && o.deliveryFee);
-        if (!isNaN(fee) && fee > 0) return fee;
-        return 60;
-      }
-
-      const totalEarnedShareEtb = myHistory.reduce((s, o) => s + (calcOrderDeliveryFee(o) * 0.70), 0);
-      const myWithdrawals = Array.isArray(state.withdrawals) ? state.withdrawals : [];
-      const totalWithdrawnEtb = myWithdrawals
-        .filter(w => w && w.status !== 'rejected')
-        .reduce((s, w) => s + Number(w.amount || 0), 0);
-      const availableBalanceEtb = Math.max(0, totalEarnedShareEtb - totalWithdrawnEtb);
-
-      document.getElementById('statNewCount').textContent = incoming.length;
-      document.getElementById('statActiveCount').textContent = myActive.length;
-      document.getElementById('statEarnedVal').textContent = money(availableBalanceEtb);
-      document.getElementById('historyTotalLabel').textContent = money(totalEarnedShareEtb);
-      const ratedDeliveries = myHistory.filter(o => Number(o.riderRating) > 0);
-      const rRatingLbl = document.getElementById('riderRatingSummaryLabel');
-      if (rRatingLbl) {
-        if (ratedDeliveries.length) {
-          const avgR = ratedDeliveries.reduce((s, o) => s + Number(o.riderRating), 0) / ratedDeliveries.length;
-          rRatingLbl.textContent = `⭐ Customer Rating: ${avgR.toFixed(1)} / 5 (${ratedDeliveries.length} review${ratedDeliveries.length === 1 ? '' : 's'})`;
-        } else {
-          rRatingLbl.textContent = '⭐ Customer Rating: No ratings yet';
-        }
-      }
-
-      const balAvailEl = document.getElementById('riderAvailableBalanceVal');
-      const balEarnedEl = document.getElementById('riderTotalEarnedShareVal');
-      const balWithdrawnEl = document.getElementById('riderTotalWithdrawnVal');
-      if (balAvailEl) balAvailEl.textContent = money(availableBalanceEtb);
-      if (balEarnedEl) balEarnedEl.textContent = money(totalEarnedShareEtb);
-      if (balWithdrawnEl) balWithdrawnEl.textContent = money(totalWithdrawnEtb);
-
-      const wListEl = document.getElementById('riderWithdrawalsList');
-      const wCntEl = document.getElementById('withdrawCountLabel');
-      if (wCntEl) wCntEl.textContent = `${myWithdrawals.length} request${myWithdrawals.length === 1 ? '' : 's'}`;
-      if (wListEl) {
-        if (!myWithdrawals.length) {
-          wListEl.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:20px;">No Telebirr withdrawals yet.</div>`;
-        } else {
-          wListEl.innerHTML = myWithdrawals.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(w => {
-            const st = w.status === 'paid' ? 'SUCCESSFUL' : (w.status === 'rejected' ? 'REJECTED' : 'PENDING');
-            const pillCls = w.status === 'paid' ? 'st-delivered' : (w.status === 'rejected' ? 'st-cancelled' : 'st-pending');
-            let detail = '';
-            if (w.status === 'pending') {
-              const dl = Number(w.reviewDeadline) || 0;
-              detail = dl
-                ? `<div style="font-size:0.72rem;color:#b45309;margin-top:5px;">⏳ Admin review: <b data-wd-dl="${dl}">…</b> left, then automatic release</div>`
-                : `<div style="font-size:0.72rem;color:#b45309;margin-top:5px;">⏳ Waiting for admin review</div>`;
-            } else if (w.status === 'paid') {
-              detail = `<div style="font-size:0.72rem;color:#047857;margin-top:5px;">✅ Money released${w.releasedBy === 'auto' ? ' automatically' : ' by admin'}${w.txRef ? ' • Ref ' + govEsc(w.txRef) : ''}</div>`;
-            } else if (w.status === 'rejected') {
-              detail = `<div style="font-size:0.72rem;color:#be123c;margin-top:5px;">❌ ${govEsc(w.rejectReason || 'Rejected after review')}</div>`;
-            }
-            return `
-              <div class="order-card" style="padding:12px 14px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <div>
-                    <strong style="font-size:0.92rem; color:var(--navy-900);">${money(w.amount)} → Telebirr</strong>
-                    <div style="font-size:0.75rem; color:var(--muted);">${govEsc(w.telebirrPhone)} (${govEsc(w.telebirrName || 'Rider')})</div>
-                    <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">${toEthiopianDateTime(w.createdAt)}</div>
-                  </div>
-                  <span class="status-pill ${pillCls}">${st}</span>
-                </div>
-                ${detail}
-              </div>
-            `;
-          }).join('');
-        }
-      }
-
-      badge.style.display = incoming.length > 0 ? 'grid' : 'none';
-      badge.textContent = incoming.length;
-
-      if (!state.online) {
-        incomingWrap.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:26px 16px;">You are currently <strong>Offline</strong>. Tap the status pill at the top to go Online and receive customer orders.</div>`;
-      } else if (!incoming.length) {
-        incomingWrap.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:26px 16px;">No waiting customer orders right now. Listening live for new broadcasts...</div>`;
-      } else {
-        incomingWrap.innerHTML = incoming.map(o => {
-          const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
-          const riderCut = calcOrderDeliveryFee(o) * 0.70;
-          const isExp = Boolean(window.__expandedRiderReceipts[o.id]);
-          return `
-            <div class="order-card new-alert" style="padding:13px 15px;">
-              <div data-rider-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size:0.9rem; color:var(--blue-600); font-weight:800;">🧾</span>
-                  <strong style="font-size:0.96rem; color:var(--navy-900);">${o.id}</strong>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span class="status-pill st-pending">Waiting for Rider</span>
-                  <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
-                </div>
-              </div>
-
-              <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
-                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
-                <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
-                <div style="font-size:0.86rem; font-weight:700; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
-
-                <div class="info-chip-row">
-                  <div>📍 <strong>Drop-off:</strong> ${o.address} ${o.city ? '(' + o.city + ')' : ''}</div>
-                  <div>👤 <strong>Customer:</strong> ${o.customerName || 'Customer'} (${o.customerPhone || ''})</div>
-                  <div>💳 <strong>Payment:</strong> ${o.paymentMethod}${o.paymentRef ? ' • Ref: ' + o.paymentRef : ''} • <strong>${money(o.total)}</strong></div>
-                  <div>💰 <strong>Your 70% Delivery Share:</strong> <strong style="color:var(--emerald-600);">${money(riderCut)}</strong></div>
-                  ${o.note ? `<div>📝 <strong>Note:</strong> ${o.note}</div>` : ''}
-                </div>
-
-                <button type="button" class="btn-accept" data-accept-id="${o.id}">✓ Accept Delivery Order</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        incomingWrap.querySelectorAll('[data-accept-id]').forEach(btn => {
-          btn.addEventListener('click', () => updateOrderStatusInCloud(btn.dataset.acceptId, 'accepted'));
-        });
-      }
-
-      if (!myActive.length) {
-        activeWrap.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:26px 16px;">No active deliveries in progress. Accept a request from the Requests tab.</div>`;
-      } else {
-        activeWrap.innerHTML = myActive.map(o => {
-          const [cls, label] = statusBadgeInfo(o.status);
-          const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
-          const isExp = window.__expandedRiderReceipts[o.id] !== undefined ? Boolean(window.__expandedRiderReceipts[o.id]) : true;
-          const needsAdminApproval = (o.status === 'accepted' && !o.adminDispatchApproved);
-          let nextStatus = '';
-          let nextBtnLabel = '';
-          if (o.status === 'accepted' && o.adminDispatchApproved) { nextStatus = 'picked_up'; nextBtnLabel = '📦 Confirm Package / Meal Picked Up'; }
-          else if (o.status === 'picked_up') { nextStatus = 'on_the_way'; nextBtnLabel = '🛵 Start Trip — On The Way'; }
-          else if (o.status === 'on_the_way') { nextStatus = 'delivered'; nextBtnLabel = '✅ Complete Delivery at Drop-off'; }
-
-          return `
-            <div class="order-card" style="padding:13px 15px;">
-              <div data-rider-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size:0.9rem; color:var(--blue-600); font-weight:800;">🧾</span>
-                  <strong style="font-size:0.96rem; color:var(--navy-900);">${o.id}</strong>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span class="status-pill ${cls}">${label}</span>
-                  <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
-                </div>
-              </div>
-
-              <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
-                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
-                <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
-                <div style="font-size:0.86rem; font-weight:700; margin-bottom:6px;">${itemsSummary}</div>
-
-                <div class="info-chip-row">
-                  <div>📍 <strong>Drop-off:</strong> ${o.address}</div>
-                  <div>👤 <strong>Customer:</strong> ${o.customerName || 'Customer'}</div>
-                  <div>💳 <strong>Collect / Verify:</strong> ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
-                  ${o.note ? `<div>📝 <strong>Note:</strong> ${o.note}</div>` : ''}
-                </div>
-
-                <div style="margin-bottom:10px;">
-                  ${o.customerPhone ? `<a class="call-link" href="tel:${o.customerPhone}">📞 Call Customer (${o.customerPhone})</a>` : ''}
-                </div>
-
-                ${needsAdminApproval ? `
-                  <div style="padding:10px 12px; border-radius:12px; background:#fffbeb; border:1.5px solid #fcd34d; color:#92400e; font-size:0.8rem; font-weight:800; text-align:center;">
-                    ⏳ Waiting for Admin Approval before Pickup &amp; Delivery
-                  </div>
-                ` : ''}
-                ${nextStatus ? `
-                  <button type="button" class="${nextStatus === 'delivered' ? 'btn-accept' : 'btn-step'}" data-step-id="${o.id}" data-next-st="${nextStatus}">${nextBtnLabel}</button>
-                ` : ''}
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        activeWrap.querySelectorAll('[data-step-id]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const ordId = btn.dataset.stepId;
-            const nextSt = btn.dataset.nextSt;
-            if (nextSt !== 'delivered') {
-              updateOrderStatusInCloud(ordId, nextSt);
-              return;
-            }
-            const ord = state.feedOrders.find(x => x && x.id === ordId);
-            if (ord && ord.handoverPin) {
-              settingsModalTitle.textContent = `Verify Handover PIN — ${ordId}`;
-              settingsModalBody.innerHTML = `
-                <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
-                  Ask <strong>${ord.customerName || 'the customer'}</strong> for their 4-digit Delivery Handover PIN to confirm receipt:
-                </p>
-                <div class="field">
-                  <input type="text" id="handoverPinCheckInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="0000" />
-                </div>
-                <button type="button" class="btn-accept" id="confirmHandoverPinBtn">Verify PIN &amp; Complete Delivery</button>
-              `;
-              settingsModalBody.querySelector('#confirmHandoverPinBtn').addEventListener('click', () => {
-                const entered = settingsModalBody.querySelector('#handoverPinCheckInput').value.trim();
-                if (entered !== String(ord.handoverPin)) {
-                  showToast('Incorrect Handover PIN from customer');
-                  return;
-                }
-                settingsModal.classList.remove('open');
-                updateOrderStatusInCloud(ordId, 'delivered');
-              });
-              settingsModal.classList.add('open');
-            } else {
-              updateOrderStatusInCloud(ordId, 'delivered');
-            }
-          });
-        });
-      }
-
-      if (!myHistory.length) {
-        historyWrap.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:26px 16px;">No completed deliveries yet.</div>`;
-      } else {
-        historyWrap.innerHTML = myHistory.map(o => {
-          const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
-          const riderCut = calcOrderDeliveryFee(o) * 0.70;
-          const isExp = Boolean(window.__expandedRiderReceipts[o.id]);
-          return `
-            <div class="order-card" style="padding:13px 15px;">
-              <div data-rider-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size:0.9rem; color:var(--emerald-600); font-weight:800;">🧾</span>
-                  <strong style="font-size:0.92rem; color:var(--navy-900);">${o.id}</strong>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span class="status-pill st-delivered">Delivered</span>
-                  <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExp ? '▴' : '▾'}</span>
-                </div>
-              </div>
-              <div style="display:${isExp ? 'block' : 'none'}; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
-                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.updatedAt || o.createdAt)}</div>
-                <div style="font-size:0.83rem; color:var(--text);">${itemsSummary}</div>
-                <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">📍 ${o.address} • Order: <strong>${money(o.total)}</strong> • Your 70% Share: <strong style="color:var(--emerald-600);">${money(riderCut)}</strong></div>${o.riderRating ? `<div style="font-size:0.78rem; color:#92400e; font-weight:700; margin-top:4px;">⭐ Customer Rating: ${'★'.repeat(Number(o.riderRating))} (${o.riderRating}/5)${o.riderReview ? ' — “' + o.riderReview + '”' : ''}</div>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      document.querySelectorAll('[data-rider-toggle-receipt]').forEach(hdr => {
-        hdr.addEventListener('click', () => {
-          const id = hdr.dataset.riderToggleReceipt;
-          const cur = window.__expandedRiderReceipts[id];
-          window.__expandedRiderReceipts[id] = cur === undefined ? true : !cur;
-          renderAllBoards();
-        });
-      });
-    }
-
     // =========================================================================
     // EMAIL OTP AUTHENTICATION (EmailJS)
     // =========================================================================
@@ -1838,7 +1724,6 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
     const tabSignUp = document.getElementById('tabSignUp');
     const nameField = document.getElementById('nameField');
     const phoneField = document.getElementById('phoneField');
-    const vehicleField = document.getElementById('vehicleField');
     const authSubmitBtn = document.getElementById('authSubmitBtn');
 
     document.getElementById('togglePwBtn').addEventListener('click', () => {
@@ -1855,7 +1740,6 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       tabSignUp.classList.toggle('active', signup);
       nameField.style.display = signup ? 'block' : 'none';
       phoneField.style.display = signup ? 'block' : 'none';
-      vehicleField.style.display = signup ? 'block' : 'none';
       authSubmitBtn.textContent = signup ? 'Send Email Verification Code' : 'Sign In';
     }
     tabSignIn.addEventListener('click', () => setAuthMode(false));
@@ -1915,7 +1799,6 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       const password = document.getElementById('authPassword').value;
       const name = document.getElementById('authName').value.trim() || email.split('@')[0];
       const phone = document.getElementById('authPhone').value.trim() || '+251 900 000 000';
-      const vehicle = document.getElementById('authVehicle').value;
 
       if (!email || password.length < 6) {
         showToast('Enter a valid email and 6+ character password');
@@ -1927,21 +1810,23 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         authSubmitBtn.textContent = 'Signing in...';
         try {
           const localAcct = getLocalAccounts()[email];
-          const remoteProfile = await cloudGetRow('ergaa_provider:' + email).catch(() => null);
+          const remoteProfile = await cloudGetRow('ergaa_customer:' + email).catch(() => null);
           const storedHash = (remoteProfile && remoteProfile.passwordHash) || (localAcct && localAcct.passwordHash) || '';
 
           if (storedHash && storedHash !== btoa(password)) {
-            showToast('Incorrect password for this rider account');
+            showToast('Incorrect password for this account');
             return;
           }
 
           state.user = (remoteProfile && remoteProfile.user) ||
             (localAcct && localAcct.user) ||
-            { email, name, phone, vehicle, passwordHash: btoa(password) };
+            { email, name, phone, passwordHash: btoa(password) };
           if (!state.user.passwordHash) state.user.passwordHash = btoa(password);
 
-          if (remoteProfile && remoteProfile.zone) state.zone = remoteProfile.zone;
+          if (remoteProfile && remoteProfile.city) state.city = remoteProfile.city;
+          if (remoteProfile && remoteProfile.address) state.address = remoteProfile.address;
           if (remoteProfile && remoteProfile.settings) state.settings = Object.assign(state.settings, remoteProfile.settings);
+          if (remoteProfile && Array.isArray(remoteProfile.orders)) state.orders = remoteProfile.orders;
 
           saveLocalAccount(email, { user: state.user, passwordHash: state.user.passwordHash });
           saveLocal();
@@ -1953,7 +1838,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         return;
       }
 
-      pendingAuth = { email, name, phone, vehicle, passwordHash: btoa(password) };
+      pendingAuth = { email, name, phone, passwordHash: btoa(password) };
       authSubmitBtn.disabled = true;
       authSubmitBtn.textContent = 'Sending code...';
       try { await startSignupOtpFlow(); } finally {
@@ -1973,7 +1858,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       }
     });
 
-    document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
       const code = document.getElementById('otpCodeInput').value.trim();
       if (!pendingAuth || code !== generatedOtp) {
         showToast('Incorrect 6-digit verification code');
@@ -1988,16 +1873,10 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       pendingAuth = null;
       generatedOtp = '';
       saveLocal();
-      await cloudUpsertRow('ergaa_provider:' + state.user.email, {
-        user: state.user,
-        passwordHash: state.user.passwordHash,
-        zone: state.zone,
-        settings: state.settings
-      }).catch(() => {});
       document.getElementById('otpSection').style.display = 'none';
       document.getElementById('authForm').style.display = 'block';
       enterApp();
-      showToast('Rider account verified & online');
+      showToast('Account verified & signed in');
     });
 
     document.getElementById('cancelOtpBtn').addEventListener('click', () => {
@@ -2006,7 +1885,584 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
     });
 
     // =========================================================================
-    // SETTINGS PICKERS, CSV BACKUP/RESTORE, PIN LOCK & SUPPORT
+    // STORE BROWSING, CART & CHECKOUT
+    // =========================================================================
+    let activeCategory = 'All';
+    let searchQuery = '';
+
+
+    function compressImageFileToDataUrl(file, maxDim = 320, quality = 0.76) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('Please select a valid image file'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image format'));
+          img.onload = () => {
+            let w = img.width || 320;
+            let h = img.height || 320;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            let dataUrl = '';
+            try { dataUrl = canvas.toDataURL('image/webp', quality); } catch (_) {}
+            if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getItemQty(itemId) {
+      const found = state.cart.find(c => c.id === itemId);
+      return found ? found.qty : 0;
+    }
+
+    function updateCartQty(store, item, delta) {
+      const idx = state.cart.findIndex(c => c.id === item.id);
+      if (idx === -1 && delta > 0) {
+        state.cart.push({
+          id: item.id,
+          storeId: store.id,
+          storeName: store.name,
+          name: item.name,
+          price: item.price,
+          image: item.image || '',
+          fee: store.fee || 60,
+          qty: 1
+        });
+      } else if (idx !== -1) {
+        state.cart[idx].qty += delta;
+        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      }
+      saveLocal();
+      renderStores();
+      renderCart();
+    }
+
+    function renderStores() {
+      const wrap = document.getElementById('storesContainer');
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = state.catalog.filter(st => {
+        if (st.active === false) return false;
+        const catOk = activeCategory === 'All' || st.category === activeCategory;
+        if (!catOk) return false;
+        if (!q) return true;
+        return st.name.toLowerCase().includes(q) ||
+          st.category.toLowerCase().includes(q) ||
+          (st.items || []).some(i => i.name.toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q));
+      });
+
+      document.getElementById('storeCountLabel').textContent = `${filtered.length} open now`;
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);">No matching stores or items found.</div>`;
+        return;
+      }
+
+      window.__expandedStores = window.__expandedStores || {};
+      wrap.innerHTML = filtered.map(st => {
+        const isOpen = Boolean(window.__expandedStores[st.id]);
+        const itemCount = (st.items || []).length;
+        return `
+          <div class="store-card" style="padding:13px 15px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div data-toggle-store="${st.id}" style="display:flex; align-items:center; gap:10px; min-width:0; flex:1; cursor:pointer;">
+                ${st.image ? `<img src="${st.image}" alt="${st.name}" style="width:44px;height:44px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : `<div style="width:40px;height:40px;border-radius:11px;background:#eef4ff;color:var(--navy-800);display:grid;place-items:center;font-weight:800;flex-shrink:0;">🏪</div>`}
+                <div style="min-width:0;">
+                  <div class="store-name" style="font-size:0.98rem;">${st.name}</div>
+                  <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">★ ${st.rating || '4.9'} • ${itemCount} item${itemCount === 1 ? '' : 's'}</div>
+                </div>
+              </div>
+              <button type="button" data-toggle-store="${st.id}" style="border:1.5px solid ${isOpen ? '#cbd5e1' : '#1d4ed8'}; background:${isOpen ? '#f1f5f9' : 'linear-gradient(135deg,#1d4ed8,#0f2557)'}; color:${isOpen ? '#0f2557' : '#ffffff'}; font-weight:800; font-size:0.78rem; padding:7px 14px; border-radius:999px; cursor:pointer; flex-shrink:0;">
+                ${isOpen ? 'Close ▴' : 'Open ▾'}
+              </button>
+            </div>
+
+            <div style="display:${isOpen ? 'block' : 'none'}; margin-top:11px; padding-top:11px; border-top:1px solid #e2e8f0;">
+              <div class="store-meta" style="margin-bottom:8px;">${st.category} • ⏱ ${st.eta || '25 min'} • Delivery ${money(st.fee)}</div>
+              <div class="item-grid">
+                ${(st.items || []).map(it => {
+                  const qty = getItemQty(it.id);
+                  return `
+                    <div class="item-row">
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                        ${it.image ? `<img src="${it.image}" alt="${it.name}" style="width:58px;height:58px;border-radius:11px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : ''}
+                        <div class="item-info" style="min-width:0;">
+                          <h4>${it.name}</h4>
+                          <p>${it.desc || ''}</p>
+                          <div class="item-price">${money(it.price)}</div>
+                        </div>
+                      </div>
+                      <div class="qty-ctrl">
+                        ${qty > 0 ? `
+                          <button type="button" class="qty-btn" data-act="dec" data-store="${st.id}" data-item="${it.id}">−</button>
+                          <strong style="min-width:18px;text-align:center;font-size:0.86rem;">${qty}</strong>
+                          <button type="button" class="qty-btn" data-act="inc" data-store="${st.id}" data-item="${it.id}">+</button>
+                        ` : `
+                          <button type="button" class="qty-btn add" data-act="inc" data-store="${st.id}" data-item="${it.id}">+ Add</button>
+                        `}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-toggle-store]').forEach(el => {
+        el.addEventListener('click', () => {
+          const sid = el.dataset.toggleStore;
+          window.__expandedStores[sid] = !window.__expandedStores[sid];
+          renderStores();
+        });
+      });
+
+      wrap.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.catalog.find(s => s.id === btn.dataset.store);
+          const it = st && (st.items || []).find(i => i.id === btn.dataset.item);
+          if (!st || !it) return;
+          updateCartQty(st, it, btn.dataset.act === 'inc' ? 1 : -1);
+        });
+      });
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const checkoutCard = document.getElementById('checkoutCard');
+      const badge = document.getElementById('cartBadge');
+      const totalCount = state.cart.reduce((s, c) => s + c.qty, 0);
+
+      badge.style.display = totalCount > 0 ? 'grid' : 'none';
+      badge.textContent = totalCount;
+
+      if (!state.cart.length) {
+        container.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">Your cart is empty. Browse food, groceries, or send an express parcel.</div>`;
+        checkoutCard.style.display = 'none';
+        return;
+      }
+
+      checkoutCard.style.display = 'block';
+      container.innerHTML = state.cart.map(c => `
+        <div class="store-card" style="padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${c.image ? `<img src="${c.image}" alt="${c.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : ''}
+            <div style="min-width:0;">
+              <div style="font-size:0.72rem; color:var(--blue-600); font-weight:700;">${c.storeName}</div>
+              <div style="font-size:0.88rem; font-weight:800;">${c.name}</div>
+              <div style="font-size:0.78rem; color:var(--muted);">${money(c.price)} × ${c.qty}</div>
+            </div>
+          </div>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" data-cart-dec="${c.id}">−</button>
+            <strong style="min-width:18px;text-align:center;font-size:0.86rem;">${c.qty}</strong>
+            <button type="button" class="qty-btn" data-cart-inc="${c.id}">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-cart-dec]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = state.cart.find(x => x.id === b.dataset.cartDec);
+          if (item) updateCartQty({ id: item.storeId, name: item.storeName, fee: item.fee }, item, -1);
+        });
+      });
+      container.querySelectorAll('[data-cart-inc]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = state.cart.find(x => x.id === b.dataset.cartInc);
+          if (item) updateCartQty({ id: item.storeId, name: item.storeName, fee: item.fee }, item, 1);
+        });
+      });
+
+      const subTotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const deliveryFee = Math.max(...state.cart.map(c => c.fee || 60));
+      const grandTotal = subTotal + deliveryFee;
+
+      document.getElementById('subTotalText').textContent = money(subTotal);
+      document.getElementById('deliveryFeeText').textContent = money(deliveryFee);
+      document.getElementById('grandTotalText').textContent = money(grandTotal);
+    }
+
+    // Express Parcel Modal
+    const parcelModal = document.getElementById('parcelModal');
+    document.getElementById('openParcelModalBtn').addEventListener('click', () => parcelModal.classList.add('open'));
+    document.getElementById('closeParcelModalBtn').addEventListener('click', () => parcelModal.classList.remove('open'));
+    document.getElementById('addParcelToCartBtn').addEventListener('click', async () => {
+      const pickup = document.getElementById('parcelPickupInput').value.trim();
+      const dropoff = document.getElementById('parcelDropoffInput').value.trim();
+      const desc = document.getElementById('parcelDescInput').value.trim();
+      const rPhone = document.getElementById('parcelRecipientPhone').value.trim();
+      const photoFile = document.getElementById('parcelPhotoInput').files && document.getElementById('parcelPhotoInput').files[0];
+      if (!pickup || !dropoff || !desc) {
+        showToast('Enter pickup, drop-off, and package details');
+        return;
+      }
+      let parcelImg = '';
+      if (photoFile) {
+        try { parcelImg = await compressImageFileToDataUrl(photoFile, 320, 0.76); } catch (_) {}
+      }
+      state.cart.push({
+        id: 'parcel_' + Date.now(),
+        storeId: 'express_parcel',
+        storeName: 'E Express Courier',
+        name: `Parcel: ${desc} (${pickup} → ${dropoff})`,
+        price: 90,
+        image: parcelImg,
+        fee: 0,
+        qty: 1,
+        recipientPhone: rPhone
+      });
+      if (dropoff && !document.getElementById('deliveryAddressInput').value) {
+        document.getElementById('deliveryAddressInput').value = dropoff;
+      }
+      if (rPhone && !document.getElementById('deliveryPhoneInput').value) {
+        document.getElementById('deliveryPhoneInput').value = rPhone;
+      }
+      saveLocal();
+      renderCart();
+      parcelModal.classList.remove('open');
+      switchTab('cart');
+      showToast('Express parcel added to cart');
+    });
+
+
+    const PAYMENT_INFO_KEY = 'ergaa_payment_info';
+    let paymentAccountsConfig = {
+      telebirrNumber: '+251 902 682 361',
+      telebirrName: 'E Delivery',
+      cbeAccount: '1000482917365',
+      cbeName: 'E Delivery'
+    };
+
+    function renderSelectedPaymentAccountBox() {
+      const box = document.getElementById('paymentAccountInfoBox');
+      const provLbl = document.getElementById('payAccountProviderLabel');
+      const numEl = document.getElementById('payAccountNumberVal');
+      const nameEl = document.getElementById('payAccountHolderVal');
+      const txField = document.getElementById('txRefField');
+      if (!box || !provLbl || !numEl || !nameEl) return;
+
+      const method = state.paymentMethod || 'Telebirr';
+      if (txField) txField.style.display = method === 'Cash on Delivery' ? 'none' : 'block';
+
+      if (method === 'Telebirr') {
+        box.style.display = 'block';
+        provLbl.textContent = 'Telebirr Number & Name';
+        numEl.textContent = paymentAccountsConfig.telebirrNumber || '+251 902 682 361';
+        nameEl.textContent = 'Account Name: ' + (paymentAccountsConfig.telebirrName || 'E Delivery');
+      } else if (method === 'CBE Mobile') {
+        box.style.display = 'block';
+        provLbl.textContent = 'CBE Account Number & Name';
+        numEl.textContent = paymentAccountsConfig.cbeAccount || '1000482917365';
+        nameEl.textContent = 'Account Name: ' + (paymentAccountsConfig.cbeName || 'E Delivery');
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    const copyPayBtnEl = document.getElementById('copyPayAccountBtn');
+    if (copyPayBtnEl) {
+      copyPayBtnEl.addEventListener('click', async () => {
+        const val = (document.getElementById('payAccountNumberVal')?.textContent || '').trim();
+        if (!val) return;
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast('Copied: ' + val);
+        } catch (_) {
+          showToast('Account: ' + val);
+        }
+      });
+    }
+
+    // Payment method selection
+    document.querySelectorAll('.pay-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pay-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.paymentMethod = btn.dataset.pay;
+        renderSelectedPaymentAccountBox();
+      });
+    });
+    renderSelectedPaymentAccountBox();
+
+    // Place Order -> Syncs straight to E Service Provider App via Supabase
+    document.getElementById('placeOrderBtn').addEventListener('click', async () => {
+      if (!state.cart.length) return;
+      const address = document.getElementById('deliveryAddressInput').value.trim() || state.address;
+      const phone = document.getElementById('deliveryPhoneInput').value.trim() || (state.user && state.user.phone) || '';
+      const note = document.getElementById('deliveryNoteInput').value.trim();
+      const paymentRef = document.getElementById('paymentRefInput').value.trim();
+
+      if (!address || !phone) {
+        showToast('Please enter drop-off address and phone number');
+        return;
+      }
+
+      const subTotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const deliveryFee = Math.max(...state.cart.map(c => c.fee || 60));
+      const grandTotal = subTotal + deliveryFee;
+
+      const handoverPin = String(Math.floor(1000 + Math.random() * 9000));
+      const order = {
+        id: 'ERG-' + Date.now().toString().slice(-6),
+        handoverPin,
+        customerEmail: String(state.user.email || '').trim().toLowerCase(),
+        customerName: state.user.name,
+        customerPhone: phone,
+        city: state.city,
+        address,
+        note,
+        paymentMethod: state.paymentMethod,
+        paymentRef,
+        items: state.cart.map(c => ({ name: c.name, storeName: c.storeName, qty: c.qty, price: c.price, image: c.image || '' })),
+        subTotal,
+        deliveryFee,
+        total: grandTotal,
+        status: 'pending',
+        providerEmail: '',
+        providerName: '',
+        providerPhone: '',
+        customerReceiptStatus: 'pending',
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+
+      state.orders.unshift(order);
+      state.cart = [];
+      state.address = address;
+      saveLocal();
+      renderStores();
+      renderCart();
+      renderOrders();
+      switchTab('orders');
+      showToast('Order placed!');
+      await syncCustomerAndOrders(true);
+      refreshAgentPresenceOnly();
+    });
+
+    // =========================================================================
+    // LIVE ORDERS & TRACKING RENDERER
+    // =========================================================================
+    function statusBadgeInfo(st) {
+      const map = {
+        pending: ['st-pending', 'Waiting for Rider'],
+        accepted: ['st-accepted', 'Rider Assigned'],
+        picked_up: ['st-picked_up', 'Picked Up'],
+        on_the_way: ['st-on_the_way', 'On The Way'],
+        delivered: ['st-delivered', 'Delivered'],
+        cancelled: ['st-cancelled', 'Cancelled']
+      };
+      return map[st] || ['st-pending', st || 'Pending'];
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById('ordersContainer');
+      if (!state.orders.length) {
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No orders yet. Place your first E delivery from Browse.</div>`;
+        return;
+      }
+
+      const stepOrder = ['pending', 'accepted', 'picked_up', 'on_the_way', 'delivered'];
+
+      wrap.innerHTML = state.orders.map(o => {
+        let [cls, label] = statusBadgeInfo(o.status);
+        if (o.status === 'accepted' && !o.adminDispatchApproved) {
+          cls = 'st-pending';
+          label = 'Awaiting Admin Approval';
+        }
+        const curIdx = stepOrder.indexOf(o.status);
+        const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+        const pinCode = o.handoverPin || '----';
+        const isExpanded = Boolean(window.__expandedCustomerReceipts && window.__expandedCustomerReceipts[o.id]);
+        return `
+          <div class="order-card" style="padding:13px 15px;">
+            <div data-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:0.9rem; color:var(--blue-600); font-weight:800;">🧾</span>
+                <strong style="font-size:0.98rem; color:var(--navy-900); letter-spacing:0.02em;">${o.id}</strong>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="status-pill ${cls}">${label}</span>
+                <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExpanded ? '▴' : '▾'}</span>
+              </div>
+            </div>
+
+            <div data-receipt-details="${o.id}" style="display:${isExpanded ? 'block' : 'none'}; margin-top:11px; padding-top:11px; border-top:1px solid #e2e8f0;">
+              <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
+              <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
+              <div style="font-size:0.84rem; font-weight:600; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
+              <div style="font-size:0.77rem; color:var(--muted);">📍 ${o.address}</div>
+              <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">💳 ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
+
+              ${o.status !== 'cancelled' && o.status !== 'delivered' ? `
+                <div style="margin-top:9px; padding:8px 11px; border-radius:11px; background:#f0fdf4; border:1px dashed #6ee7b7; display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.76rem; font-weight:700; color:#065f46;">🔐 Delivery Handover PIN (Give to Rider):</span>
+                  <strong style="font-size:1rem; letter-spacing:3px; color:#047857;">${pinCode}</strong>
+                </div>
+              ` : ''}
+
+              ${o.providerName ? `
+                <div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:#eff6ff; font-size:0.8rem; color:var(--navy-900); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span>🛵 <strong>Rider:</strong> ${o.providerName}</span>
+                  ${o.providerPhone ? `<a href="tel:${o.providerPhone}" style="color:var(--blue-600);font-weight:800;text-decoration:none;">📞 Call</a>` : ''}
+                </div>
+              ` : ''}
+
+              ${o.disputed || o.customerClaimNotReceived ? `
+                <div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:#fff1f2; border:1px solid #fecdd3; font-size:0.78rem; font-weight:700; color:var(--rose-600);">
+                  ⚠️ Dispute Under Admin Review: ${o.disputeNote || 'Not received reported'}
+                </div>
+              ` : ''}
+
+              ${o.status !== 'cancelled' ? `
+                <div class="timeline">
+                  <div class="tl-step ${curIdx >= 0 ? 'done' : ''}">Order Placed &amp; Broadcasted</div>
+                  <div class="tl-step ${curIdx >= 1 ? 'done' : ''}">${o.status === 'accepted' && !o.adminDispatchApproved ? 'Rider Accepted — Waiting for Admin Approval' : 'Rider Accepted &amp; Approved by Admin'}</div>
+                  <div class="tl-step ${curIdx >= 2 ? 'done' : ''}">Package / Meal Picked Up</div>
+                  <div class="tl-step ${curIdx >= 3 ? 'done' : ''}">Rider On The Way</div>
+                  <div class="tl-step ${curIdx >= 4 ? 'done' : ''}">Delivered at Drop-off</div>
+                </div>
+              ` : ''}
+
+              ${o.status === 'pending' ? `
+                <button type="button" class="btn-secondary" data-cancel-ord="${o.id}" style="color:var(--rose-600); border-color:#fecdd3; margin-top:6px;">Cancel Order</button>
+              ` : ''}
+
+              ${o.status === 'delivered' && !o.adminDeliveryConfirmed && o.customerReceiptStatus !== 'received' ? `
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                  <button type="button" class="btn-primary" data-confirm-received="${o.id}" style="padding:10px; font-size:0.8rem; background:var(--emerald-600);">✅ Received Item</button>
+                  <button type="button" class="btn-secondary" data-not-received="${o.id}" style="margin-top:0; padding:10px; font-size:0.8rem; color:var(--rose-600); border-color:#fecdd3;">⚠️ Not Received</button>
+                </div>
+              ` : ''}
+
+              ${o.customerReceiptStatus === 'received' || o.adminDeliveryConfirmed ? `
+                <div style="margin-top:8px; font-size:0.76rem; font-weight:700; color:var(--emerald-600);">✅ Receipt Confirmed</div>
+                ${o.providerName ? (
+                  o.riderRating ? `
+                    <div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:#fefce8; border:1px solid #fde047; font-size:0.8rem; color:#854d0e;">
+                      ⭐ <strong>Your Rider Rating (${o.providerName}):</strong> ${'★'.repeat(Number(o.riderRating))}${'☆'.repeat(5 - Number(o.riderRating))} (${o.riderRating}/5)${o.riderReview ? ' — “' + o.riderReview + '”' : ''}
+                    </div>
+                  ` : `
+                    <div style="margin-top:9px; padding:11px 12px; border-radius:12px; background:linear-gradient(155deg,#fffbeb,#fef3c7); border:1.5px solid #fcd34d;">
+                      <div style="font-size:0.8rem; font-weight:800; color:#92400e; margin-bottom:6px;">⭐ Rate Rider: ${o.providerName}</div>
+                      <div style="display:flex; gap:6px; margin-bottom:8px;" data-star-group="${o.id}">
+                        ${[1,2,3,4,5].map(n => `
+                          <button type="button" data-pick-star="${o.id}:${n}" style="flex:1; padding:7px 0; border-radius:9px; border:1.5px solid #f59e0b; background:${Number(window.__draftRiderStars?.[o.id] || 5) >= n ? '#f59e0b' : '#ffffff'}; color:${Number(window.__draftRiderStars?.[o.id] || 5) >= n ? '#ffffff' : '#b45309'}; font-size:0.95rem; font-weight:800; cursor:pointer;">★</button>
+                        `).join('')}
+                      </div>
+                      <input type="text" data-rider-review-input="${o.id}" placeholder="Optional comment about delivery speed & service..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid #fcd34d; background:#ffffff; font-size:0.8rem; margin-bottom:8px;" />
+                      <button type="button" data-submit-rider-rating="${o.id}" style="width:100%; padding:9px; border-radius:10px; border:none; background:linear-gradient(135deg,#d97706,#b45309); color:#ffffff; font-weight:800; font-size:0.82rem; cursor:pointer;">Submit Rider Rating</button>
+                    </div>
+                  `
+                ) : ''}
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      window.__expandedCustomerReceipts = window.__expandedCustomerReceipts || {};
+      wrap.querySelectorAll('[data-toggle-receipt]').forEach(hdr => {
+        hdr.addEventListener('click', () => {
+          const id = hdr.dataset.toggleReceipt;
+          window.__expandedCustomerReceipts[id] = !window.__expandedCustomerReceipts[id];
+          renderOrders();
+        });
+      });
+
+      wrap.querySelectorAll('[data-cancel-ord]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ord = state.orders.find(x => x.id === btn.dataset.cancelOrd);
+          if (!ord || ord.status !== 'pending') return;
+          ord.status = 'cancelled';
+          ord.updatedAt = Date.now();
+          saveLocal();
+          renderOrders();
+          showToast('Order cancelled');
+          await syncCustomerAndOrders(true);
+        });
+      });
+
+      wrap.querySelectorAll('[data-confirm-received]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ord = state.orders.find(x => x.id === btn.dataset.confirmReceived);
+          if (!ord) return;
+          ord.customerReceiptStatus = 'received';
+          window.__expandedCustomerReceipts[ord.id] = true;
+          ord.disputed = false;
+          ord.customerClaimNotReceived = false;
+          ord.updatedAt = Date.now();
+          saveLocal();
+          renderOrders();
+          showToast('Thank you! Delivery receipt confirmed');
+          await syncCustomerAndOrders(true);
+        });
+      });
+
+      
+      window.__draftRiderStars = window.__draftRiderStars || {};
+      wrap.querySelectorAll('[data-pick-star]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [oid, val] = btn.dataset.pickStar.split(':');
+          window.__draftRiderStars[oid] = Number(val);
+          renderOrders();
+        });
+      });
+
+      wrap.querySelectorAll('[data-submit-rider-rating]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const oid = btn.dataset.submitRiderRating;
+          const ord = state.orders.find(x => x.id === oid);
+          if (!ord) return;
+          const stars = Number(window.__draftRiderStars?.[oid] || 5);
+          const revInp = wrap.querySelector(`[data-rider-review-input="${oid}"]`);
+          const review = revInp ? revInp.value.trim() : '';
+          ord.riderRating = stars;
+          ord.riderReview = review;
+          ord.riderRatedAt = Date.now();
+          ord.updatedAt = Date.now();
+          saveLocal();
+          renderOrders();
+          showToast(`Rated ${ord.providerName || 'Rider'} ${stars}/5 ★`);
+          await syncCustomerAndOrders(true);
+        });
+      });
+
+      wrap.querySelectorAll('[data-not-received]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ord = state.orders.find(x => x.id === btn.dataset.notReceived);
+          if (!ord) return;
+          ord.customerReceiptStatus = 'not_received';
+          ord.customerClaimNotReceived = true;
+          ord.disputed = true;
+          ord.disputeNote = 'Customer reported item NOT received after rider marked delivered';
+          ord.updatedAt = Date.now();
+          saveLocal();
+          renderOrders();
+          showToast('Reported to Admin! Our team will verify immediately');
+          await syncCustomerAndOrders(true);
+        });
+      });
+    }
+
+    // =========================================================================
+    // SETTINGS ACTIONS
     // =========================================================================
     const settingsModal = document.getElementById('settingsModal');
     const settingsModalTitle = document.getElementById('settingsModalTitle');
@@ -2039,7 +2495,10 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         state.settings.language = val;
         saveLocal();
         applySettingsUI();
-        renderAllBoards();
+        renderStores();
+        renderCart();
+        renderOrders();
+        syncCustomerAndOrders(true);
         showToast('Language updated');
       });
     });
@@ -2053,7 +2512,10 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         state.settings.currency = val;
         saveLocal();
         applySettingsUI();
-        renderAllBoards();
+        renderStores();
+        renderCart();
+        renderOrders();
+        syncCustomerAndOrders(true);
         showToast('Currency set to ' + val);
       });
     });
@@ -2067,6 +2529,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         state.settings.textSize = val;
         saveLocal();
         applySettingsUI();
+        syncCustomerAndOrders(true);
         showToast('Text size: ' + val);
       });
     });
@@ -2074,7 +2537,8 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
     document.getElementById('ethCalendarToggle').addEventListener('change', (e) => {
       state.settings.ethCalendar = Boolean(e.target.checked);
       saveLocal();
-      renderAllBoards();
+      renderOrders();
+      syncCustomerAndOrders(true);
       showToast(state.settings.ethCalendar ? 'Ethiopian Calendar enabled' : 'Gregorian Calendar enabled');
     });
 
@@ -2084,36 +2548,41 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         try { await Notification.requestPermission(); } catch (_) {}
       }
       saveLocal();
-      showToast(state.settings.pushEnabled ? 'Order alerts enabled' : 'Order alerts muted');
+      syncCustomerAndOrders(true);
+      showToast(state.settings.pushEnabled ? 'Notifications enabled' : 'Notifications muted');
     });
 document.getElementById('backupCsvRow').addEventListener('click', () => {
-      const headers = ['order_id', 'date_iso', 'customer_name', 'customer_phone', 'address', 'items', 'payment_method', 'total_etb', 'status'];
+      const headers = ['order_id', 'date_iso', 'city', 'address', 'items', 'payment_method', 'payment_ref', 'subtotal_etb', 'delivery_fee_etb', 'total_etb', 'status', 'provider_name', 'provider_phone'];
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const rows = [headers.join(',')];
-      state.feedOrders.filter(o => o && o.providerEmail === state.user.email).forEach(o => {
+      state.orders.forEach(o => {
         const itemsStr = (o.items || []).map(i => `${i.qty}x ${i.name}`).join('; ');
         rows.push([
           o.id,
           new Date(o.createdAt || Date.now()).toISOString(),
-          o.customerName || '',
-          o.customerPhone || '',
-          o.address || '',
+          o.city,
+          o.address,
           itemsStr,
-          o.paymentMethod || '',
+          o.paymentMethod,
+          o.paymentRef || '',
+          o.subTotal || 0,
+          o.deliveryFee || 0,
           o.total || 0,
-          o.status || ''
+          o.status,
+          o.providerName || '',
+          o.providerPhone || ''
         ].map(esc).join(','));
       });
       const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ergaa-provider-deliveries-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `ergaa-customer-backup-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('CSV delivery report downloaded');
+      showToast('CSV backup downloaded');
     });
 
     const csvFileInput = document.getElementById('csvFileInput');
@@ -2122,14 +2591,61 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const text = String(reader.result || '');
           const lines = text.split(/\r?\n/).filter(l => l.trim());
           if (lines.length < 2) throw new Error('Empty CSV');
-          showToast(`Verified ${lines.length - 1} record(s) in CSV backup`);
+          const parseLine = (line) => {
+            const out = []; let cur = ''; let inQ = false;
+            for (let i = 0; i < line.length; i++) {
+              const ch = line[i];
+              if (ch === '"') {
+                if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+                else inQ = !inQ;
+              } else if (ch === ',' && !inQ) {
+                out.push(cur); cur = '';
+              } else cur += ch;
+            }
+            out.push(cur);
+            return out;
+          };
+          const existingIds = new Set(state.orders.map(o => o.id));
+          let imported = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseLine(lines[i]);
+            const id = (cols[0] || '').trim();
+            if (!id || existingIds.has(id)) continue;
+            const createdMs = Date.parse(cols[1]) || Date.now();
+            state.orders.push({
+              id,
+              customerEmail: String(state.user.email || '').trim().toLowerCase(),
+              customerName: state.user.name,
+              customerPhone: state.user.phone,
+              city: cols[2] || state.city,
+              address: cols[3] || '',
+              items: [{ name: cols[4] || 'Restored Order', storeName: 'E Delivery', qty: 1, price: Number(cols[7]) || 0 }],
+              paymentMethod: cols[5] || 'Telebirr',
+              paymentRef: cols[6] || '',
+              subTotal: Number(cols[7]) || 0,
+              deliveryFee: Number(cols[8]) || 0,
+              total: Number(cols[9]) || 0,
+              status: cols[10] || 'delivered',
+              providerName: cols[11] || '',
+              providerPhone: cols[12] || '',
+              createdAt: createdMs,
+              updatedAt: Date.now()
+            });
+            existingIds.add(id);
+            imported++;
+          }
+          state.orders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocal();
+          renderOrders();
+          await syncCustomerAndOrders(true);
+          showToast(`Restored ${imported} order(s) from CSV`);
         } catch (_) {
-          showToast('Invalid CSV file');
+          showToast('Invalid CSV backup file');
         }
         csvFileInput.value = '';
       };
@@ -2155,6 +2671,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
         state.settings.pinCode = pin;
         saveLocal();
         applySettingsUI();
+        syncCustomerAndOrders(true);
         settingsModal.classList.remove('open');
         showToast('4-digit PIN lock enabled');
       });
@@ -2164,6 +2681,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
           state.settings.pinCode = '';
           saveLocal();
           applySettingsUI();
+          syncCustomerAndOrders(true);
           settingsModal.classList.remove('open');
           showToast('PIN lock turned off');
         });
@@ -2182,15 +2700,15 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     });
 
     document.getElementById('emailSupportRow').addEventListener('click', () => {
-      const subject = encodeURIComponent(`E Rider Support — ${state.user ? state.user.email : ''}`);
-      const body = encodeURIComponent(`Hello E Dispatch Team,\n\nRider: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nZone: ${state.zone}\n\nIssue:\n`);
+      const subject = encodeURIComponent(`E Delivery Support — ${state.user ? state.user.email : ''}`);
+      const body = encodeURIComponent(`Hello E Support Team,\n\nCustomer: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nCity: ${state.city}\n\nHow can we help you?\n`);
       window.location.href = `mailto:support@ergaadelivery.com?subject=${subject}&body=${body}`;
     });
 
     document.getElementById('signOutRow').addEventListener('click', () => {
       state.user = null;
       saveLocal();
-      window.__providerSyncOpenedToastShown = false;
+      window.__customerSyncOpenedToastShown = false;
       document.getElementById('appShell').classList.remove('active');
       document.getElementById('authScreen').classList.remove('hidden');
       showToast('Signed out');
@@ -2211,20 +2729,26 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+    document.getElementById('jumpOrdersBtn').addEventListener('click', () => switchTab('orders'));
+    function updateLocationDisplays() {
+      const topName = document.getElementById('topUserNameLabel');
+      if (topName && state.user) topName.textContent = state.user.name || 'Customer';
+      const gpsLbl = document.getElementById('liveGpsStatusText');
+      const modalGpsLbl = document.getElementById('modalGpsCoordInfo');
+      const coordText = (state.gpsLat && state.gpsLng)
+        ? `🛰️ Live GPS pinned: ${Number(state.gpsLat).toFixed(5)}, ${Number(state.gpsLng).toFixed(5)}`
+        : '';
+      if (gpsLbl) gpsLbl.textContent = coordText;
+      if (modalGpsLbl) modalGpsLbl.textContent = coordText;
+      const summaryEl = document.getElementById('modalCurrentLocSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `📍 ${state.city}${state.address ? ' • ' + state.address : ''}`;
+      }
+    }
 
-    document.getElementById('toggleDutyBtn').addEventListener('click', () => {
-      state.online = !state.online;
-      saveLocal();
-      applySettingsUI();
-      renderAllBoards();
-      showToast(state.online ? 'You are Online — receiving requests' : 'You are Offline');
-    });
-
-    document.getElementById('refreshFeedBtn').addEventListener('click', () => pollOrdersFeed(false));
-
-    document.getElementById('riderUseLiveGpsBtn').addEventListener('click', () => {
-      const statusEl = document.getElementById('riderGpsStatusText');
-      const zoneInp = document.getElementById('providerZoneInput');
+    function captureLiveGpsLocation(targetInputId, statusElId) {
+      const statusEl = document.getElementById(statusElId);
+      const addrInp = document.getElementById(targetInputId);
       if (!navigator.geolocation) {
         showToast('GPS not supported on this device');
         return;
@@ -2236,143 +2760,156 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
           const lng = pos.coords.longitude;
           state.gpsLat = lat;
           state.gpsLng = lng;
-          let detectedZone = `GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+          let readablePlace = `GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
           try {
             const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
             if (resp.ok) {
               const geo = await resp.json();
-              const addrObj = (geo && geo.address) || {};
-              const cityPart = addrObj.city || addrObj.town || addrObj.village || addrObj.state_district || addrObj.county || '';
-              const subPart = addrObj.suburb || addrObj.neighbourhood || addrObj.quarter || addrObj.road || '';
-              const joined = [cityPart, subPart].filter(Boolean).join(' — ');
-              if (joined) detectedZone = joined;
+              if (geo) {
+                const addrObj = geo.address || {};
+                const cityPart = addrObj.city || addrObj.town || addrObj.village || addrObj.state_district || addrObj.county || '';
+                const subPart = addrObj.suburb || addrObj.neighbourhood || addrObj.quarter || addrObj.road || '';
+                const detectedZone = [cityPart, subPart].filter(Boolean).join(' — ');
+                if (detectedZone) {
+                  state.city = detectedZone;
+                  const sCity = document.getElementById('savedCityInput');
+                  const mCity = document.getElementById('modalCityInput');
+                  if (sCity) sCity.value = detectedZone;
+                  if (mCity) mCity.value = detectedZone;
+                }
+                if (geo.display_name) {
+                  const shortParts = geo.display_name.split(',').slice(0, 3).map(s => s.trim()).filter(Boolean);
+                  if (shortParts.length) readablePlace = `${shortParts.join(', ')} (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                }
+              }
             }
           } catch (_) {}
-          state.zone = detectedZone;
-          if (zoneInp) zoneInp.value = detectedZone;
-          if (statusEl) statusEl.textContent = `🛰️ Live GPS pinned: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          state.address = readablePlace;
+          if (addrInp) addrInp.value = readablePlace;
+          const savedInp = document.getElementById('savedAddressInput');
+          const modalInp = document.getElementById('modalManualAddressInput');
+          const dropInp = document.getElementById('deliveryAddressInput');
+          if (savedInp) savedInp.value = readablePlace;
+          if (modalInp) modalInp.value = readablePlace;
+          if (dropInp) dropInp.value = readablePlace;
           saveLocal();
-          renderAllBoards();
-          await cloudUpsertRow('ergaa_provider:' + state.user.email, {
-            user: state.user,
-            passwordHash: state.user.passwordHash || '',
-            zone: state.zone,
-            gpsLat: state.gpsLat,
-            gpsLng: state.gpsLng,
-            settings: state.settings
-          }).catch(() => {});
-          showToast('Live GPS zone updated');
+          updateLocationDisplays();
+          showToast('Live GPS location updated');
+          await syncCustomerAndOrders(true);
         },
-        () => {
+        (err) => {
           if (statusEl) statusEl.textContent = '';
           showToast('Enable location permission to use Live GPS');
         },
         { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
       );
-    });
-
-    document.getElementById('riderAllZonesBtn').addEventListener('click', () => {
-      const zoneInp = document.getElementById('providerZoneInput');
-      if (zoneInp) zoneInp.value = 'All Zones';
-      state.zone = 'All Zones';
-      saveLocal();
-      renderAllBoards();
-      showToast('Set to All Zones');
-    });
-
-    document.getElementById('saveProviderProfileBtn').addEventListener('click', async () => {
-      state.zone = document.getElementById('providerZoneInput').value.trim() || 'All Zones';
-      const newPhone = document.getElementById('providerPhoneInput').value.trim();
-      if (newPhone) state.user.phone = newPhone;
-      document.getElementById('profilePhone').textContent = state.user.phone || '';
-      saveLocal();
-      renderAllBoards();
-      await cloudUpsertRow('ergaa_provider:' + state.user.email, {
-        user: state.user,
-        passwordHash: state.user.passwordHash || '',
-        zone: state.zone,
-        settings: state.settings
-      }).catch(() => {});
-      showToast('Rider profile saved');
-    });
-
-
-    const submitWithdrawBtn = document.getElementById('submitTelebirrWithdrawBtn');
-    if (submitWithdrawBtn) {
-      submitWithdrawBtn.addEventListener('click', async () => {
-        if (!state.user) return;
-        if (GOV.lock && GOV.lock.locked) { showToast('System is paused — withdrawals are unavailable right now'); return; }
-        if (GOV.suspended && GOV.suspended.suspended) { showToast('Your account is suspended'); return; }
-        const me = String(state.user.email || '').trim().toLowerCase();
-        const phone = (document.getElementById('withdrawTelebirrPhone')?.value || '').trim();
-        const holder = (document.getElementById('withdrawTelebirrName')?.value || '').trim() || state.user.name || 'Rider';
-        const amt = Number(document.getElementById('withdrawAmountInput')?.value || 0);
-        const avail = wdAvail(me, null);
-
-        if (!phone || !wdValidPhone(phone)) { showToast('Enter a valid Telebirr number (09… / 07… / +251…)'); return; }
-        if (!amt || amt < 10) { showToast('Minimum withdrawal is 10 ETB'); return; }
-        if (amt > avail + 0.01) { showToast('Amount exceeds available balance (' + money(avail) + ')'); return; }
-
-        const now = Date.now();
-        const reqObj = {
-          id: 'WD-' + String(now).slice(-6) + String(Math.floor(10 + Math.random() * 90)),
-          riderEmail: me,
-          riderName: state.user.name || 'Rider',
-          telebirrPhone: phone,
-          telebirrName: holder,
-          amount: amt,
-          status: 'pending',
-          createdAt: now,
-          updatedAt: now,
-          reviewDeadline: now + WD_REVIEW_MS
-        };
-
-        if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
-        state.withdrawals.unshift(Object.assign({ _unsynced: true }, reqObj));
-        saveLocal();
-        document.getElementById('withdrawAmountInput').value = '';
-        renderAllBoards();
-
-        submitWithdrawBtn.disabled = true;
-        try {
-          await cloudUpsertRow(WD_PREFIX + reqObj.id, reqObj);
-          const l = state.withdrawals.find(x => x.id === reqObj.id);
-          if (l) delete l._unsynced;
-          saveLocal();
-          govSheet('⏳ Withdrawal submitted',
-            '<b>' + money(amt) + '</b> to Telebirr <b>' + govEsc(phone) + '</b>.<br><br>The admin has <b>30 minutes</b> to review it. If it is not reviewed by then, it is released automatically after the system checks your balance and number.<br><br>You will see <b>Successful</b> or <b>Rejected</b> here.',
-            [{ label: 'Got it', kind: 'ok' }]);
-        } catch (_) {
-          showToast('Saved on this phone — will send when online');
-        } finally {
-          submitWithdrawBtn.disabled = false;
-        }
-      });
     }
+
+    document.getElementById('topUserProfileBtn').addEventListener('click', () => {
+      if (state.user) {
+        document.getElementById('modalUserName').textContent = state.user.name || 'Customer';
+        document.getElementById('modalUserEmail').textContent = state.user.email || '';
+      }
+      document.getElementById('modalCityInput').value = state.city || '';
+      document.getElementById('modalManualAddressInput').value = state.address || '';
+      updateLocationDisplays();
+      document.getElementById('userLocationModal').classList.add('open');
+    });
+
+    document.getElementById('closeUserLocModalBtn').addEventListener('click', () => {
+      document.getElementById('userLocationModal').classList.remove('open');
+    });
+    document.getElementById('userLocationModal').addEventListener('click', (e) => {
+      if (e.target.id === 'userLocationModal') e.target.classList.remove('open');
+    });
+
+    document.getElementById('modalLiveGpsBtn').addEventListener('click', () => {
+      captureLiveGpsLocation('modalManualAddressInput', 'modalGpsCoordInfo');
+    });
+    document.getElementById('modalManualFocusBtn').addEventListener('click', () => {
+      const inp = document.getElementById('modalManualAddressInput');
+      if (inp) { inp.focus(); inp.select(); }
+    });
+    document.getElementById('saveModalLocationBtn').addEventListener('click', async () => {
+      state.city = document.getElementById('modalCityInput').value.trim() || 'Adama';
+      state.address = document.getElementById('modalManualAddressInput').value.trim();
+      document.getElementById('savedCityInput').value = state.city || '';
+      document.getElementById('savedAddressInput').value = state.address;
+      document.getElementById('deliveryAddressInput').value = state.address;
+      saveLocal();
+      updateLocationDisplays();
+      document.getElementById('userLocationModal').classList.remove('open');
+      showToast('Location saved');
+      await syncCustomerAndOrders(true);
+    });
+
+    document.getElementById('useLiveGpsBtn').addEventListener('click', () => {
+      captureLiveGpsLocation('savedAddressInput', 'liveGpsStatusText');
+    });
+    document.getElementById('focusManualLocBtn').addEventListener('click', () => {
+      const inp = document.getElementById('savedAddressInput');
+      if (inp) { inp.focus(); inp.select(); }
+    });
+
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCategory = chip.dataset.cat;
+        renderStores();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderStores();
+    });
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      state.cart = [];
+      saveLocal();
+      renderStores();
+      renderCart();
+      showToast('Cart cleared');
+    });
+
+    document.getElementById('refreshOrdersBtn').addEventListener('click', () => syncCustomerAndOrders(false));
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      state.city = document.getElementById('savedCityInput').value.trim() || 'Adama';
+      state.address = document.getElementById('savedAddressInput').value.trim();
+      updateLocationDisplays();
+      document.getElementById('deliveryAddressInput').value = state.address;
+      saveLocal();
+      showToast('Delivery address saved');
+      await syncCustomerAndOrders(true);
+    });
 
     function enterApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.add('active');
 
-      document.getElementById('profileName').textContent = `${state.user.name || 'Rider'} (${state.user.vehicle || 'Courier'})`;
+      document.getElementById('profileName').textContent = state.user.name || 'Customer';
       document.getElementById('profileEmail').textContent = state.user.email || '';
       document.getElementById('profilePhone').textContent = state.user.phone || '';
-      document.getElementById('activeRiderNameLabel').textContent = state.user.name || 'Rider';
-      document.getElementById('providerZoneInput').value = state.zone || 'All Zones';
-      document.getElementById('providerPhoneInput').value = state.user.phone || '';
-      const wPhone = document.getElementById('withdrawTelebirrPhone'); if (wPhone && !wPhone.value) wPhone.value = state.user.phone || '';
-      const wName = document.getElementById('withdrawTelebirrName'); if (wName && !wName.value) wName.value = state.user.name || '';
+      updateLocationDisplays();
+      document.getElementById('savedCityInput').value = state.city || '';
+      document.getElementById('savedAddressInput').value = state.address || '';
+      document.getElementById('deliveryAddressInput').value = state.address || '';
+      document.getElementById('deliveryPhoneInput').value = state.user.phone || '';
 
       applySettingsUI();
-      renderAllBoards();
+      renderStores();
+      renderCart();
+      renderOrders();
 
       if (state.settings.pinCode) {
         document.getElementById('pinLockOverlay').classList.add('open');
       }
-      pollOrdersFeed(true);
+      syncCustomerAndOrders(true);
     }
 
-    setInterval(() => { if ((state.admin || state.user) && document.visibilityState === 'visible' && navigator.onLine !== false) { pollOrdersFeed(true); } }, 30000);
+    setInterval(() => { if ((state.admin || state.user) && document.visibilityState === 'visible' && navigator.onLine !== false) { syncCustomerAndOrders(true); } }, 18000);
 
     if (state.user && state.user.email) {
       setTimeout(() => enterApp(), 0);
@@ -2384,7 +2921,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       if (!chip) return;
       chip.style.cursor = 'pointer';
       chip.addEventListener('click', async () => {
-        await pollOrdersFeed(false);
+        await syncCustomerAndOrders(false);
         if (lastSyncError) {
           showToast('Offline: ' + lastSyncError);
         }
@@ -2397,7 +2934,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v37')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v38')) {
             reg.update().catch(() => {});
           }
         });
@@ -2408,16 +2945,16 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v39';
+    const APP_BUILD = 'v40';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
       if (el) el.textContent = APP_BUILD;
       try { if (/[?&]_u=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
       let info = null;
-      try { info = JSON.parse(localStorage.getItem('ergaa_just_updated_provider') || 'null'); } catch (_) {}
+      try { info = JSON.parse(localStorage.getItem('ergaa_just_updated_customer') || 'null'); } catch (_) {}
       if (!info) return;
-      try { localStorage.removeItem('ergaa_just_updated_provider'); } catch (_) {}
+      try { localStorage.removeItem('ergaa_just_updated_customer'); } catch (_) {}
       setTimeout(() => {
         showToast('Updated');
       }, 600);
@@ -2431,7 +2968,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
         showToast('Could not reach the server. Update cancelled.');
         return;
       }
-      try { localStorage.setItem('ergaa_just_updated_provider', JSON.stringify({ from: APP_BUILD, to: newVersion || APP_BUILD })); } catch (_) {}
+      try { localStorage.setItem('ergaa_just_updated_customer', JSON.stringify({ from: APP_BUILD, to: newVersion || APP_BUILD })); } catch (_) {}
       try {
         if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -2593,7 +3130,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
 
     function getChatRowKey() {
       if (!state.user || !state.user.email) return '';
-      return CHAT_PREFIX + 'provider:' + state.user.email.trim().toLowerCase();
+      return CHAT_PREFIX + 'customer:' + state.user.email.trim().toLowerCase();
     }
 
     function isSupportAgentCurrentlyLive(pres) {
@@ -2603,9 +3140,9 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     }
 
     function buildDefaultWelcomeThread() {
-      const uName = (state.user && state.user.name) ? state.user.name : 'Rider';
+      const uName = (state.user && state.user.name) ? state.user.name : 'Customer';
       return {
-        role: 'provider',
+        role: 'customer',
         senderName: uName,
         senderEmail: state.user ? state.user.email : '',
         senderPhone: state.user ? (state.user.phone || '') : '',
@@ -2741,8 +3278,8 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
             : (remote.chatStatus || prevStatus || 'idle');
 
           supportChatThread = Object.assign({}, remote, {
-            role: 'provider',
-            senderName: (state.user && state.user.name) || remote.senderName || 'Rider',
+            role: 'customer',
+            senderName: (state.user && state.user.name) || remote.senderName || 'Customer',
             senderEmail: (state.user && state.user.email) || remote.senderEmail || '',
             senderPhone: (state.user && state.user.phone) || remote.senderPhone || '',
             chatStatus: nextStatus,
@@ -2830,7 +3367,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
         supportChatThread.messages.push({
           id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           from: 'user',
-          senderName: (state.user && state.user.name) || 'Rider',
+          senderName: (state.user && state.user.name) || 'Customer',
           text: txt,
           ts: Date.now()
         });
@@ -2858,7 +3395,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     const WD_PREFIX = 'ergaa_withdraw:';
     const WD_REVIEW_MS = 30 * 60 * 1000;
     const GOV_CACHE_KEY = 'ergaa_gov_cache_v1';
-    const GOV = { role: 'rider', lock: { locked: false }, suspended: null, admin: { wds: [], users: [], susp: {} } };
+    const GOV = { role: 'customer', lock: { locked: false }, suspended: null, admin: { wds: [], users: [], susp: {} } };
     try {
       const c = JSON.parse(localStorage.getItem(GOV_CACHE_KEY) || 'null');
       if (c && typeof c === 'object') { GOV.lock = c.lock || GOV.lock; GOV.suspended = c.suspended || null; }
@@ -2989,130 +3526,6 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       } catch (_) { /* offline: keep the last known state so a lock stays in force */ }
       govApplyUI();
     }
-
-    /* ==========================================================================
-       RIDER WITHDRAWALS: 30-minute admin review window, then automatic checks
-       ========================================================================== */
-    function wdValidPhone(p) {
-      const d = String(p || '').replace(/[\s\-()]/g, '');
-      return /^(?:\+251|251|0)?[79]\d{8}$/.test(d);
-    }
-    function wdOrders() { return (GOV.role === 'admin' ? state.orders : state.feedOrders) || []; }
-    function wdEarned70(email) {
-      return wdOrders()
-        .filter(o => o && String(o.providerEmail || '').trim().toLowerCase() === email && o.status === 'delivered')
-        .reduce((s, o) => s + ((Number(o.deliveryFee) > 0 ? Number(o.deliveryFee) : 60) * 0.70), 0);
-    }
-    function wdAvail(email, excludeId) {
-      const wds = GOV.role === 'admin' ? GOV.admin.wds : (state.withdrawals || []);
-      const committed = wds
-        .filter(w => w && w.id !== excludeId && w.status !== 'rejected' && String(w.riderEmail || '').trim().toLowerCase() === email)
-        .reduce((s, w) => s + Number(w.amount || 0), 0);
-      return Math.max(0, wdEarned70(email) - committed);
-    }
-    /* After the review window: auto-release if every check passes, auto-reject if not.
-       Skipped (request stays pending/held for the admin) while the system is shut down,
-       while the rider is suspended, or when orders are not loaded so balance can't be verified. */
-    async function wdAutoFinalize(w) {
-      if (!w || w.status !== 'pending') return null;
-      const dl = Number(w.reviewDeadline || 0);
-      if (!dl || Date.now() < dl) return null;
-      if (GOV.lock && GOV.lock.locked) return null;
-      if (!wdOrders().length) return null;
-      const email = String(w.riderEmail || '').trim().toLowerCase();
-      const s = await cloudGetRow(GOV_SUSP_PREFIX + 'rider:' + email).catch(() => null);
-      if (s && s.suspended) return null;
-      const fresh = await cloudGetRow(WD_PREFIX + w.id).catch(() => null);
-      if (!fresh) return null;
-      if (fresh.status !== 'pending') return fresh;
-      let reason = '';
-      if (!wdValidPhone(fresh.telebirrPhone)) reason = 'Invalid Telebirr phone number';
-      else if (Number(fresh.amount) > wdAvail(email, fresh.id) + 0.01) reason = 'Amount exceeds verified available balance';
-      const now = Date.now();
-      const done = Object.assign({}, fresh, reason
-        ? { status: 'rejected', rejectReason: 'Auto-check failed: ' + reason, decidedBy: 'system' }
-        : { status: 'paid', releasedBy: 'auto', note: 'Auto-released after the 30-minute review window' },
-        { decidedAt: now, updatedAt: now });
-      await cloudUpsertRow(WD_PREFIX + fresh.id, done);
-      return done;
-    }
-
-    /* ---------- Rider: sync withdrawal status from cloud, auto-release, show result ---------- */
-    let __wdBusy = false;
-    function wdShowResult(w) {
-      if (w.status === 'paid') {
-        govSheet('✅ Withdrawal successful',
-          '<b>' + money(w.amount) + '</b> was released to Telebirr <b>' + govEsc(w.telebirrPhone) + '</b>.' +
-          (w.txRef ? '<br>Reference: <b>' + govEsc(w.txRef) + '</b>' : '') +
-          '<br><span style="color:#64748b">' + (w.releasedBy === 'auto' ? 'Released automatically after the 30-minute review.' : 'Approved by admin.') + '</span>',
-          [{ label: 'Done', kind: 'ok' }]);
-      } else if (w.status === 'rejected') {
-        govSheet('❌ Withdrawal rejected',
-          'Your <b>' + money(w.amount) + '</b> request was rejected.<br>Reason: <b>' + govEsc(w.rejectReason || 'Rejected after review') + '</b><br><span style="color:#64748b">The amount is back in your available balance.</span>',
-          [{ label: 'OK', kind: 'danger' }]);
-      }
-    }
-    async function wdRiderSync() {
-      if (__wdBusy || !state.user) return;
-      __wdBusy = true;
-      try {
-        const me = String(state.user.email || '').trim().toLowerCase();
-        let rows;
-        try { rows = await govListPrefix(WD_PREFIX); } catch (_) { return; }
-        const mine = rows.map(r => r.payload).filter(p => p && p.id && String(p.riderEmail || '').trim().toLowerCase() === me);
-        const local = Array.isArray(state.withdrawals) ? state.withdrawals : [];
-        const byId = new Map(local.map(w => [w.id, w]));
-        const finished = [];
-        for (const c of mine) {
-          const l = byId.get(c.id);
-          if (l && l.status === 'pending' && (c.status === 'paid' || c.status === 'rejected')) finished.push(c);
-          byId.set(c.id, Object.assign({}, l || {}, c, { _unsynced: false }));
-        }
-        // push requests that were created offline
-        for (const l of local) {
-          if (l && l._unsynced && !mine.some(c => c.id === l.id)) {
-            try { const body = Object.assign({}, l); delete body._unsynced; await cloudUpsertRow(WD_PREFIX + l.id, body); const m = byId.get(l.id); if (m) m._unsynced = false; } catch (_) {}
-          }
-        }
-        state.withdrawals = Array.from(byId.values());
-        // older requests without a review window get a fresh 30 minutes so the admin can still review them
-        for (const w of state.withdrawals) {
-          if (w && w.status === 'pending' && !w.reviewDeadline && !w._unsynced) {
-            w.reviewDeadline = Date.now() + WD_REVIEW_MS;
-            try { const body = Object.assign({}, w); delete body._unsynced; await cloudUpsertRow(WD_PREFIX + w.id, body); } catch (_) {}
-          }
-        }
-        // automatic release / rejection once the 30 minutes are over
-        for (const w of state.withdrawals) {
-          if (w && w.status === 'pending' && Number(w.reviewDeadline) > 0 && Date.now() >= Number(w.reviewDeadline)) {
-            try {
-              const done = await wdAutoFinalize(w);
-              if (done && done.status && done.status !== 'pending') {
-                Object.assign(w, done, { _unsynced: false });
-                finished.push(done);
-              }
-            } catch (_) {}
-          }
-        }
-        state.wdSeen = state.wdSeen || {};
-        const fresh = finished.filter(f => state.wdSeen[f.id] !== f.status);
-        fresh.forEach(f => { state.wdSeen[f.id] = f.status; });
-        saveLocal();
-        renderAllBoards();
-        if (fresh.length) wdShowResult(fresh[0]);
-      } finally { __wdBusy = false; }
-    }
-    let __wdTickLast = 0;
-    setInterval(() => {
-      let expired = false;
-      document.querySelectorAll('[data-wd-dl]').forEach(el => {
-        const left = Number(el.dataset.wdDl) - Date.now();
-        if (left <= 0) { el.textContent = 'releasing…'; expired = true; } else { el.textContent = govFmtLeft(left); }
-      });
-      if (expired && Date.now() - __wdTickLast > 20000) { __wdTickLast = Date.now(); wdRiderSync(); }
-    }, 1000);
-    setInterval(() => { if (state.user && navigator.onLine !== false) wdRiderSync(); }, 15000);
-    setTimeout(() => { if (state.user) wdRiderSync(); }, 4000);
 
     /* ---------- boot ---------- */
     function govBoot() {

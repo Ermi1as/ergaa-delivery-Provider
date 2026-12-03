@@ -1,4 +1,4 @@
-# E Delivery - Service Provider – PWA
+# E Delivery - Customer – PWA
 
 ## Files
 - index.html – the full application
