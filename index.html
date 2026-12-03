@@ -718,6 +718,7 @@
         <div class="order-card">
           <div style="font-size:0.94rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;">💸 Withdraw to Telebirr</div>
           <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">Enter your Telebirr number and withdrawal amount from your 70% delivery fee earnings.</div>
+          <div style="font-size:0.74rem;background:#fffbeb;color:#92400e;border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.4;">⏱ The admin has <b>30 minutes</b> to review your request. After that it is released automatically if your balance and number check out. You will see <b>Successful</b> or <b>Rejected</b> below.</div>
           <div class="field">
             <label for="withdrawTelebirrPhone">Telebirr Phone Number</label>
             <input type="tel" id="withdrawTelebirrPhone" placeholder="09XXXXXXXX or +251 9XX XXX XXX" />
@@ -1614,18 +1615,30 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
           wListEl.innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);padding:20px;">No Telebirr withdrawals yet.</div>`;
         } else {
           wListEl.innerHTML = myWithdrawals.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(w => {
-            const st = (w.status || 'pending').toUpperCase();
+            const st = w.status === 'paid' ? 'SUCCESSFUL' : (w.status === 'rejected' ? 'REJECTED' : 'PENDING');
             const pillCls = w.status === 'paid' ? 'st-delivered' : (w.status === 'rejected' ? 'st-cancelled' : 'st-pending');
+            let detail = '';
+            if (w.status === 'pending') {
+              const dl = Number(w.reviewDeadline) || 0;
+              detail = dl
+                ? `<div style="font-size:0.72rem;color:#b45309;margin-top:5px;">⏳ Admin review: <b data-wd-dl="${dl}">…</b> left, then automatic release</div>`
+                : `<div style="font-size:0.72rem;color:#b45309;margin-top:5px;">⏳ Waiting for admin review</div>`;
+            } else if (w.status === 'paid') {
+              detail = `<div style="font-size:0.72rem;color:#047857;margin-top:5px;">✅ Money released${w.releasedBy === 'auto' ? ' automatically' : ' by admin'}${w.txRef ? ' • Ref ' + govEsc(w.txRef) : ''}</div>`;
+            } else if (w.status === 'rejected') {
+              detail = `<div style="font-size:0.72rem;color:#be123c;margin-top:5px;">❌ ${govEsc(w.rejectReason || 'Rejected after review')}</div>`;
+            }
             return `
               <div class="order-card" style="padding:12px 14px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                   <div>
                     <strong style="font-size:0.92rem; color:var(--navy-900);">${money(w.amount)} → Telebirr</strong>
-                    <div style="font-size:0.75rem; color:var(--muted);">${w.telebirrPhone} (${w.telebirrName || 'Rider'})</div>
+                    <div style="font-size:0.75rem; color:var(--muted);">${govEsc(w.telebirrPhone)} (${govEsc(w.telebirrName || 'Rider')})</div>
                     <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">${toEthiopianDateTime(w.createdAt)}</div>
                   </div>
                   <span class="status-pill ${pillCls}">${st}</span>
                 </div>
+                ${detail}
               </div>
             `;
           }).join('');
@@ -2288,51 +2301,49 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if (submitWithdrawBtn) {
       submitWithdrawBtn.addEventListener('click', async () => {
         if (!state.user) return;
+        if (GOV.lock && GOV.lock.locked) { showToast('System is paused — withdrawals are unavailable right now'); return; }
+        if (GOV.suspended && GOV.suspended.suspended) { showToast('Your account is suspended'); return; }
+        const me = String(state.user.email || '').trim().toLowerCase();
         const phone = (document.getElementById('withdrawTelebirrPhone')?.value || '').trim();
         const holder = (document.getElementById('withdrawTelebirrName')?.value || '').trim() || state.user.name || 'Rider';
         const amt = Number(document.getElementById('withdrawAmountInput')?.value || 0);
+        const avail = wdAvail(me, null);
 
-        const myHistory = (state.feedOrders || []).filter(o => o && o.providerEmail === state.user.email && o.status === 'delivered');
-        const earned70 = myHistory.reduce((s, o) => s + ((Number(o.deliveryFee) > 0 ? Number(o.deliveryFee) : 60) * 0.70), 0);
-        const alreadyWithdrawn = (state.withdrawals || []).filter(w => w && w.status !== 'rejected').reduce((s, w) => s + Number(w.amount || 0), 0);
-        const avail = Math.max(0, earned70 - alreadyWithdrawn);
+        if (!phone || !wdValidPhone(phone)) { showToast('Enter a valid Telebirr number (09… / 07… / +251…)'); return; }
+        if (!amt || amt < 10) { showToast('Minimum withdrawal is 10 ETB'); return; }
+        if (amt > avail + 0.01) { showToast('Amount exceeds available balance (' + money(avail) + ')'); return; }
 
-        if (!phone) {
-          showToast('Enter your Telebirr phone number');
-          return;
-        }
-        if (!amt || amt <= 0) {
-          showToast('Enter a valid withdrawal amount');
-          return;
-        }
-        if (amt > avail + 0.01) {
-          showToast('Amount exceeds available balance (' + money(avail) + ')');
-          return;
-        }
-
+        const now = Date.now();
         const reqObj = {
-          id: 'WD-' + Date.now().toString().slice(-6),
-          riderEmail: String(state.user.email || '').trim().toLowerCase(),
+          id: 'WD-' + String(now).slice(-6) + String(Math.floor(10 + Math.random() * 90)),
+          riderEmail: me,
           riderName: state.user.name || 'Rider',
           telebirrPhone: phone,
           telebirrName: holder,
           amount: amt,
           status: 'pending',
-          createdAt: Date.now()
+          createdAt: now,
+          updatedAt: now,
+          reviewDeadline: now + WD_REVIEW_MS
         };
 
         if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
-        state.withdrawals.unshift(reqObj);
+        state.withdrawals.unshift(Object.assign({ _unsynced: true }, reqObj));
         saveLocal();
         document.getElementById('withdrawAmountInput').value = '';
         renderAllBoards();
 
         submitWithdrawBtn.disabled = true;
         try {
-          await cloudUpsertRow('ergaa_withdraw:' + reqObj.id, reqObj);
-          showToast('Telebirr withdrawal request submitted');
+          await cloudUpsertRow(WD_PREFIX + reqObj.id, reqObj);
+          const l = state.withdrawals.find(x => x.id === reqObj.id);
+          if (l) delete l._unsynced;
+          saveLocal();
+          govSheet('⏳ Withdrawal submitted',
+            '<b>' + money(amt) + '</b> to Telebirr <b>' + govEsc(phone) + '</b>.<br><br>The admin has <b>30 minutes</b> to review it. If it is not reviewed by then, it is released automatically after the system checks your balance and number.<br><br>You will see <b>Successful</b> or <b>Rejected</b> here.',
+            [{ label: 'Got it', kind: 'ok' }]);
         } catch (_) {
-          showToast('Saved locally — will sync when online');
+          showToast('Saved on this phone — will send when online');
         } finally {
           submitWithdrawBtn.disabled = false;
         }
@@ -2364,7 +2375,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     setInterval(() => { if ((state.admin || state.user) && document.visibilityState === 'visible' && navigator.onLine !== false) { pollOrdersFeed(true); } }, 30000);
 
     if (state.user && state.user.email) {
-      enterApp();
+      setTimeout(() => enterApp(), 0);
     }
   
     // Tap the sync chip to retry immediately and display exact reason if Offline Mode persists
@@ -2397,7 +2408,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v38';
+    const APP_BUILD = 'v39';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -2836,6 +2847,289 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
         refreshAgentPresenceOnly();
       }
     }, 30000);
+
+  
+    /* ==========================================================================
+       GOVERNANCE: emergency shutdown (kill switch) + account suspension
+       Cloud rows:  ergaa_system_state | ergaa_suspend:<role>:<email> | ergaa_withdraw:<id>
+       ========================================================================== */
+    const GOV_LOCK_KEY = 'ergaa_system_state';
+    const GOV_SUSP_PREFIX = 'ergaa_suspend:';
+    const WD_PREFIX = 'ergaa_withdraw:';
+    const WD_REVIEW_MS = 30 * 60 * 1000;
+    const GOV_CACHE_KEY = 'ergaa_gov_cache_v1';
+    const GOV = { role: 'rider', lock: { locked: false }, suspended: null, admin: { wds: [], users: [], susp: {} } };
+    try {
+      const c = JSON.parse(localStorage.getItem(GOV_CACHE_KEY) || 'null');
+      if (c && typeof c === 'object') { GOV.lock = c.lock || GOV.lock; GOV.suspended = c.suspended || null; }
+    } catch (_) {}
+    function govSave() { try { localStorage.setItem(GOV_CACHE_KEY, JSON.stringify({ lock: GOV.lock, suspended: GOV.suspended })); } catch (_) {} }
+    function govEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function govMe() {
+      try {
+        const e = GOV.role === 'admin' ? (state.admin && state.admin.email) : (state.user && state.user.email);
+        return String(e || '').trim().toLowerCase();
+      } catch (_) { return ''; }
+    }
+    function govFmtLeft(ms) {
+      const t = Math.max(0, Math.floor(ms / 1000));
+      return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    }
+    async function govListPrefix(prefix, limit = 500) {
+      const qs = [
+        `email=like.${encodeURIComponent(prefix + '%')}&select=*&limit=${limit}`,
+        `user_email=like.${encodeURIComponent(prefix + '%')}&select=*&limit=${limit}`
+      ];
+      let lastErr = null;
+      for (const q of qs) {
+        try {
+          const res = await rawRest(CLOUD_TABLE, q, 'GET');
+          if (res.ok && Array.isArray(res.json)) {
+            return res.json.map(r => ({
+              key: String(r.email || r.user_email || ''),
+              payload: parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records),
+              updated_at: r.updated_at || ''
+            }));
+          }
+          lastErr = new Error(`LIST ${res.status}: ${String(res.text || '').slice(0, 120)}`);
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error('List failed');
+    }
+
+    /* ---------- bottom-sheet helper (confirmations, results, inputs) ---------- */
+    function govSheet(title, bodyHtml, actions) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:rgba(5,13,36,.6);display:flex;align-items:flex-end;justify-content:center;';
+      wrap.innerHTML = '<div style="width:100%;max-width:480px;background:#fff;color:#0f172a;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3);max-height:88vh;overflow:auto;font-family:inherit">' +
+        '<div style="font-size:1.05rem;font-weight:800;margin-bottom:8px">' + title + '</div>' +
+        '<div style="font-size:.9rem;line-height:1.45">' + bodyHtml + '</div>' +
+        '<div class="gov-sheet-actions" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"></div></div>';
+      const box = wrap.querySelector('.gov-sheet-actions');
+      const close = () => { try { wrap.remove(); } catch (_) {} };
+      (actions && actions.length ? actions : [{ label: 'OK' }]).forEach(a => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = a.label;
+        const bg = a.kind === 'danger' ? '#e11d48' : a.kind === 'ok' ? '#059669' : a.kind === 'ghost' ? '#eef2f7' : '#0f2557';
+        b.style.cssText = 'flex:1;min-width:120px;border:none;border-radius:12px;padding:12px 14px;font-weight:800;font-size:.9rem;cursor:pointer;background:' + bg + ';color:' + (a.kind === 'ghost' ? '#0f172a' : '#fff');
+        b.addEventListener('click', async () => {
+          if (a.onClick) {
+            b.disabled = true;
+            try {
+              const keep = await a.onClick(wrap);
+              if (keep === false) { b.disabled = false; return; }
+            } catch (e) {
+              b.disabled = false;
+              showToast('Failed: ' + ((e && e.message) || 'error'));
+              return;
+            }
+          }
+          close();
+        });
+        box.appendChild(b);
+      });
+      document.body.appendChild(wrap);
+      return close;
+    }
+
+    /* ---------- full-screen block for customers & riders ---------- */
+    function govOverlayEl() {
+      let el = document.getElementById('govOverlay');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'govOverlay';
+        el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(5,13,36,.97);color:#fff;text-align:center;font-family:inherit;';
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+    function govBlockHtml(icon, title, msg, reason, canSignOut) {
+      return '<div style="max-width:380px;width:100%"><div style="font-size:3.2rem;margin-bottom:8px">' + icon + '</div>' +
+        '<div style="font-size:1.35rem;font-weight:800;margin-bottom:8px">' + title + '</div>' +
+        '<div style="opacity:.85;line-height:1.5;margin-bottom:12px">' + msg + '</div>' +
+        (reason ? '<div style="background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:.88rem"><b>Reason:</b> ' + govEsc(reason) + '</div>' : '') +
+        '<button type="button" id="govRecheckBtn" style="width:100%;border:none;border-radius:12px;padding:13px;font-weight:800;font-size:.95rem;background:#fff;color:#0f2557;cursor:pointer;margin-bottom:8px">Check again</button>' +
+        (canSignOut ? '<button type="button" id="govSignOutBtn" style="width:100%;border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:12px;font-weight:700;background:transparent;color:#fff;cursor:pointer">Sign out</button>' : '') +
+        '</div>';
+    }
+    function govApplyUI() {
+      if (GOV.role === 'admin') { if (typeof govAdminBanner === 'function') govAdminBanner(); return; }
+      const el = govOverlayEl();
+      const me = govMe();
+      let html = '';
+      if (GOV.lock && GOV.lock.locked) {
+        html = govBlockHtml('🚧', 'System temporarily paused', 'All E Delivery services are paused for a security check. Your orders, balance and data are safe. This screen clears automatically when service resumes.', GOV.lock.reason, false);
+      } else if (me && GOV.suspended && GOV.suspended.suspended && String(GOV.suspended.email || '').toLowerCase() === me) {
+        html = govBlockHtml('⛔', 'Account suspended', 'Your account has been suspended by the platform admin. You cannot use the app until it is reinstated.', GOV.suspended.reason, true);
+      }
+      if (!html) { el.style.display = 'none'; el.innerHTML = ''; el.dataset.sig = ''; return; }
+      if (el.dataset.sig !== html) {
+        el.innerHTML = html;
+        el.dataset.sig = html;
+        const re = el.querySelector('#govRecheckBtn');
+        if (re) re.addEventListener('click', () => { re.textContent = 'Checking…'; govRefresh().finally(() => { re.textContent = 'Check again'; }); });
+        const so = el.querySelector('#govSignOutBtn');
+        if (so) so.addEventListener('click', () => { try { state.user = null; if (state.online !== undefined) state.online = false; saveLocal(); } catch (_) {} location.reload(); });
+      }
+      el.style.display = 'flex';
+    }
+    async function govRefresh() {
+      if (GOV.role === 'admin') return;
+      const me = govMe();
+      const myKey = me ? GOV_SUSP_PREFIX + GOV.role + ':' + me : '';
+      try {
+        const [lock, susp] = await Promise.all([
+          cloudGetRow(GOV_LOCK_KEY),
+          myKey ? cloudGetRow(myKey) : Promise.resolve(null)
+        ]);
+        GOV.lock = (lock && typeof lock === 'object') ? lock : { locked: false };
+        GOV.suspended = (susp && typeof susp === 'object' && susp.suspended) ? susp : null;
+        govSave();
+      } catch (_) { /* offline: keep the last known state so a lock stays in force */ }
+      govApplyUI();
+    }
+
+    /* ==========================================================================
+       RIDER WITHDRAWALS: 30-minute admin review window, then automatic checks
+       ========================================================================== */
+    function wdValidPhone(p) {
+      const d = String(p || '').replace(/[\s\-()]/g, '');
+      return /^(?:\+251|251|0)?[79]\d{8}$/.test(d);
+    }
+    function wdOrders() { return (GOV.role === 'admin' ? state.orders : state.feedOrders) || []; }
+    function wdEarned70(email) {
+      return wdOrders()
+        .filter(o => o && String(o.providerEmail || '').trim().toLowerCase() === email && o.status === 'delivered')
+        .reduce((s, o) => s + ((Number(o.deliveryFee) > 0 ? Number(o.deliveryFee) : 60) * 0.70), 0);
+    }
+    function wdAvail(email, excludeId) {
+      const wds = GOV.role === 'admin' ? GOV.admin.wds : (state.withdrawals || []);
+      const committed = wds
+        .filter(w => w && w.id !== excludeId && w.status !== 'rejected' && String(w.riderEmail || '').trim().toLowerCase() === email)
+        .reduce((s, w) => s + Number(w.amount || 0), 0);
+      return Math.max(0, wdEarned70(email) - committed);
+    }
+    /* After the review window: auto-release if every check passes, auto-reject if not.
+       Skipped (request stays pending/held for the admin) while the system is shut down,
+       while the rider is suspended, or when orders are not loaded so balance can't be verified. */
+    async function wdAutoFinalize(w) {
+      if (!w || w.status !== 'pending') return null;
+      const dl = Number(w.reviewDeadline || 0);
+      if (!dl || Date.now() < dl) return null;
+      if (GOV.lock && GOV.lock.locked) return null;
+      if (!wdOrders().length) return null;
+      const email = String(w.riderEmail || '').trim().toLowerCase();
+      const s = await cloudGetRow(GOV_SUSP_PREFIX + 'rider:' + email).catch(() => null);
+      if (s && s.suspended) return null;
+      const fresh = await cloudGetRow(WD_PREFIX + w.id).catch(() => null);
+      if (!fresh) return null;
+      if (fresh.status !== 'pending') return fresh;
+      let reason = '';
+      if (!wdValidPhone(fresh.telebirrPhone)) reason = 'Invalid Telebirr phone number';
+      else if (Number(fresh.amount) > wdAvail(email, fresh.id) + 0.01) reason = 'Amount exceeds verified available balance';
+      const now = Date.now();
+      const done = Object.assign({}, fresh, reason
+        ? { status: 'rejected', rejectReason: 'Auto-check failed: ' + reason, decidedBy: 'system' }
+        : { status: 'paid', releasedBy: 'auto', note: 'Auto-released after the 30-minute review window' },
+        { decidedAt: now, updatedAt: now });
+      await cloudUpsertRow(WD_PREFIX + fresh.id, done);
+      return done;
+    }
+
+    /* ---------- Rider: sync withdrawal status from cloud, auto-release, show result ---------- */
+    let __wdBusy = false;
+    function wdShowResult(w) {
+      if (w.status === 'paid') {
+        govSheet('✅ Withdrawal successful',
+          '<b>' + money(w.amount) + '</b> was released to Telebirr <b>' + govEsc(w.telebirrPhone) + '</b>.' +
+          (w.txRef ? '<br>Reference: <b>' + govEsc(w.txRef) + '</b>' : '') +
+          '<br><span style="color:#64748b">' + (w.releasedBy === 'auto' ? 'Released automatically after the 30-minute review.' : 'Approved by admin.') + '</span>',
+          [{ label: 'Done', kind: 'ok' }]);
+      } else if (w.status === 'rejected') {
+        govSheet('❌ Withdrawal rejected',
+          'Your <b>' + money(w.amount) + '</b> request was rejected.<br>Reason: <b>' + govEsc(w.rejectReason || 'Rejected after review') + '</b><br><span style="color:#64748b">The amount is back in your available balance.</span>',
+          [{ label: 'OK', kind: 'danger' }]);
+      }
+    }
+    async function wdRiderSync() {
+      if (__wdBusy || !state.user) return;
+      __wdBusy = true;
+      try {
+        const me = String(state.user.email || '').trim().toLowerCase();
+        let rows;
+        try { rows = await govListPrefix(WD_PREFIX); } catch (_) { return; }
+        const mine = rows.map(r => r.payload).filter(p => p && p.id && String(p.riderEmail || '').trim().toLowerCase() === me);
+        const local = Array.isArray(state.withdrawals) ? state.withdrawals : [];
+        const byId = new Map(local.map(w => [w.id, w]));
+        const finished = [];
+        for (const c of mine) {
+          const l = byId.get(c.id);
+          if (l && l.status === 'pending' && (c.status === 'paid' || c.status === 'rejected')) finished.push(c);
+          byId.set(c.id, Object.assign({}, l || {}, c, { _unsynced: false }));
+        }
+        // push requests that were created offline
+        for (const l of local) {
+          if (l && l._unsynced && !mine.some(c => c.id === l.id)) {
+            try { const body = Object.assign({}, l); delete body._unsynced; await cloudUpsertRow(WD_PREFIX + l.id, body); const m = byId.get(l.id); if (m) m._unsynced = false; } catch (_) {}
+          }
+        }
+        state.withdrawals = Array.from(byId.values());
+        // older requests without a review window get a fresh 30 minutes so the admin can still review them
+        for (const w of state.withdrawals) {
+          if (w && w.status === 'pending' && !w.reviewDeadline && !w._unsynced) {
+            w.reviewDeadline = Date.now() + WD_REVIEW_MS;
+            try { const body = Object.assign({}, w); delete body._unsynced; await cloudUpsertRow(WD_PREFIX + w.id, body); } catch (_) {}
+          }
+        }
+        // automatic release / rejection once the 30 minutes are over
+        for (const w of state.withdrawals) {
+          if (w && w.status === 'pending' && Number(w.reviewDeadline) > 0 && Date.now() >= Number(w.reviewDeadline)) {
+            try {
+              const done = await wdAutoFinalize(w);
+              if (done && done.status && done.status !== 'pending') {
+                Object.assign(w, done, { _unsynced: false });
+                finished.push(done);
+              }
+            } catch (_) {}
+          }
+        }
+        state.wdSeen = state.wdSeen || {};
+        const fresh = finished.filter(f => state.wdSeen[f.id] !== f.status);
+        fresh.forEach(f => { state.wdSeen[f.id] = f.status; });
+        saveLocal();
+        renderAllBoards();
+        if (fresh.length) wdShowResult(fresh[0]);
+      } finally { __wdBusy = false; }
+    }
+    let __wdTickLast = 0;
+    setInterval(() => {
+      let expired = false;
+      document.querySelectorAll('[data-wd-dl]').forEach(el => {
+        const left = Number(el.dataset.wdDl) - Date.now();
+        if (left <= 0) { el.textContent = 'releasing…'; expired = true; } else { el.textContent = govFmtLeft(left); }
+      });
+      if (expired && Date.now() - __wdTickLast > 20000) { __wdTickLast = Date.now(); wdRiderSync(); }
+    }, 1000);
+    setInterval(() => { if (state.user && navigator.onLine !== false) wdRiderSync(); }, 15000);
+    setTimeout(() => { if (state.user) wdRiderSync(); }, 4000);
+
+    /* ---------- boot ---------- */
+    function govBoot() {
+      govApplyUI();
+      if (GOV.role === 'admin') {
+        govAdminWire(); govAdminRender(); govAdminRefresh();
+        setInterval(govAdminRefresh, 15000);
+      } else {
+        govRefresh();
+        setInterval(govRefresh, 15000);
+      }
+      window.addEventListener('online', () => { if (GOV.role === 'admin') govAdminRefresh(); else govRefresh(); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (GOV.role === 'admin') govAdminRefresh(); else govRefresh(); } });
+    }
+    const __govEnter = enterApp;
+    enterApp = function () { const r = __govEnter.apply(this, arguments); try { if (GOV.role === 'admin') { govAdminRender(); govAdminRefresh(); } else govRefresh(); } catch (_) {} return r; };
+    govBoot();
 
   </script>
 
