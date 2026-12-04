@@ -909,7 +909,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v40</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v41</span> ›</span>
           </div>
         </div>
       </section>
@@ -1025,65 +1025,7 @@
       }, extra);
     }
 
-    // Low-data & slow-connection resilient fetch helper (20s timeout + automatic retry + backoff)
-    const __origRawRest = rawRest;
-    let __lowDataSyncInFlight = false;
-    let __consecutiveSyncFailures = 0;
-
-    async function fetchWithLowDataTimeout(url, opts = {}, timeoutMs = 20000) {
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-      try {
-        const res = await fetch(url, Object.assign({}, opts, ctrl ? { signal: ctrl.signal } : {}));
-        return res;
-      } catch (err) {
-        if (err && err.name === 'AbortError') {
-          throw new Error('Slow connection timeout (low data)');
-        }
-        throw err;
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
-    }
-
-    rawRest = async function(table, queryStr, method = 'GET', bodyObj = null, extraHeaders = {}) {
-      const safeTable = encodeURIComponent(table);
-      const url = `${SUPABASE_URL}/rest/v1/${safeTable}${queryStr ? '?' + queryStr : ''}`;
-      const opts = {
-        method,
-        headers: sbHeaders(extraHeaders)
-      };
-      if (bodyObj !== null && method !== 'GET' && method !== 'HEAD') {
-        opts.body = JSON.stringify(bodyObj);
-      }
-      let lastErr = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const res = await fetchWithLowDataTimeout(url, opts, 22000);
-          const txt = await res.text().catch(() => '');
-          let json = null;
-          try { json = txt ? JSON.parse(txt) : null; } catch (_) {}
-          if (!res.ok) {
-            const msg = (json && (json.message || json.hint || json.error_description)) || txt || `HTTP ${res.status}`;
-            throw new Error(`${String(table).toUpperCase()} ${res.status}: ${msg}`);
-          }
-          __consecutiveSyncFailures = 0;
-          return json;
-        } catch (e) {
-          lastErr = e;
-          if (attempt === 0) {
-            await new Promise(r => setTimeout(r, 900));
-          }
-        }
-      }
-      __consecutiveSyncFailures = Math.min(6, __consecutiveSyncFailures + 1);
-      const reason = (lastErr && lastErr.message) ? lastErr.message : 'Low data / connection stalled';
-      throw new Error(`Low data / network stalled (${reason})`);
-    };
-
     window.addEventListener('online', () => {
-      if (state.admin || state.user) { pollOrdersFeed(true).catch(() => {}); }
-      __consecutiveSyncFailures = 0;
       const chip = document.getElementById('cloudSyncChip');
       if (chip) {
         chip.classList.remove('offline');
@@ -1091,27 +1033,40 @@
       }
     });
 
-
     async function rawRest(table, queryStr, method = 'GET', bodyObj = null, extraHeaders = {}) {
       const safeTable = encodeURIComponent(table);
       const url = `${SUPABASE_URL}/rest/v1/${safeTable}${queryStr ? '?' + queryStr : ''}`;
-      const opts = {
+      const baseOpts = {
         method,
         headers: sbHeaders(extraHeaders)
       };
       if (bodyObj !== null && method !== 'GET' && method !== 'HEAD') {
-        opts.body = JSON.stringify(bodyObj);
+        baseOpts.body = JSON.stringify(bodyObj);
       }
-      let res;
-      try {
-        res = await fetch(url, opts);
-      } catch (e) {
-        throw new Error(`Network unreachable (${(e && e.message) || 'fetch failed'})`);
+      let lastErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 22000) : null;
+        try {
+          const opts = ctrl ? Object.assign({}, baseOpts, { signal: ctrl.signal }) : baseOpts;
+          const res = await fetch(url, opts);
+          const txt = await res.text().catch(() => '');
+          let json = null;
+          try { json = txt ? JSON.parse(txt) : null; } catch (_) {}
+          return { ok: Boolean(res && res.ok), status: Number((res && res.status) || 0), text: String(txt || ''), json };
+        } catch (e) {
+          lastErr = e;
+          if (attempt === 0) {
+            await new Promise(r => setTimeout(r, 800));
+          }
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
       }
-      const txt = await res.text().catch(() => '');
-      let json = null;
-      try { json = txt ? JSON.parse(txt) : null; } catch (_) {}
-      return { ok: res.ok, status: res.status, text: txt, json };
+      const msg = (lastErr && lastErr.name === 'AbortError')
+        ? 'Slow connection timeout (low data)'
+        : ((lastErr && lastErr.message) || 'fetch failed');
+      throw new Error(`Network unreachable (${msg})`);
     }
 
     function parsePayloadValue(raw) {
@@ -1129,7 +1084,7 @@
       if (!res.ok) {
         const q2 = `user_email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
         const res2 = await rawRest(CLOUD_TABLE, q2, 'GET');
-        if (!res2.ok) throw new Error(`GET ${res.status}: ${res.text.slice(0, 180)}`);
+        if (!res2.ok) throw new Error(`GET ${res2.status}: ${String(res2.text || '').slice(0, 180)}`);
         res = res2;
       }
       if (!Array.isArray(res.json) || !res.json.length) return null;
@@ -1179,7 +1134,7 @@
         { 'Prefer': 'return=representation' }
       );
       if (!postRes.ok) {
-        throw new Error(`SAVE ${postRes.status}: ${postRes.text.slice(0, 190)}`);
+        throw new Error(`SAVE ${postRes.status}: ${String((postRes && postRes.text) || '').slice(0, 190)}`);
       }
       return Array.isArray(postRes.json) ? postRes.json[0] : postRes.json;
     }
@@ -1187,7 +1142,7 @@
     async function cloudDeleteRow(rowKey) {
       const q = `email=eq.${encodeURIComponent(rowKey)}`;
       const res = await rawRest(CLOUD_TABLE, q, 'DELETE');
-      if (!res.ok) throw new Error(`DELETE ${res.status}: ${res.text.slice(0, 150)}`);
+      if (!res.ok) throw new Error(`DELETE ${res.status}: ${String((res && res.text) || '').slice(0, 150)}`);
     }
 
     async function cloudListAllRows() {
@@ -1196,7 +1151,7 @@
       if (!res.ok) {
         res = await rawRest(CLOUD_TABLE, 'select=*&limit=300', 'GET');
       }
-      if (!res.ok) throw new Error(`LIST ${res.status}: ${res.text.slice(0, 160)}`);
+      if (!res.ok) throw new Error(`LIST ${res.status}: ${String((res && res.text) || '').slice(0, 160)}`);
       return (Array.isArray(res.json) ? res.json : []).map(r => ({
         user_email: r.email || r.user_email || '',
         payload: parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records),
@@ -1217,7 +1172,7 @@
           if (res.ok && Array.isArray(res.json)) {
             rows = rows.concat(res.json);
           } else if (!res.ok) {
-            lastErr = new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
+            lastErr = new Error(`ORDERS ${res.status}: ${String((res && res.text) || '').slice(0, 180)}`);
           }
         } catch (e) {
           lastErr = e;
@@ -2412,7 +2367,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v40')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v41')) {
             reg.update().catch(() => {});
           }
         });
@@ -2423,7 +2378,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v40';
+    const APP_BUILD = 'v41';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');

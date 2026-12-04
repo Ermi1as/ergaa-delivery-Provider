@@ -1,4 +1,4 @@
-const CACHE_NAME = 'e-delivery-provider-v40';
+const CACHE_NAME = 'e-delivery-provider-v41';
 const ASSETS = [
   './',
   './index.html',
