@@ -816,7 +816,10 @@
 
         <div class="sec-head" style="margin-top:14px;">
           <h3>Withdrawal History</h3>
-          <span style="font-size:0.74rem; color:var(--muted);" id="withdrawCountLabel">0 requests</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:0.74rem; color:var(--muted);" id="withdrawCountLabel">0 requests</span>
+            <button type="button" id="riderResetPendingWdBtn" style="border:1px solid #fecdd3;background:#fff1f2;color:#be123c;border-radius:8px;padding:4px 8px;font-size:0.72rem;font-weight:800;cursor:pointer;">Reset Pending</button>
+          </div>
         </div>
         <div id="riderWithdrawalsList"></div>
       </section>
@@ -990,7 +993,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v50</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v51</span> ›</span>
           </div>
         </div>
       </section>
@@ -1305,6 +1308,44 @@
       await cloudUpsertRow(ORDER_PREFIX + orderObj.id, orderObj);
     }
 
+    // Automatic 24-hour retention cleanup for delivered orders in database & local history
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    window.__prunedDeliveredOrderIds = window.__prunedDeliveredOrderIds || new Set();
+
+    function isDeliveredOrderExpired(o) {
+      if (!o || o.status !== 'delivered') return false;
+      const deliveredTs = Number(o.deliveredAt || o.updatedAt || o.createdAt || 0);
+      if (!deliveredTs) return false;
+      return (Date.now() - deliveredTs) >= ONE_DAY_MS;
+    }
+
+    async function pruneExpiredDeliveredOrders(orderList, deleteFromCloud = true) {
+      const list = Array.isArray(orderList) ? orderList : [];
+      const kept = [];
+      const expired = [];
+      for (const o of list) {
+        if (!o) continue;
+        if (o.status === 'delivered' && !o.deliveredAt) {
+          o.deliveredAt = Number(o.updatedAt || o.createdAt || Date.now());
+        }
+        if (isDeliveredOrderExpired(o)) {
+          expired.push(o);
+        } else {
+          kept.push(o);
+        }
+      }
+      if (deleteFromCloud && expired.length && typeof cloudDeleteRow === 'function') {
+        for (const exp of expired) {
+          if (exp && exp.id && !window.__prunedDeliveredOrderIds.has(exp.id)) {
+            window.__prunedDeliveredOrderIds.add(exp.id);
+            await cloudDeleteRow(ORDER_PREFIX + exp.id).catch(() => {});
+          }
+        }
+      }
+      return { kept, expiredCount: expired.length };
+    }
+
+
     const I18N = {
       en: {
         label: 'English',
@@ -1511,7 +1552,9 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       const chip = document.getElementById('cloudSyncChip');
       if (chip) chip.classList.add('spinning');
       try {
-        const remoteOrders = await cloudFetchAllOrders();
+        const rawRemoteOrders = await cloudFetchAllOrders();
+        const prunedProv = await pruneExpiredDeliveredOrders(rawRemoteOrders, true);
+        const remoteOrders = prunedProv.kept;
 
         remoteOrders.forEach(o => {
           if (o && o.status === 'pending' && !knownPendingIds.has(o.id)) {
@@ -1535,16 +1578,20 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
               .filter(r => String((r && (r.email || r.user_email)) || '').startsWith('ergaa_withdraw:'))
               .map(r => r && r.payload)
               .filter(w => w && String(w.riderEmail || '').trim().toLowerCase() === myEm);
-            if (remW.length) {
-              const mapW = new Map((Array.isArray(state.withdrawals) ? state.withdrawals : []).filter(x => x && x.id).map(x => [x.id, x]));
-              remW.forEach(rw => {
-                const prev = mapW.get(rw.id);
-                if (!prev || Number(rw.decidedAt || rw.createdAt || 0) >= Number(prev.decidedAt || prev.createdAt || 0)) {
-                  mapW.set(rw.id, Object.assign({}, prev || {}, rw));
-                }
-              });
-              state.withdrawals = Array.from(mapW.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-            }
+            const remoteIds = new Set(remW.map(rw => rw.id));
+            const keptLocal = (Array.isArray(state.withdrawals) ? state.withdrawals : []).filter(x => {
+              if (!x || !x.id) return false;
+              if (x.status === 'pending' && !remoteIds.has(x.id)) return false;
+              return true;
+            });
+            const mapW = new Map(keptLocal.map(x => [x.id, x]));
+            remW.forEach(rw => {
+              const prev = mapW.get(rw.id);
+              if (!prev || Number(rw.decidedAt || rw.createdAt || 0) >= Number(prev.decidedAt || prev.createdAt || 0)) {
+                mapW.set(rw.id, Object.assign({}, prev || {}, rw));
+              }
+            });
+            state.withdrawals = Array.from(mapW.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
           }
         } catch (_) {}
 
@@ -1610,6 +1657,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         }
 
         target.status = newStatus;
+        if (newStatus === 'delivered' && !target.deliveredAt) { target.deliveredAt = Date.now(); }
         target.providerEmail = state.user.email;
         target.providerName = state.user.name;
         target.providerPhone = state.user.phone;
@@ -2457,6 +2505,32 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       });
     }
 
+    
+    const riderResetWdBtn = document.getElementById('riderResetPendingWdBtn');
+    if (riderResetWdBtn) {
+      riderResetWdBtn.addEventListener('click', async () => {
+        const pendingMine = (state.withdrawals || []).filter(w => w && w.status === 'pending');
+        if (!pendingMine.length) {
+          showToast('No pending withdrawals to reset');
+          return;
+        }
+        riderResetWdBtn.disabled = true;
+        try {
+          for (const w of pendingMine) {
+            if (w && w.id) {
+              await cloudDeleteRow('ergaa_withdraw:' + w.id).catch(() => {});
+            }
+          }
+          state.withdrawals = (state.withdrawals || []).filter(w => w && w.status !== 'pending');
+          saveLocal();
+          renderAllBoards();
+          showToast(`Removed ${pendingMine.length} pending withdrawal(s) & restored balance`);
+        } finally {
+          riderResetWdBtn.disabled = false;
+        }
+      });
+    }
+
     function enterApp() {
       const __restoreTab = (typeof state === 'object' && state && state.activeTab) ? state.activeTab : 'incoming';
       switchTab(__restoreTab);
@@ -2518,7 +2592,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v50')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v51')) {
             reg.update().catch(() => {});
           }
         });
@@ -2529,7 +2603,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v50';
+    const APP_BUILD = 'v51';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
