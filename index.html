@@ -921,7 +921,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v47</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v49</span> ›</span>
           </div>
         </div>
       </section>
@@ -2226,8 +2226,10 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // NAVIGATION & INITIALIZATION
     // =========================================================================
     function switchTab(tabName) {
-      const valid = ["requests", "active", "history", "balance", "settings"];
-      const targetTab = valid.includes(tabName) ? tabName : 'requests';
+      const valid = ["incoming", "active", "history", "balance", "settings"];
+      const aliasMap = { browse: 'home', requests: 'incoming' };
+      const mapped = aliasMap[tabName] || tabName;
+      const targetTab = valid.includes(mapped) ? mapped : 'incoming';
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       const panel = document.getElementById('tab-' + targetTab);
@@ -2385,7 +2387,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     }
 
     function enterApp() {
-      const __restoreTab = (typeof state === 'object' && state && state.activeTab) ? state.activeTab : 'requests';
+      const __restoreTab = (typeof state === 'object' && state && state.activeTab) ? state.activeTab : 'incoming';
       switchTab(__restoreTab);
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.add('active');
@@ -2445,7 +2447,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v47')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v49')) {
             reg.update().catch(() => {});
           }
         });
@@ -2456,7 +2458,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v47';
+    const APP_BUILD = 'v49';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');

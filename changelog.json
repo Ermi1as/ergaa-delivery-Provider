@@ -1,4 +1,10 @@
 {
+  "v49": [
+    "Full release with verified tab routing, cross-device Supabase sync, low-data resilience, and session/tab persistence"
+  ],
+  "v48": [
+    "Fixed blank white screen on Browse and Requests tabs by aligning tab IDs (#tab-home and #tab-incoming) in switchTab"
+  ],
   "v47": [
     "Updated circular sync button to show 'Account synced' on success or exact failure reason when sync fails"
   ],
