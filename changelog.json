@@ -1,4 +1,7 @@
 {
+  "v50": [
+    "Fixed withdrawal phone number check to read telebirrPhone and allow release cleanly, prevented Admin sync button lockup while approving orders, and applied static white liquid UI"
+  ],
   "v49": [
     "Full release with verified tab routing, cross-device Supabase sync, low-data resilience, and session/tab persistence"
   ],
