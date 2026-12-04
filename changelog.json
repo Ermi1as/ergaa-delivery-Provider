@@ -1,4 +1,10 @@
 {
+  "v45": [
+    "Adopted BK Ledger cross-device cloud profile/order sync, network-first Service Worker, zero-flash session boot, and scroll-position persistence"
+  ],
+  "v44": [
+    "Preserves active tab across page refresh while staying signed in"
+  ],
   "v43": [
     "Added instant Admin message popup + auto-open chat modal on Customer/Rider, increased Supabase row query limit to 1000, and accelerated cross-app sync"
   ],
