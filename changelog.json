@@ -1,4 +1,10 @@
 {
+  "v47": [
+    "Updated circular sync button to show 'Account synced' on success or exact failure reason when sync fails"
+  ],
+  "v46": [
+    "Synced Admin withdrawal release/rejection updates back into Rider withdrawal history"
+  ],
   "v45": [
     "Adopted BK Ledger cross-device cloud profile/order sync, network-first Service Worker, zero-flash session boot, and scroll-position persistence"
   ],
