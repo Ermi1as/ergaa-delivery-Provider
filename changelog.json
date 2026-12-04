@@ -1,4 +1,10 @@
 {
+  "v43": [
+    "Added instant Admin message popup + auto-open chat modal on Customer/Rider, increased Supabase row query limit to 1000, and accelerated cross-app sync"
+  ],
+  "v42": [
+    "Added background chat polling and popup toast/notification when Admin sends a message, plus cross-sync on feed poll"
+  ],
   "v41": [
     "Fixed 'Offline: Cannot read properties of undefined (reading slice)' by removing duplicate rawRest override and adding null-safe error text handling"
   ],

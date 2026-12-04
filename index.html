@@ -909,7 +909,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v41</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v43</span> ›</span>
           </div>
         </div>
       </section>
@@ -1146,10 +1146,10 @@
     }
 
     async function cloudListAllRows() {
-      const q = `select=*&order=updated_at.desc&limit=300`;
+      const q = `select=*&order=updated_at.desc&limit=1000`;
       let res = await rawRest(CLOUD_TABLE, q, 'GET');
       if (!res.ok) {
-        res = await rawRest(CLOUD_TABLE, 'select=*&limit=300', 'GET');
+        res = await rawRest(CLOUD_TABLE, 'select=*&limit=1000', 'GET');
       }
       if (!res.ok) throw new Error(`LIST ${res.status}: ${String((res && res.text) || '').slice(0, 160)}`);
       return (Array.isArray(res.json) ? res.json : []).map(r => ({
@@ -1429,6 +1429,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         lastSyncError = '';
         saveLocal();
         renderAllBoards();
+        if (typeof syncSupportChatThread === 'function') { syncSupportChatThread(false).catch(() => {}); }
 
         if (chip) {
           chip.classList.remove('offline', 'spinning');
@@ -1467,6 +1468,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         if (newStatus === 'accepted' && target.status !== 'pending' && target.providerEmail !== state.user.email) {
           showToast('Another rider already accepted this order');
           await pollOrdersFeed(true);
+      if (typeof syncSupportChatThread === 'function') { syncSupportChatThread(false).catch(() => {}); }
           refreshAgentPresenceOnly();
           return;
         }
@@ -2367,7 +2369,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v41')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v43')) {
             reg.update().catch(() => {});
           }
         });
@@ -2378,7 +2380,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v41';
+    const APP_BUILD = 'v43';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -2751,6 +2753,48 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
         }
       }, 2500);
     }
+
+    
+
+    // Immediate Admin message popup & auto-open support chat modal
+    window.__lastNotifiedSupportMsgIds = window.__lastNotifiedSupportMsgIds || new Set(['welcome_msg']);
+    const __origSyncSupportChatThread = syncSupportChatThread;
+    syncSupportChatThread = async function(pushLocalFirst = false) {
+      await __origSyncSupportChatThread(pushLocalFirst);
+      try {
+        if (supportChatThread && Array.isArray(supportChatThread.messages)) {
+          const newSupMsgs = supportChatThread.messages.filter(m =>
+            m && (m.from === 'support' || m.from === 'admin') && m.id && m.id !== 'welcome_msg' && !window.__lastNotifiedSupportMsgIds.has(m.id)
+          );
+          if (newSupMsgs.length) {
+            newSupMsgs.forEach(m => window.__lastNotifiedSupportMsgIds.add(m.id));
+            const latest = newSupMsgs[newSupMsgs.length - 1];
+            const preview = String(latest.text || 'New reply from Admin').slice(0, 100);
+            if (typeof showToast === 'function') {
+              showToast('💬 Admin: ' + preview);
+            }
+            const backdrop = document.getElementById('supportChatBackdrop');
+            if (backdrop && !backdrop.classList.contains('open')) {
+              backdrop.classList.add('open');
+            }
+            if (state && state.settings && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
+              try {
+                new Notification('Message from E Delivery Admin', { body: preview });
+              } catch (_) {}
+            }
+            if (typeof renderSupportChatMessages === 'function') {
+              renderSupportChatMessages();
+            }
+          }
+        }
+      } catch (_) {}
+    };
+
+    setInterval(() => {
+      if (state && state.user && state.user.email && document.visibilityState === 'visible') {
+        syncSupportChatThread(false).catch(() => {});
+      }
+    }, 6000);
 
     function closeSupportChatModal() {
       const backdrop = document.getElementById('supportChatBackdrop');
