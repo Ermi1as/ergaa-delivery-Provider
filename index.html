@@ -921,7 +921,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v45</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v46</span> ›</span>
           </div>
         </div>
       </section>
@@ -1458,6 +1458,27 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         });
 
         state.feedOrders = remoteOrders;
+        try {
+          if (state && state.user && state.user.email && typeof cloudListAllRows === 'function') {
+            const myEm = String(state.user.email).trim().toLowerCase();
+            const rows = await cloudListAllRows().catch(() => []);
+            const remW = (rows || [])
+              .filter(r => String((r && (r.email || r.user_email)) || '').startsWith('ergaa_withdraw:'))
+              .map(r => r && r.payload)
+              .filter(w => w && String(w.riderEmail || '').trim().toLowerCase() === myEm);
+            if (remW.length) {
+              const mapW = new Map((Array.isArray(state.withdrawals) ? state.withdrawals : []).filter(x => x && x.id).map(x => [x.id, x]));
+              remW.forEach(rw => {
+                const prev = mapW.get(rw.id);
+                if (!prev || Number(rw.decidedAt || rw.createdAt || 0) >= Number(prev.decidedAt || prev.createdAt || 0)) {
+                  mapW.set(rw.id, Object.assign({}, prev || {}, rw));
+                }
+              });
+              state.withdrawals = Array.from(mapW.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+            }
+          }
+        } catch (_) {}
+
         lastSyncError = '';
         saveLocal();
         renderAllBoards();
@@ -2410,7 +2431,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v45')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v46')) {
             reg.update().catch(() => {});
           }
         });
@@ -2421,7 +2442,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v45';
+    const APP_BUILD = 'v46';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
