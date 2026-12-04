@@ -1,4 +1,44 @@
 {
+  "v40": [
+    "Added 560px parcel photo quality, 64px thumbnails with full-screen tap viewer, 30-min withdrawal auto-review/popup, and emergency shutdown / suspension screens"
+  ],
+  "v38": [
+    "Updated Supabase project URL to https://drzgtgrhldctydidlcsn.supabase.co and publishable key to sb_publishable_FRdhjEa-VoLlfwFDXmG3tw_0P5fJ5yg"
+  ],
+  "v37": [
+    "Added low-data connection resilience: 22s timeout, automatic retry, queued non-overlapping syncs, and auto-sync on reconnect"
+  ],
+  "v36": [
+    "Updated Supabase project URL to https://nfovqqytoursqrnxflkn.supabase.co and publishable key to sb_publishable__UyEJEEjRK8m4z4qCKGqnA_CFLt0Y5i"
+  ],
+  "v35": [
+    "Updated Supabase publishable API key to sb_publishable_rUhThrNnTqf5DCqrQuXh3Q_ZZPLwIVv across all apps"
+  ],
+  "v34": [
+    "Added Admin dispatch approval gate after rider accepts an order before proceeding to pickup and delivery"
+  ],
+  "v33": [
+    "Replaced Synced text badge with circular sync icon button and showed 'Synced' notice once on app open or manual tap"
+  ],
+  "v32": [
+    "Fixed version badge to v32 and displayed customer star ratings & reviews on Rider profile and delivery receipts"
+  ],
+  "v31": [
+    "Added Rider Balance tab calculating 70% of delivery fees with Telebirr withdrawal",
+    "Hidden order details behind tap-to-expand ERG- receipt numbers"
+  ],
+  "v30": [
+    "Replaced the word Ergaa with the letter E and regenerated the full package"
+  ],
+  "v29": [
+    "Restored Account, Settings, and Preferences DOM nodes so all buttons and navigation tabs work properly"
+  ],
+  "v28": [
+    "Updated live support chat status to show 'Agent is live' instead of owner name"
+  ],
+  "v27": [
+    "Removed Auto-Capture SMS toggle and SMS capture code"
+  ],
   "v26": [
     "Removed Auto-Capture SMS setting and handler across the apps"
   ],

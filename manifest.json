@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "Ergaa Delivery - Service Provider",
-  "short_name": "Ergaa Provider",
+  "name": "E Delivery - Service Provider",
+  "short_name": "E Provider",
   "description": "Rider and dispatch workspace for incoming requests, active deliveries, and earnings history.",
   "start_url": "./index.html",
   "scope": "./",
@@ -47,14 +47,14 @@
       "sizes": "540x720",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Ergaa Provider Mobile View"
+      "label": "E Provider Mobile View"
     },
     {
       "src": "./screenshot-wide.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Ergaa Provider Desktop & Tablet View"
+      "label": "E Provider Desktop & Tablet View"
     }
   ],
   "prefer_related_applications": false,
@@ -111,7 +111,7 @@
   "file_handlers": [
     {
       "action": "./index.html",
-      "name": "Ergaa Provider data",
+      "name": "E Provider data",
       "accept": {
         "text/csv": [
           ".csv"
