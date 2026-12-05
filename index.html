@@ -617,6 +617,54 @@
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14) !important;
     }
 
+  
+    /* ---------- Update What's New Modal (Dark Navy Liquid Card) ---------- */
+    .update-notes-overlay {
+      position: fixed; inset: 0; z-index: 1200;
+      display: none; align-items: center; justify-content: center;
+      padding: 24px;
+      background: rgba(2, 10, 35, 0.56);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    .update-notes-overlay.open { display: flex; }
+    .update-notes-box {
+      width: 100%; max-width: 360px;
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      color: #ffffff;
+      background: linear-gradient(160deg, #0b1f4d, #0a1a40 60%, #061233);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48), inset 0 1px 2px rgba(255, 255, 255, 0.18);
+    }
+    .update-notes-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; color: #ffffff; }
+    .update-notes-sub { font-size: 0.92rem; color: #dbe7ff; margin-bottom: 10px; font-weight: 600; }
+    .update-notes-body {
+      font-size: 0.9rem; line-height: 1.48; color: #f1f5f9;
+      white-space: pre-line; max-height: 46dvh; overflow-y: auto;
+      margin-bottom: 18px; overflow-wrap: anywhere;
+    }
+    .update-notes-actions { display: flex; justify-content: flex-end; }
+    .update-notes-ok {
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer; border-radius: 13px;
+      padding: 10px 26px; font-size: 0.95rem; font-weight: 800;
+      background: #2563eb; color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+    }
+    .update-notes-ok:active { transform: scale(0.97); }
+    .update-row-actions {
+      display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .update-refresh-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 10px; border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: linear-gradient(155deg, #eff6ff, #dbeafe);
+      color: #183e8a; font-size: 0.74rem; font-weight: 800;
+      cursor: pointer;
+    }
+    .update-refresh-pill:active { transform: scale(0.96); }
+
   </style>
     <style>
       html.has-session #authScreen { display: none !important; }
@@ -993,7 +1041,10 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v51</span> ›</span>
+            <div class="update-row-actions">
+              <button type="button" class="update-refresh-pill" id="forceRefreshAppBtn" title="Refresh & Reload App">↻ Refresh</button>
+              <span class="settings-right"><span id="appVersionLabel">v52</span> ›</span>
+            </div>
           </div>
         </div>
       </section>
@@ -2532,8 +2583,8 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     }
 
     function enterApp() {
-      const __restoreTab = (typeof state === 'object' && state && state.activeTab) ? state.activeTab : 'incoming';
-      switchTab(__restoreTab);
+      document.documentElement.classList.add('has-session');
+      switchTab('incoming');
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.add('active');
 
@@ -2592,7 +2643,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v51')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v52')) {
             reg.update().catch(() => {});
           }
         });
@@ -2601,32 +2652,69 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
 
 
     // =========================================================================
-    // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
+    // CHECK FOR UPDATES & REFRESH (Shows "Updated to vX / What's new:" dialog)
     // =========================================================================
-    const APP_BUILD = 'v51';
+    const APP_BUILD = 'v52';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
+
+    function showUpdateNotesModal(titleText, notesText) {
+      const ov = document.getElementById('updateNotesOverlay');
+      const tEl = document.getElementById('updateNotesTitle');
+      const bEl = document.getElementById('updateNotesBody');
+      const okBtn = document.getElementById('updateNotesOkBtn');
+      if (!ov || !tEl || !bEl) return;
+      tEl.textContent = titleText || ('Updated to ' + APP_BUILD);
+      bEl.textContent = notesText || (APP_BUILD + '\n• Updated to the latest version.');
+      ov.classList.add('open');
+      const closeFn = () => {
+        ov.classList.remove('open');
+        if (okBtn) okBtn.onclick = null;
+        ov.onclick = null;
+      };
+      if (okBtn) okBtn.onclick = closeFn;
+      ov.onclick = (e) => { if (e.target === ov) closeFn(); };
+    }
+
+    async function loadChangeNotes(fromBuild, toBuild) {
+      try {
+        const res = await fetch('./changelog.json?_u=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return '';
+        const log = await res.json();
+        const keys = Object.keys(log || {}).sort((a, b) => buildNum(b) - buildNum(a));
+        const newer = keys.filter(k => buildNum(k) > buildNum(fromBuild) && buildNum(k) <= buildNum(toBuild));
+        const targetKeys = newer.length ? newer : (keys.length ? [keys[0]] : []);
+        return targetKeys
+          .map(k => k + '\n' + (log[k] || []).map(line => '• ' + line).join('\n'))
+          .join('\n\n');
+      } catch (_) { return ''; }
+    }
+
     (function () {
       const el = document.getElementById('appVersionLabel');
       if (el) el.textContent = APP_BUILD;
-      try { if (/[?&]_u=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
+      try { if (/[?&]_u=/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (_) {}
       let info = null;
       try { info = JSON.parse(localStorage.getItem('ergaa_just_updated_provider') || 'null'); } catch (_) {}
       if (!info) return;
       try { localStorage.removeItem('ergaa_just_updated_provider'); } catch (_) {}
-      setTimeout(() => {
-        showToast('Updated');
-      }, 600);
+      setTimeout(async () => {
+        const notes = await loadChangeNotes(info.from || '', APP_BUILD);
+        showUpdateNotesModal('Updated to ' + APP_BUILD, notes);
+      }, 550);
     })();
 
     async function hardRefreshApp(newVersion) {
+      showToast('Refreshing & updating...');
       try {
         const probe = await fetch('./index.html?_u=' + Date.now(), { cache: 'no-store' });
         if (!probe.ok) throw new Error('server');
       } catch (_) {
-        showToast('Could not reach the server. Update cancelled.');
+        showToast('Could not reach the server. Check your internet.');
         return;
       }
-      try { localStorage.setItem('ergaa_just_updated_provider', JSON.stringify({ from: APP_BUILD, to: newVersion || APP_BUILD })); } catch (_) {}
+      try {
+        localStorage.setItem('ergaa_just_updated_provider', JSON.stringify({ from: APP_BUILD, to: newVersion || APP_BUILD, t: Date.now() }));
+      } catch (_) {}
       try {
         if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -2639,39 +2727,46 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
           await Promise.all(keys.map(k => caches.delete(k)));
         }
       } catch (_) {}
-      location.replace(location.pathname + '?_u=' + Date.now() + location.hash);
+      // Reload clean URL without hash so the app opens straight back on Home while staying signed in
+      location.replace(location.pathname + '?_u=' + Date.now());
     }
 
     let updateBusy = false;
-    async function checkForUpdates() {
+    async function checkForUpdates(forceReload = false) {
       if (updateBusy) return;
       updateBusy = true;
       try {
         let remote = null;
         try {
           const res = await fetch('./sw.js?_u=' + Date.now(), { cache: 'no-store' });
-          if (!res.ok) throw new Error('http ' + res.status);
-          const m = (await res.text()).match(/CACHE_NAME\s*=\s*'[^']*?(v\d+)'/);
-          remote = m ? m[1] : null;
-        } catch (_) {
-          showToast('Could not reach the server. Check your internet.');
-          return;
-        }
-        if (!remote) {
-          showToast('Up to date');
-          return;
-        }
-        if (buildNum(remote) > buildNum(APP_BUILD)) {
-          await hardRefreshApp(remote);
+          if (res && res.ok) {
+            const m = (await res.text()).match(/CACHE_NAME\s*=\s*'[^']*?(v\d+)'/);
+            remote = m ? m[1] : null;
+          }
+        } catch (_) {}
+
+        if (forceReload || (remote && buildNum(remote) > buildNum(APP_BUILD)) || !remote) {
+          await hardRefreshApp(remote || APP_BUILD);
         } else {
-          showToast('Up to date');
+          const notes = await loadChangeNotes('', APP_BUILD);
+          showUpdateNotesModal('Updated to ' + APP_BUILD, notes);
         }
       } finally {
         updateBusy = false;
       }
     }
+
+    const forceRefreshBtnEl = document.getElementById('forceRefreshAppBtn');
+    if (forceRefreshBtnEl) {
+      forceRefreshBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        checkForUpdates(true);
+      });
+    }
     const checkUpdateRowEl = document.getElementById('checkUpdateRow');
-    if (checkUpdateRowEl) checkUpdateRowEl.addEventListener('click', checkForUpdates);
+    if (checkUpdateRowEl) {
+      checkUpdateRowEl.addEventListener('click', () => checkForUpdates(false));
+    }
 
 
     // =========================================================================
@@ -3261,6 +3356,19 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
         <p id="accountSuspendedReasonText" style="margin:0;color:#e2e8f0;font-size:0.92rem;">Your account has been suspended.</p>
       </div>
     </div>
+
+
+  <!-- Update What's New Modal -->
+  <div id="updateNotesOverlay" class="update-notes-overlay" role="dialog" aria-modal="true" aria-labelledby="updateNotesTitle">
+    <div class="update-notes-box">
+      <div class="update-notes-title" id="updateNotesTitle">Updated</div>
+      <div class="update-notes-sub">What’s new:</div>
+      <div class="update-notes-body" id="updateNotesBody"></div>
+      <div class="update-notes-actions">
+        <button type="button" class="update-notes-ok" id="updateNotesOkBtn">OK</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>
