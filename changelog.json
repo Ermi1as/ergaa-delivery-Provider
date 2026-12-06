@@ -1,4 +1,10 @@
 {
+  "v62": [
+    "Fixed mobile/APK touch hit-testing on the bottom navigation bar and screen overlays by removing fixed-bar backdrop-filter GPU lock, adding direct touchend tab switching, and keeping all 6 Admin tabs on one single row."
+  ],
+  "v61": [
+    "Hardened bottom navigation tab switching with delegated + direct handlers and automatic active-tab view rendering across Admin, Customer, and Rider apps."
+  ],
   "v60": [
     "Adopted Bookkeeping Ledger's fetchWithTimeout + no-store + syncInFlight/syncQueued coalescing + structured HTTP error formatting for E Delivery's shared Supabase tables."
   ],

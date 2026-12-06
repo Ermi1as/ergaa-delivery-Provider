@@ -861,6 +861,31 @@
       cursor: pointer;
     }
 
+  
+    /* ---------- Touch Hit-Test & Bottom Nav Reliability Fix ---------- */
+    .bottom-nav {
+      z-index: 55 !important;
+      background: rgba(255, 255, 255, 0.98) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      pointer-events: auto !important;
+      touch-action: manipulation !important;
+    }
+    .bottom-nav .nav-btn {
+      pointer-events: auto !important;
+      touch-action: manipulation !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+    .modal-backdrop:not(.open),
+    .pin-lock-overlay:not(.open),
+    .update-notes-overlay:not(.open),
+    .play-update-backdrop:not(.open),
+    .liquid-alert-overlay:not(.open) {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
   </style>
     <style>
       html.has-session #authScreen { display: none !important; }
@@ -1223,7 +1248,7 @@
             </div>
             <div class="update-row-actions">
               <button type="button" class="update-refresh-pill" id="forceRefreshAppBtn" title="Refresh & Reload App">↻ Refresh</button>
-              <span class="settings-right"><span id="appVersionLabel">v60</span> ›</span>
+              <span class="settings-right"><span id="appVersionLabel">v62</span> ›</span>
             </div>
           </div>
         </div>
@@ -2727,10 +2752,17 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
     // =========================================================================
     // NAVIGATION & INITIALIZATION
     // =========================================================================
+    function refreshActiveProviderTabView(tabName) {
+      try {
+        if (typeof renderAllBoards === 'function') renderAllBoards();
+      } catch (_) {}
+    }
+
     function switchTab(tabName) {
       const valid = ["incoming", "active", "history", "balance", "settings"];
       const aliasMap = { browse: 'home', requests: 'incoming' };
-      const mapped = aliasMap[tabName] || tabName;
+      const raw = String(tabName || '').trim().toLowerCase();
+      const mapped = aliasMap[raw] || raw;
       const targetTab = valid.includes(mapped) ? mapped : 'incoming';
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -2740,13 +2772,30 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
       if (nav) nav.classList.add('active');
       if (typeof state === 'object' && state) {
         state.activeTab = targetTab;
-        if (typeof saveLocal === 'function') saveLocal();
+        try { if (typeof saveLocal === 'function') saveLocal(); } catch (_) {}
       }
+      refreshActiveProviderTabView(targetTab);
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchTab(btn.dataset.tab);
+      });
     });
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.bottom-nav .nav-btn') : null;
+      if (btn && btn.dataset && btn.dataset.tab) {
+        switchTab(btn.dataset.tab);
+      }
+    });
+    document.addEventListener('touchend', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.bottom-nav .nav-btn') : null;
+      if (btn && btn.dataset && btn.dataset.tab) {
+        e.preventDefault();
+        switchTab(btn.dataset.tab);
+      }
+    }, { passive: false });
 
     document.getElementById('toggleDutyBtn').addEventListener('click', () => {
       state.online = !state.online;
@@ -2975,7 +3024,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v60')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v62')) {
             reg.update().catch(() => {});
           }
         });
@@ -2986,7 +3035,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
     // =========================================================================
     // CHECK FOR UPDATES & REFRESH (Shows "Updated to vX / What's new:" dialog)
     // =========================================================================
-    const APP_BUILD = 'v60';
+    const APP_BUILD = 'v62';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
 
     function showUpdateNotesModal(titleText, notesText) {
@@ -3084,18 +3133,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
 
       if (isBundledApkOrigin()) {
         // Inside a bundled APK (file:// or localhost), fetch the latest live HTML from GitHub Pages and hot-replace without breaking WebView origin
-        try {
-          const res = await fetch(REMOTE_INDEX_URL + '?_u=' + Date.now(), { cache: 'no-store' });
-          if (res && res.ok) {
-            const freshHtml = await res.text();
-            if (freshHtml && freshHtml.includes('<!DOCTYPE html>')) {
-              document.open();
-              document.write(freshHtml);
-              document.close();
-              return;
-            }
-          }
-        } catch (_) {}
+        // Navigate cleanly so Android WebView touch hit-testing stays active
         try {
           location.href = REMOTE_INDEX_URL + '?_u=' + Date.now();
         } catch (_) {
