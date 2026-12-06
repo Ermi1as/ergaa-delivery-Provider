@@ -665,6 +665,137 @@
     }
     .update-refresh-pill:active { transform: scale(0.96); }
 
+  
+    /* ---------- Google Play-Style "Update available" Bottom Sheet ---------- */
+    .play-update-backdrop {
+      position: fixed; inset: 0; z-index: 1250;
+      display: none; align-items: flex-end; justify-content: center;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    .play-update-backdrop.open { display: flex; }
+    .play-update-sheet {
+      width: 100%; max-width: var(--phone-max, 480px);
+      background: linear-gradient(175deg, #ffffff 0%, #f4f8ff 100%);
+      color: #0f172a;
+      border-top-left-radius: 26px; border-top-right-radius: 26px;
+      padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
+      border-top: 1px solid #dbe4f0;
+      box-shadow: 0 -14px 40px rgba(15, 23, 42, 0.22);
+      animation: playSheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes playSheetSlideUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .play-update-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .play-update-source {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.86rem; font-weight: 800; color: #183e8a;
+    }
+    .play-update-close {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid #e2e8f0; background: #f8fafc; color: #475569;
+      font-size: 1.15rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .play-update-title {
+      font-size: 1.24rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;
+    }
+    .play-update-desc {
+      font-size: 0.84rem; line-height: 1.45; color: #475569; margin-bottom: 14px;
+    }
+    .play-update-app-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 12px; border-radius: 16px;
+      background: #ffffff; border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .play-update-app-icon {
+      width: 46px; height: 46px; border-radius: 13px; overflow: hidden;
+      background: linear-gradient(145deg, #0f2557, #2563eb);
+      color: #ffffff; font-weight: 900; font-size: 0.95rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .play-update-app-icon img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .play-update-app-meta { min-width: 0; flex: 1; }
+    .play-update-app-name {
+      font-size: 0.92rem; font-weight: 800; color: #0f172a;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .play-update-app-sub {
+      font-size: 0.76rem; color: #64748b; margin-top: 2px; font-weight: 600;
+    }
+    .play-update-whatsnew-toggle {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      background: none; border: none; padding: 8px 2px;
+      cursor: pointer; text-align: left; color: #0f172a;
+    }
+    .play-update-whatsnew-title {
+      font-size: 0.86rem; font-weight: 800; color: #0f172a;
+    }
+    .play-update-whatsnew-date {
+      font-size: 0.74rem; color: #64748b; margin-top: 1px;
+    }
+    .play-update-whatsnew-body {
+      display: none; font-size: 0.8rem; line-height: 1.48; color: #334155;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 10px 12px; margin-top: 6px; margin-bottom: 10px;
+      white-space: pre-line; max-height: 150px; overflow-y: auto;
+    }
+    .play-update-whatsnew-body.open { display: block; }
+    .play-update-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
+    }
+    .play-update-btn-secondary {
+      padding: 12px 14px; border-radius: 999px;
+      border: 1.5px solid #cbd5e1; background: #ffffff;
+      color: #183e8a; font-size: 0.88rem; font-weight: 800; cursor: pointer;
+    }
+    .play-update-btn-primary {
+      padding: 12px 14px; border-radius: 999px;
+      border: none; background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff; font-size: 0.88rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32);
+    }
+    .play-update-btn-primary:active, .play-update-btn-secondary:active { transform: scale(0.98); }
+
+  
+    /* ---------- Live Announcement Banner ---------- */
+    .live-announce-banner {
+      display: none;
+      margin: 0 0 12px 0;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #eff6ff, #dbeafe);
+      border: 1.5px solid #93c5fd;
+      color: #0f172a;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+    }
+    .live-announce-banner.open { display: block; }
+    .live-announce-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 4px;
+    }
+    .live-announce-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.72rem; font-weight: 800; color: #1d4ed8;
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .live-announce-dismiss {
+      background: rgba(255,255,255,0.8); border: 1px solid #bfdbfe;
+      border-radius: 999px; width: 24px; height: 24px;
+      font-size: 0.9rem; font-weight: 800; color: #1e3a8a; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .live-announce-title { font-size: 0.92rem; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
+    .live-announce-msg { font-size: 0.82rem; line-height: 1.42; color: #334155; }
+
   </style>
     <style>
       html.has-session #authScreen { display: none !important; }
@@ -797,6 +928,14 @@
 
       <!-- TAB 1: INCOMING BROADCAST ORDERS -->
       <section id="tab-incoming" class="tab-panel active">
+        <div id="liveAnnounceBanner" class="live-announce-banner" role="region" aria-label="Announcement">
+          <div class="live-announce-top">
+            <span class="live-announce-badge">📢 Announcement</span>
+            <button type="button" class="live-announce-dismiss" id="dismissAnnounceBannerBtn" aria-label="Dismiss">&times;</button>
+          </div>
+          <div class="live-announce-title" id="liveAnnounceTitle"></div>
+          <div class="live-announce-msg" id="liveAnnounceMsg"></div>
+        </div>
         <div class="sec-head">
           <h3 data-i18n="incomingRequests">New Customer Requests</h3>
           <button type="button" id="refreshFeedBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Check Now</button>
@@ -1043,7 +1182,7 @@
             </div>
             <div class="update-row-actions">
               <button type="button" class="update-refresh-pill" id="forceRefreshAppBtn" title="Refresh & Reload App">↻ Refresh</button>
-              <span class="settings-right"><span id="appVersionLabel">v52</span> ›</span>
+              <span class="settings-right"><span id="appVersionLabel">v54</span> ›</span>
             </div>
           </div>
         </div>
@@ -1649,6 +1788,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         lastSyncError = '';
         saveLocal();
         renderAllBoards();
+        if (typeof checkLiveAnnouncements === 'function') { checkLiveAnnouncements().catch(() => {}); }
         if (typeof syncSupportChatThread === 'function') { syncSupportChatThread(false).catch(() => {}); }
 
         if (chip) {
@@ -2643,7 +2783,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v52')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v54')) {
             reg.update().catch(() => {});
           }
         });
@@ -2654,7 +2794,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES & REFRESH (Shows "Updated to vX / What's new:" dialog)
     // =========================================================================
-    const APP_BUILD = 'v52';
+    const APP_BUILD = 'v54';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
 
     function showUpdateNotesModal(titleText, notesText) {
@@ -2731,8 +2871,175 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       location.replace(location.pathname + '?_u=' + Date.now());
     }
 
+    
+    // =========================================================================
+    // ANNOUNCEMENT & SYSTEM NOTIFICATION ENGINE (Lock-Screen + In-App Banner)
+    // =========================================================================
+    const ANNOUNCEMENT_FEED_KEY = 'ergaa_announcement_feed';
+
+    async function sendLocalAppNotification(title, body, tag, url) {
+      const notifTitle = title || 'E Delivery';
+      const notifBody = body || '';
+      const opts = {
+        body: notifBody,
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag: tag || 'ergaa-announcement',
+        data: { url: url || './index.html' }
+      };
+
+      try {
+        if (window.Android && typeof window.Android.showNotification === 'function') {
+          window.Android.showNotification(notifTitle, notifBody);
+          return true;
+        }
+        if (window.AndroidInterface && typeof window.AndroidInterface.showNotification === 'function') {
+          window.AndroidInterface.showNotification(notifTitle, notifBody);
+          return true;
+        }
+      } catch (_) {}
+
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          await Notification.requestPermission().catch(() => {});
+        }
+      } catch (_) {}
+
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && typeof reg.showNotification === 'function') {
+            await reg.showNotification(notifTitle, opts);
+            return true;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(notifTitle, opts);
+          return true;
+        }
+      } catch (_) {}
+
+      return false;
+    }
+
+    async function checkVersionAnnouncementNotification(appLabel) {
+      try {
+        const pushAllowed = !(state && state.settings && state.settings.pushEnabled === false);
+        if (!pushAllowed) return;
+        const res = await fetch('./changelog.json?_u=' + Date.now(), { cache: 'no-store' });
+        if (!res || !res.ok) return;
+        const log = await res.json();
+        const versions = Object.keys(log || {}).sort((a, b) => buildNum(b) - buildNum(a));
+        if (!versions.length) return;
+        const latest = versions[0];
+        const seenKey = 'ergaa_announced_ver_' + appLabel.toLowerCase().replace(/[^a-z0-9]/g, '_');
+        if (localStorage.getItem(seenKey) === latest) return;
+        localStorage.setItem(seenKey, latest);
+        const noteText = (Array.isArray(log[latest]) && log[latest].length)
+          ? log[latest][0]
+          : 'New features and sync improvements are live.';
+        await sendLocalAppNotification(
+          `${appLabel} Announcement (${latest})`,
+          noteText,
+          'ergaa-ver-announce-' + latest,
+          './index.html'
+        );
+      } catch (_) {}
+    }
+
+    async function checkLiveAnnouncements() {
+      try {
+        const ann = await cloudGetRow(ANNOUNCEMENT_FEED_KEY).catch(() => null);
+        const banner = document.getElementById('liveAnnounceBanner');
+        const tEl = document.getElementById('liveAnnounceTitle');
+        const mEl = document.getElementById('liveAnnounceMsg');
+        const disBtn = document.getElementById('dismissAnnounceBannerBtn');
+
+        if (!ann || !ann.id || !ann.message || ann.active === false) {
+          if (banner) banner.classList.remove('open');
+          return;
+        }
+        if (ann.audience && ann.audience !== 'all' && ann.audience !== 'provider') {
+          if (banner) banner.classList.remove('open');
+          return;
+        }
+
+        const dismissedId = localStorage.getItem('ergaa_dismissed_ann_provider') || '';
+        if (banner && tEl && mEl && dismissedId !== ann.id) {
+          tEl.textContent = ann.title || 'E Delivery Rider Announcement';
+          mEl.textContent = ann.message;
+          banner.classList.add('open');
+          if (disBtn) {
+            disBtn.onclick = () => {
+              banner.classList.remove('open');
+              try { localStorage.setItem('ergaa_dismissed_ann_provider', ann.id); } catch (_) {}
+            };
+          }
+        }
+
+        const notifiedId = localStorage.getItem('ergaa_notified_ann_provider') || '';
+        const pushAllowed = !(state && state.settings && state.settings.pushEnabled === false);
+        if (pushAllowed && notifiedId !== ann.id) {
+          localStorage.setItem('ergaa_notified_ann_provider', ann.id);
+          await sendLocalAppNotification(
+            ann.title || 'E Delivery Rider Announcement',
+            ann.message,
+            'ergaa-live-ann-' + ann.id,
+            './index.html'
+          );
+        }
+      } catch (_) {}
+    }
+
+    let __pendingRemoteVersion = '';
+    function openPlayUpdateSheet(remoteVer, notesText) {
+      const bd = document.getElementById('playUpdateBackdrop');
+      const meta = document.getElementById('playUpdateVersionMeta');
+      const dateLbl = document.getElementById('playUpdateDateLabel');
+      const bodyEl = document.getElementById('playUpdateWhatsNewBody');
+      const toggleBtn = document.getElementById('playUpdateWhatsNewToggle');
+      const chev = document.getElementById('playUpdateChevron');
+      const closeBtn = document.getElementById('playUpdateCloseBtn');
+      const laterBtn = document.getElementById('playUpdateLaterBtn');
+      const updateBtn = document.getElementById('playUpdateNowBtn');
+      if (!bd) return;
+
+      __pendingRemoteVersion = remoteVer || APP_BUILD;
+      if (meta) meta.textContent = 'Live Orders & Courier Dispatch • ' + APP_BUILD + ' → ' + __pendingRemoteVersion;
+      if (dateLbl) dateLbl.textContent = 'Version ' + __pendingRemoteVersion + ' • Tap to view changes';
+      if (bodyEl) {
+        bodyEl.textContent = notesText || (__pendingRemoteVersion + '\n• Performance, sync, and UI improvements.');
+        bodyEl.classList.remove('open');
+      }
+      if (chev) chev.style.transform = 'rotate(0deg)';
+      bd.classList.add('open');
+
+      const closeSheet = () => bd.classList.remove('open');
+      if (closeBtn) closeBtn.onclick = closeSheet;
+      if (laterBtn) laterBtn.onclick = closeSheet;
+      bd.onclick = (e) => { if (e.target === bd) closeSheet(); };
+      if (toggleBtn && bodyEl) {
+        toggleBtn.onclick = () => {
+          const isOpen = bodyEl.classList.toggle('open');
+          toggleBtn.setAttribute('aria-expanded', String(isOpen));
+          if (chev) chev.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        };
+      }
+      if (updateBtn) {
+        updateBtn.onclick = async () => {
+          updateBtn.disabled = true;
+          updateBtn.textContent = 'Updating...';
+          closeSheet();
+          await hardRefreshApp(__pendingRemoteVersion);
+        };
+      }
+    }
+
     let updateBusy = false;
-    async function checkForUpdates(forceReload = false) {
+    async function checkForUpdates(forceReload = false, autoPromptOnly = false) {
       if (updateBusy) return;
       updateBusy = true;
       try {
@@ -2745,9 +3052,18 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
           }
         } catch (_) {}
 
-        if (forceReload || (remote && buildNum(remote) > buildNum(APP_BUILD)) || !remote) {
+        if (forceReload) {
           await hardRefreshApp(remote || APP_BUILD);
-        } else {
+          return;
+        }
+
+        if (remote && buildNum(remote) > buildNum(APP_BUILD)) {
+          const notes = await loadChangeNotes(APP_BUILD, remote);
+          openPlayUpdateSheet(remote, notes);
+          return;
+        }
+
+        if (!autoPromptOnly) {
           const notes = await loadChangeNotes('', APP_BUILD);
           showUpdateNotesModal('Updated to ' + APP_BUILD, notes);
         }
@@ -2755,6 +3071,18 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
         updateBusy = false;
       }
     }
+
+    // Automatically check on startup & when returning to the app; pops up the "Update available" sheet if a newer version is deployed
+    setTimeout(() => {
+      if (navigator.onLine !== false) checkForUpdates(false, true);
+      checkVersionAnnouncementNotification('E Delivery Rider');
+      checkLiveAnnouncements();
+    }, 1600);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+        checkForUpdates(false, true);
+      }
+    });
 
     const forceRefreshBtnEl = document.getElementById('forceRefreshAppBtn');
     if (forceRefreshBtnEl) {
@@ -3370,5 +3698,54 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     </div>
   </div>
 
+
+  <!-- Google Play-Style In-App Update Available Bottom Sheet -->
+  <div id="playUpdateBackdrop" class="play-update-backdrop" role="dialog" aria-modal="true" aria-labelledby="playUpdateHeading">
+    <div class="play-update-sheet">
+      <div class="play-update-topbar">
+        <div class="play-update-source">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 3.5L14.5 12L4 20.5V3.5Z" fill="#2563eb"/>
+            <path d="M14.5 12L18 9L6.5 2.5L14.5 12Z" fill="#10b981"/>
+            <path d="M14.5 12L6.5 21.5L18 15L14.5 12Z" fill="#f59e0b"/>
+            <path d="M18 9L21 10.8C21.8 11.3 21.8 12.7 21 13.2L18 15L14.5 12L18 9Z" fill="#ef4444"/>
+          </svg>
+          <span>App Update</span>
+        </div>
+        <button type="button" class="play-update-close" id="playUpdateCloseBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="play-update-title" id="playUpdateHeading">Update available</div>
+      <div class="play-update-desc">
+        To use the latest features and sync improvements, update to the newest version. You can keep using this app while updating.
+      </div>
+
+      <div class="play-update-app-row">
+        <div class="play-update-app-icon">
+          <img src="./icon-192.png" alt="App Icon" onerror="this.style.display='none';this.parentNode.textContent='ER';" />
+        </div>
+        <div class="play-update-app-meta">
+          <div class="play-update-app-name">E Delivery — Rider & Provider</div>
+          <div class="play-update-app-sub" id="playUpdateVersionMeta">Live Orders & Courier Dispatch • New version ready</div>
+        </div>
+      </div>
+
+      <button type="button" class="play-update-whatsnew-toggle" id="playUpdateWhatsNewToggle" aria-expanded="false">
+        <div>
+          <div class="play-update-whatsnew-title">What’s new</div>
+          <div class="play-update-whatsnew-date" id="playUpdateDateLabel">Latest release notes</div>
+        </div>
+        <svg id="playUpdateChevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+      <div class="play-update-whatsnew-body" id="playUpdateWhatsNewBody"></div>
+
+      <div class="play-update-actions">
+        <button type="button" class="play-update-btn-secondary" id="playUpdateLaterBtn">Later</button>
+        <button type="button" class="play-update-btn-primary" id="playUpdateNowBtn">Update</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

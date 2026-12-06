@@ -1,4 +1,10 @@
 {
+  "v54": [
+    "Added system lock-screen & status-bar release announcements from changelog.json plus live Admin broadcast announcements to Customer and Rider apps."
+  ],
+  "v53": [
+    "Added Google Play-style 'Update available' bottom-sheet popup with expandable 'What's new' release notes and 'Later' / 'Update' actions whenever a newer version is deployed."
+  ],
   "v52": [
     "Added 'Updated to v52 / What's new:' release notes dialog, added a Refresh button directly on the Check for Updates row, and automatically returns to the Home screen on refresh without going back to login."
   ],
