@@ -1,4 +1,7 @@
 {
+  "v56": [
+    "Removed the Data Management CSV backup/restore section from Settings across all apps and stopped the Direct Message to Support Team dialog from auto-opening on Customer refresh."
+  ],
   "v55": [
     "Replaced the dark native browser alert dialog with a static white liquid glass popup card featuring a navy-to-emerald pill OK button."
   ],
