@@ -1,4 +1,7 @@
 {
+  "v58": [
+    "Enabled automatic Google Play-style 'Update available' bottom-sheet popup inside Android APKs by checking live GitHub Pages sw.js, changelog.json, and Supabase release metadata."
+  ],
   "v57": [
     "Upgraded Supabase sync engine with no-store cache bypass, persistent offline write queue with automatic retry, schema-adaptive upserts, and lightweight targeted queries for reliable 4G/cross-device sync."
   ],

@@ -1215,7 +1215,7 @@
             </div>
             <div class="update-row-actions">
               <button type="button" class="update-refresh-pill" id="forceRefreshAppBtn" title="Refresh & Reload App">↻ Refresh</button>
-              <span class="settings-right"><span id="appVersionLabel">v57</span> ›</span>
+              <span class="settings-right"><span id="appVersionLabel">v58</span> ›</span>
             </div>
           </div>
         </div>
@@ -2941,7 +2941,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v57')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v58')) {
             reg.update().catch(() => {});
           }
         });
@@ -2952,7 +2952,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
     // =========================================================================
     // CHECK FOR UPDATES & REFRESH (Shows "Updated to vX / What's new:" dialog)
     // =========================================================================
-    const APP_BUILD = 'v57';
+    const APP_BUILD = 'v58';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
 
     function showUpdateNotesModal(titleText, notesText) {
@@ -2973,11 +2973,31 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
       ov.onclick = (e) => { if (e.target === ov) closeFn(); };
     }
 
+    const REMOTE_SW_URL = 'https://ermi1as.github.io/ergaa-delivery-Provider/sw.js';
+    const REMOTE_CHANGELOG_URL = 'https://ermi1as.github.io/ergaa-delivery-Provider/changelog.json';
+    const REMOTE_INDEX_URL = 'https://ermi1as.github.io/ergaa-delivery-Provider/index.html';
+    const APP_RELEASE_KEY = 'ergaa_app_release:ergaa-delivery-Provider';
+
+    async function fetchBestChangelog() {
+      const urls = ['./changelog.json?_u=' + Date.now(), REMOTE_CHANGELOG_URL + '?_u=' + Date.now()];
+      let merged = {};
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (res && res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object') {
+              merged = Object.assign({}, merged, data);
+            }
+          }
+        } catch (_) {}
+      }
+      return merged;
+    }
+
     async function loadChangeNotes(fromBuild, toBuild) {
       try {
-        const res = await fetch('./changelog.json?_u=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) return '';
-        const log = await res.json();
+        const log = await fetchBestChangelog();
         const keys = Object.keys(log || {}).sort((a, b) => buildNum(b) - buildNum(a));
         const newer = keys.filter(k => buildNum(k) > buildNum(fromBuild) && buildNum(k) <= buildNum(toBuild));
         const targetKeys = newer.length ? newer : (keys.length ? [keys[0]] : []);
@@ -3001,8 +3021,29 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
       }, 550);
     })();
 
-    async function hardRefreshApp(newVersion) {
-      showToast('Refreshing & updating...');
+    function isBundledApkOrigin() {
+      const proto = String(location.protocol || '');
+      const host = String(location.hostname || '');
+      return proto === 'file:' || host === 'localhost' || host === '127.0.0.1' || !host.includes('github.io');
+    }
+
+    async function hardRefreshApp(newVersion, remoteApkUrl = '') {
+      showToast('Updating to ' + (newVersion || APP_BUILD) + '...');
+      try {
+        localStorage.setItem('ergaa_just_updated_provider', JSON.stringify({ from: APP_BUILD, to: newVersion || APP_BUILD, t: Date.now() }));
+      } catch (_) {}
+
+      if (isBundledApkOrigin()) {
+        // Inside an offline-bundled APK, open the live hosted build (or custom APK download URL if published) so the user immediately gets the updated app
+        const dest = remoteApkUrl || (REMOTE_INDEX_URL + '?_u=' + Date.now());
+        try {
+          location.replace(dest);
+        } catch (_) {
+          window.open(dest, '_self');
+        }
+        return;
+      }
+
       try {
         const probe = await fetch('./index.html?_u=' + Date.now(), { cache: 'no-store' });
         if (!probe.ok) throw new Error('server');
@@ -3010,9 +3051,6 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
         showToast('Could not reach the server. Check your internet.');
         return;
       }
-      try {
-        localStorage.setItem('ergaa_just_updated_provider', JSON.stringify({ from: APP_BUILD, to: newVersion || APP_BUILD, t: Date.now() }));
-      } catch (_) {}
       try {
         if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -3025,135 +3063,12 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
           await Promise.all(keys.map(k => caches.delete(k)));
         }
       } catch (_) {}
-      // Reload clean URL without hash so the app opens straight back on Home while staying signed in
       location.replace(location.pathname + '?_u=' + Date.now());
     }
 
-    
-    // =========================================================================
-    // ANNOUNCEMENT & SYSTEM NOTIFICATION ENGINE (Lock-Screen + In-App Banner)
-    // =========================================================================
-    const ANNOUNCEMENT_FEED_KEY = 'ergaa_announcement_feed';
-
-    async function sendLocalAppNotification(title, body, tag, url) {
-      const notifTitle = title || 'E Delivery';
-      const notifBody = body || '';
-      const opts = {
-        body: notifBody,
-        icon: './icon-192.png',
-        badge: './icon-192.png',
-        tag: tag || 'ergaa-announcement',
-        data: { url: url || './index.html' }
-      };
-
-      try {
-        if (window.Android && typeof window.Android.showNotification === 'function') {
-          window.Android.showNotification(notifTitle, notifBody);
-          return true;
-        }
-        if (window.AndroidInterface && typeof window.AndroidInterface.showNotification === 'function') {
-          window.AndroidInterface.showNotification(notifTitle, notifBody);
-          return true;
-        }
-      } catch (_) {}
-
-      try {
-        if ('Notification' in window && Notification.permission === 'default') {
-          await Notification.requestPermission().catch(() => {});
-        }
-      } catch (_) {}
-
-      try {
-        if ('serviceWorker' in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg && typeof reg.showNotification === 'function') {
-            await reg.showNotification(notifTitle, opts);
-            return true;
-          }
-        }
-      } catch (_) {}
-
-      try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(notifTitle, opts);
-          return true;
-        }
-      } catch (_) {}
-
-      return false;
-    }
-
-    async function checkVersionAnnouncementNotification(appLabel) {
-      try {
-        const pushAllowed = !(state && state.settings && state.settings.pushEnabled === false);
-        if (!pushAllowed) return;
-        const res = await fetch('./changelog.json?_u=' + Date.now(), { cache: 'no-store' });
-        if (!res || !res.ok) return;
-        const log = await res.json();
-        const versions = Object.keys(log || {}).sort((a, b) => buildNum(b) - buildNum(a));
-        if (!versions.length) return;
-        const latest = versions[0];
-        const seenKey = 'ergaa_announced_ver_' + appLabel.toLowerCase().replace(/[^a-z0-9]/g, '_');
-        if (localStorage.getItem(seenKey) === latest) return;
-        localStorage.setItem(seenKey, latest);
-        const noteText = (Array.isArray(log[latest]) && log[latest].length)
-          ? log[latest][0]
-          : 'New features and sync improvements are live.';
-        await sendLocalAppNotification(
-          `${appLabel} Announcement (${latest})`,
-          noteText,
-          'ergaa-ver-announce-' + latest,
-          './index.html'
-        );
-      } catch (_) {}
-    }
-
-    async function checkLiveAnnouncements() {
-      try {
-        const ann = await cloudGetRow(ANNOUNCEMENT_FEED_KEY).catch(() => null);
-        const banner = document.getElementById('liveAnnounceBanner');
-        const tEl = document.getElementById('liveAnnounceTitle');
-        const mEl = document.getElementById('liveAnnounceMsg');
-        const disBtn = document.getElementById('dismissAnnounceBannerBtn');
-
-        if (!ann || !ann.id || !ann.message || ann.active === false) {
-          if (banner) banner.classList.remove('open');
-          return;
-        }
-        if (ann.audience && ann.audience !== 'all' && ann.audience !== 'provider') {
-          if (banner) banner.classList.remove('open');
-          return;
-        }
-
-        const dismissedId = localStorage.getItem('ergaa_dismissed_ann_provider') || '';
-        if (banner && tEl && mEl && dismissedId !== ann.id) {
-          tEl.textContent = ann.title || 'E Delivery Rider Announcement';
-          mEl.textContent = ann.message;
-          banner.classList.add('open');
-          if (disBtn) {
-            disBtn.onclick = () => {
-              banner.classList.remove('open');
-              try { localStorage.setItem('ergaa_dismissed_ann_provider', ann.id); } catch (_) {}
-            };
-          }
-        }
-
-        const notifiedId = localStorage.getItem('ergaa_notified_ann_provider') || '';
-        const pushAllowed = !(state && state.settings && state.settings.pushEnabled === false);
-        if (pushAllowed && notifiedId !== ann.id) {
-          localStorage.setItem('ergaa_notified_ann_provider', ann.id);
-          await sendLocalAppNotification(
-            ann.title || 'E Delivery Rider Announcement',
-            ann.message,
-            'ergaa-live-ann-' + ann.id,
-            './index.html'
-          );
-        }
-      } catch (_) {}
-    }
-
     let __pendingRemoteVersion = '';
-    function openPlayUpdateSheet(remoteVer, notesText) {
+    let __pendingRemoteApkUrl = '';
+    function openPlayUpdateSheet(remoteVer, notesText, apkDownloadUrl = '') {
       const bd = document.getElementById('playUpdateBackdrop');
       const meta = document.getElementById('playUpdateVersionMeta');
       const dateLbl = document.getElementById('playUpdateDateLabel');
@@ -3166,6 +3081,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
       if (!bd) return;
 
       __pendingRemoteVersion = remoteVer || APP_BUILD;
+      __pendingRemoteApkUrl = apkDownloadUrl || '';
       if (meta) meta.textContent = 'Live Orders & Courier Dispatch • ' + APP_BUILD + ' → ' + __pendingRemoteVersion;
       if (dateLbl) dateLbl.textContent = 'Version ' + __pendingRemoteVersion + ' • Tap to view changes';
       if (bodyEl) {
@@ -3191,9 +3107,38 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
           updateBtn.disabled = true;
           updateBtn.textContent = 'Updating...';
           closeSheet();
-          await hardRefreshApp(__pendingRemoteVersion);
+          await hardRefreshApp(__pendingRemoteVersion, __pendingRemoteApkUrl);
         };
       }
+    }
+
+    async function detectLatestRemoteBuild() {
+      let bestVer = '';
+      let apkUrl = '';
+      const candidates = ['./sw.js?_u=' + Date.now(), REMOTE_SW_URL + '?_u=' + Date.now()];
+      for (const u of candidates) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (res && res.ok) {
+            const m = (await res.text()).match(/CACHE_NAME\s*=\s*'[^']*?(v\d+)'/);
+            if (m && buildNum(m[1]) > buildNum(bestVer)) {
+              bestVer = m[1];
+            }
+          }
+        } catch (_) {}
+      }
+      try {
+        if (typeof cloudGetRow === 'function') {
+          const rel = await cloudGetRow(APP_RELEASE_KEY).catch(() => null);
+          if (rel && rel.version && buildNum(rel.version) > buildNum(bestVer)) {
+            bestVer = String(rel.version);
+            if (rel.apkUrl) apkUrl = String(rel.apkUrl);
+          } else if (rel && rel.apkUrl) {
+            apkUrl = String(rel.apkUrl);
+          }
+        }
+      } catch (_) {}
+      return { version: bestVer, apkUrl };
     }
 
     let updateBusy = false;
@@ -3201,23 +3146,17 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
       if (updateBusy) return;
       updateBusy = true;
       try {
-        let remote = null;
-        try {
-          const res = await fetch('./sw.js?_u=' + Date.now(), { cache: 'no-store' });
-          if (res && res.ok) {
-            const m = (await res.text()).match(/CACHE_NAME\s*=\s*'[^']*?(v\d+)'/);
-            remote = m ? m[1] : null;
-          }
-        } catch (_) {}
+        const info = await detectLatestRemoteBuild();
+        const remote = info.version || null;
 
         if (forceReload) {
-          await hardRefreshApp(remote || APP_BUILD);
+          await hardRefreshApp(remote || APP_BUILD, info.apkUrl);
           return;
         }
 
         if (remote && buildNum(remote) > buildNum(APP_BUILD)) {
           const notes = await loadChangeNotes(APP_BUILD, remote);
-          openPlayUpdateSheet(remote, notes);
+          openPlayUpdateSheet(remote, notes, info.apkUrl);
           return;
         }
 
@@ -3230,12 +3169,9 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
       }
     }
 
-    // Automatically check on startup & when returning to the app; pops up the "Update available" sheet if a newer version is deployed
     setTimeout(() => {
       if (navigator.onLine !== false) checkForUpdates(false, true);
-      checkVersionAnnouncementNotification('E Delivery Rider');
-      checkLiveAnnouncements();
-    }, 1600);
+    }, 1400);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && navigator.onLine !== false) {
         checkForUpdates(false, true);
