@@ -1,4 +1,7 @@
 {
+  "v63": [
+    "Fixed the dead buttons: a missing Settings element crashed start-up and blocked every handler after it. Accept / Pick Up / On The Way / Delivered now use conflict-safe updates (two riders can never both win an order, Admin approval is checked on the live order), rider email matching is case-insensitive, incremental polling, and the app now obeys Admin Emergency Shutdown, Account Suspension and Announcements."
+  ],
   "v62": [
     "Fixed mobile/APK touch hit-testing on the bottom navigation bar and screen overlays by removing fixed-bar backdrop-filter GPU lock, adding direct touchend tab switching, and keeping all 6 Admin tabs on one single row."
   ],

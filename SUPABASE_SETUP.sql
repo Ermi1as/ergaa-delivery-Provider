@@ -30,3 +30,7 @@ alter table public."ergaa-delivery_user_data" enable row level security;
 drop policy if exists "ergaa anon all" on public."ergaa-delivery_user_data";
 create policy "ergaa anon all" on public."ergaa-delivery_user_data"
   for all to anon, authenticated using (true) with check (true);
+
+-- Speeds up the incremental order polling used by v63+ (safe to run more than once)
+create index if not exists "ergaa_delivery_user_data_updated_at_idx"
+  on public."ergaa-delivery_user_data" (updated_at desc);

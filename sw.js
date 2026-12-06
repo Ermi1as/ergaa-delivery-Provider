@@ -1,4 +1,4 @@
-const CACHE_NAME = 'e-delivery-provider-v62';
+const CACHE_NAME = 'e-delivery-provider-v63';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
