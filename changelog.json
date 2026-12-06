@@ -1,4 +1,7 @@
 {
+  "v55": [
+    "Replaced the dark native browser alert dialog with a static white liquid glass popup card featuring a navy-to-emerald pill OK button."
+  ],
   "v54": [
     "Added system lock-screen & status-bar release announcements from changelog.json plus live Admin broadcast announcements to Customer and Rider apps."
   ],

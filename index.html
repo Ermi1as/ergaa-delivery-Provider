@@ -796,6 +796,63 @@
     .live-announce-title { font-size: 0.92rem; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
     .live-announce-msg { font-size: 0.82rem; line-height: 1.42; color: #334155; }
 
+  
+    /* ---------- Static White Liquid Alert Dialog (Replaces dark browser alert) ---------- */
+    .liquid-alert-overlay {
+      position: fixed; inset: 0; z-index: 1400;
+      display: none; align-items: center; justify-content: center;
+      padding: 24px;
+      background: rgba(241, 246, 255, 0.58);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
+    }
+    .liquid-alert-overlay.open { display: flex; }
+    .liquid-alert-card {
+      width: 100%; max-width: 370px;
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      color: #0f172a;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.97) 0%, rgba(244, 249, 255, 0.94) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 18px 42px rgba(15, 23, 42, 0.14),
+        0 4px 12px rgba(5, 150, 105, 0.08);
+      animation: liquidDialogPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes liquidDialogPop {
+      from { transform: scale(0.95); opacity: 0.6; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .liquid-alert-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .liquid-alert-badge {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, #0f2557, #059669);
+      color: #ffffff; font-weight: 900; font-size: 0.9rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(5, 150, 105, 0.24);
+    }
+    .liquid-alert-title {
+      font-size: 1.06rem; font-weight: 800; color: #0f172a;
+    }
+    .liquid-alert-msg {
+      font-size: 0.92rem; line-height: 1.48; color: #334155;
+      margin-bottom: 18px; white-space: pre-line; overflow-wrap: anywhere;
+    }
+    .liquid-alert-ok {
+      width: 100%; border: none; border-radius: 999px;
+      padding: 13px 18px;
+      background: linear-gradient(135deg, #0f2557 0%, #065f46 52%, #059669 100%);
+      color: #ffffff; font-size: 0.95rem; font-weight: 800;
+      letter-spacing: 0.01em; cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px rgba(5, 150, 105, 0.26);
+    }
+    .liquid-alert-ok:active { transform: scale(0.98); }
+
   </style>
     <style>
       html.has-session #authScreen { display: none !important; }
@@ -1182,7 +1239,7 @@
             </div>
             <div class="update-row-actions">
               <button type="button" class="update-refresh-pill" id="forceRefreshAppBtn" title="Refresh & Reload App">↻ Refresh</button>
-              <span class="settings-right"><span id="appVersionLabel">v54</span> ›</span>
+              <span class="settings-right"><span id="appVersionLabel">v55</span> ›</span>
             </div>
           </div>
         </div>
@@ -1671,6 +1728,40 @@
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
+
+    // Static White Liquid Alert Dialog helper (replaces dark native browser alert())
+    function showLiquidAlert(message, title = 'E Delivery', iconText = '✓') {
+      return new Promise((resolve) => {
+        const ov = document.getElementById('liquidAlertOverlay');
+        const tEl = document.getElementById('liquidAlertTitle');
+        const mEl = document.getElementById('liquidAlertMsg');
+        const iEl = document.getElementById('liquidAlertIcon');
+        const okBtn = document.getElementById('liquidAlertOkBtn');
+        if (!ov || !tEl || !mEl || !okBtn) {
+          resolve();
+          return;
+        }
+        tEl.textContent = title || 'E Delivery';
+        mEl.textContent = String(message || '');
+        if (iEl) iEl.textContent = iconText || '✓';
+        ov.classList.add('open');
+        const finish = () => {
+          ov.classList.remove('open');
+          okBtn.onclick = null;
+          ov.onclick = null;
+          resolve();
+        };
+        okBtn.onclick = finish;
+        ov.onclick = (e) => { if (e.target === ov) finish(); };
+        setTimeout(() => okBtn.focus(), 30);
+      });
+    }
+    window.alert = function (msg) {
+      const text = String(msg || '');
+      const isRejected = /reject|fail|error|invalid/i.test(text);
+      showLiquidAlert(text, isRejected ? 'Notice' : 'E Delivery', isRejected ? '!' : '✓');
+    };
+
 
     function money(etbAmount) {
       const cur = CURRENCY_RATES[state.settings.currency] || CURRENCY_RATES.ETB;
@@ -2783,7 +2874,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v54')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v55')) {
             reg.update().catch(() => {});
           }
         });
@@ -2794,7 +2885,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES & REFRESH (Shows "Updated to vX / What's new:" dialog)
     // =========================================================================
-    const APP_BUILD = 'v54';
+    const APP_BUILD = 'v55';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
 
     function showUpdateNotesModal(titleText, notesText) {
@@ -3579,9 +3670,13 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
             const seenKey = '__seen_wd_dec_' + (w.id || key);
             if ((w.status === 'successful' || w.status === 'rejected') && !window[seenKey]) {
               window[seenKey] = true;
-              alert(w.status === 'successful'
-                ? `Withdrawal successful (${w.amount} ETB${w.telebirrRef ? ' • Ref: ' + w.telebirrRef : ''})`
-                : `Withdrawal rejected: ${w.rejectReason || 'Rejected by Admin'}`);
+              showLiquidAlert(
+                w.status === 'successful'
+                  ? `Withdrawal successful (${w.amount} ETB${w.telebirrRef ? ' • Ref: ' + w.telebirrRef : ''})`
+                  : `Withdrawal rejected: ${w.rejectReason || 'Rejected by Admin'}`,
+                w.status === 'successful' ? 'Withdrawal Approved' : 'Withdrawal Rejected',
+                w.status === 'successful' ? '✓' : '!'
+              );
             }
             if (w.status === 'pending' && !isShutdown && !isSuspended) {
               const elapsed = now - Number(w.createdAt || now);
@@ -3747,5 +3842,18 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       </div>
     </div>
   </div>
+
+  <!-- Static White Liquid Glass Alert Dialog -->
+  <div id="liquidAlertOverlay" class="liquid-alert-overlay" role="alertdialog" aria-modal="true" aria-labelledby="liquidAlertTitle">
+    <div class="liquid-alert-card">
+      <div class="liquid-alert-header">
+        <div class="liquid-alert-badge" id="liquidAlertIcon">✓</div>
+        <div class="liquid-alert-title" id="liquidAlertTitle">Notification</div>
+      </div>
+      <div class="liquid-alert-msg" id="liquidAlertMsg"></div>
+      <button type="button" class="liquid-alert-ok" id="liquidAlertOkBtn">OK</button>
+    </div>
+  </div>
+
 </body>
 </html>
