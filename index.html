@@ -1223,7 +1223,7 @@
             </div>
             <div class="update-row-actions">
               <button type="button" class="update-refresh-pill" id="forceRefreshAppBtn" title="Refresh & Reload App">↻ Refresh</button>
-              <span class="settings-right"><span id="appVersionLabel">v59</span> ›</span>
+              <span class="settings-right"><span id="appVersionLabel">v60</span> ›</span>
             </div>
           </div>
         </div>
@@ -1349,6 +1349,8 @@
     });
 
     const PENDING_WRITES_KEY = 'ergaa_pending_writes_v1';
+    let __syncInFlight = false;
+    let __syncQueued = false;
 
     function loadPendingWrites() {
       try {
@@ -1379,46 +1381,60 @@
       } catch (_) {}
     }
 
-    async function flushPendingWrites() {
-      const q = loadPendingWrites();
-      const keys = Object.keys(q);
-      if (!keys.length) return 0;
-      let flushed = 0;
-      for (const k of keys) {
-        const entry = q[k];
-        if (!entry || entry.payload === undefined) {
-          clearPendingWrite(k);
-          continue;
+    function formatCloudHttpError(status, rawText) {
+      let detail = String(rawText || '');
+      try {
+        const parsed = JSON.parse(detail);
+        if (parsed && (parsed.message || parsed.error)) {
+          detail = parsed.message || parsed.error;
         }
-        try {
-          await cloudUpsertRowDirect(k, entry.payload);
-          clearPendingWrite(k);
-          flushed++;
-        } catch (_) {
-          // Keep in queue for next sync attempt
-        }
+      } catch (_) {}
+      if (status === 401 || status === 403) {
+        return `Auth error (${status}): Check Supabase publishable key and RLS policy. ${detail}`;
       }
-      return flushed;
+      if (status === 404) {
+        return `Table not found (404): Ensure public.${CLOUD_TABLE} exists in Supabase.`;
+      }
+      return `Cloud sync error (${status}): ${detail || 'Request rejected'}`;
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, Object.assign({ cache: 'no-store' }, options, controller ? { signal: controller.signal } : {}));
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Cloud request timed out. Check your connection.');
+        }
+        if (err && err.message === 'Failed to fetch') {
+          throw new Error('Network unreachable or blocked (Failed to fetch). Check URL/API key or connection.');
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
     async function rawRest(table, queryStr, method = 'GET', bodyObj = null, extraHeaders = {}) {
       const safeTable = encodeURIComponent(table);
       const url = `${SUPABASE_URL}/rest/v1/${safeTable}${queryStr ? '?' + queryStr : ''}`;
-      const baseOpts = {
-        method,
-        cache: 'no-store',
-        headers: sbHeaders(extraHeaders)
-      };
+      const headers = Object.assign({
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+      }, extraHeaders || {});
+      if (method !== 'GET' && method !== 'HEAD') {
+        headers['Prefer'] = headers['Prefer'] || 'return=representation,resolution=merge-duplicates';
+      }
+      const opts = { method, headers };
       if (bodyObj !== null && method !== 'GET' && method !== 'HEAD') {
-        baseOpts.body = JSON.stringify(bodyObj);
+        opts.body = JSON.stringify(bodyObj);
       }
       let lastErr = null;
       for (let attempt = 0; attempt < 2; attempt++) {
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 16000) : null;
         try {
-          const opts = ctrl ? Object.assign({}, baseOpts, { signal: ctrl.signal }) : baseOpts;
-          const res = await fetch(url, opts);
+          const res = await fetchWithTimeout(url, opts, 12000);
           const txt = await res.text().catch(() => '');
           let json = null;
           try { json = txt ? JSON.parse(txt) : null; } catch (_) {}
@@ -1426,16 +1442,11 @@
         } catch (e) {
           lastErr = e;
           if (attempt === 0) {
-            await new Promise(r => setTimeout(r, 650));
+            await new Promise(r => setTimeout(r, 600));
           }
-        } finally {
-          if (timer) clearTimeout(timer);
         }
       }
-      const msg = (lastErr && lastErr.name === 'AbortError')
-        ? 'Connection timed out'
-        : ((lastErr && lastErr.message) || 'fetch failed');
-      throw new Error(`Network unreachable (${msg})`);
+      throw new Error((lastErr && lastErr.message) || 'Network unreachable');
     }
 
     function parsePayloadValue(raw) {
@@ -1453,7 +1464,7 @@
       if (!res.ok) {
         const q2 = `user_email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
         const res2 = await rawRest(CLOUD_TABLE, q2, 'GET');
-        if (!res2.ok) throw new Error(`GET ${res2.status}: ${String(res2.text || '').slice(0, 180)}`);
+        if (!res2.ok) throw new Error(formatCloudHttpError(res2.status, res2.text));
         res = res2;
       }
       if (!Array.isArray(res.json) || !res.json.length) return null;
@@ -1468,7 +1479,6 @@
         { email: rowKey, payload: payloadObj, updated_at: nowIso },
         { email: rowKey, records: payloadObj, updated_at: nowIso }
       ];
-
       let lastFail = null;
       for (const bodyObj of candidates) {
         const upsertRes = await rawRest(
@@ -1476,19 +1486,16 @@
           'on_conflict=email',
           'POST',
           [bodyObj],
-          { 'Prefer': 'resolution=merge-duplicates,return=representation' }
+          { 'Prefer': 'return=representation,resolution=merge-duplicates' }
         );
         if (upsertRes.ok) {
           return Array.isArray(upsertRes.json) ? upsertRes.json[0] : upsertRes.json;
         }
         lastFail = upsertRes;
-        // Stop retrying schema variants on auth/permission/network errors
         if (upsertRes.status === 401 || upsertRes.status === 403 || upsertRes.status === 404) {
           break;
         }
       }
-
-      // Fallback 2: PATCH existing row by `email`
       const patchRes = await rawRest(
         CLOUD_TABLE,
         `email=eq.${encodeURIComponent(rowKey)}`,
@@ -1499,8 +1506,6 @@
       if (patchRes.ok && Array.isArray(patchRes.json) && patchRes.json.length > 0) {
         return patchRes.json[0];
       }
-
-      // Fallback 3: Plain POST insert
       const postRes = await rawRest(
         CLOUD_TABLE,
         '',
@@ -1511,9 +1516,28 @@
       if (postRes.ok) {
         return Array.isArray(postRes.json) ? postRes.json[0] : postRes.json;
       }
-
       const failRes = postRes.status ? postRes : (patchRes.status ? patchRes : lastFail);
-      throw new Error(`SAVE ${(failRes && failRes.status) || 0}: ${String((failRes && failRes.text) || '').slice(0, 190)}`);
+      throw new Error(formatCloudHttpError((failRes && failRes.status) || 0, (failRes && failRes.text) || ''));
+    }
+
+    async function flushPendingWrites() {
+      const q = loadPendingWrites();
+      const keys = Object.keys(q);
+      if (!keys.length) return 0;
+      let flushed = 0;
+      for (const k of keys) {
+        const entry = q[k];
+        if (!entry || entry.payload === undefined) {
+          clearPendingWrite(k);
+          continue;
+        }
+        try {
+          await cloudUpsertRowDirect(k, entry.payload);
+          clearPendingWrite(k);
+          flushed++;
+        } catch (_) {}
+      }
+      return flushed;
     }
 
     async function cloudUpsertRow(rowKey, payloadObj) {
@@ -1527,7 +1551,7 @@
       clearPendingWrite(rowKey);
       const q = `email=eq.${encodeURIComponent(rowKey)}`;
       const res = await rawRest(CLOUD_TABLE, q, 'DELETE');
-      if (!res.ok) throw new Error(`DELETE ${res.status}: ${String((res && res.text) || '').slice(0, 150)}`);
+      if (!res.ok) throw new Error(formatCloudHttpError(res.status, res.text));
     }
 
     async function cloudListAllRows() {
@@ -1536,7 +1560,7 @@
       if (!res.ok) {
         res = await rawRest(CLOUD_TABLE, 'select=*&limit=500', 'GET');
       }
-      if (!res.ok) throw new Error(`LIST ${res.status}: ${String((res && res.text) || '').slice(0, 160)}`);
+      if (!res.ok) throw new Error(formatCloudHttpError(res.status, res.text));
       return (Array.isArray(res.json) ? res.json : []).map(r => ({
         email: r.email || r.user_email || '',
         user_email: r.email || r.user_email || '',
@@ -1560,13 +1584,12 @@
             anySuccess = true;
             rows = rows.concat(res.json);
           } else if (!res.ok) {
-            lastErr = new Error(`ORDERS ${res.status}: ${String((res && res.text) || '').slice(0, 180)}`);
+            lastErr = new Error(formatCloudHttpError(res.status, res.text));
           }
         } catch (e) {
           lastErr = e;
         }
       }
-
       if (!anySuccess) {
         try {
           const allRows = await cloudListAllRows();
@@ -1575,23 +1598,16 @@
             const key = String(r.user_email || r.email || '');
             const p = parsePayloadValue(r.payload);
             if (key.startsWith(ORDER_PREFIX) || (p && typeof p === 'object' && typeof p.id === 'string' && p.id.startsWith('ERG-'))) {
-              rows.push({
-                email: key,
-                user_email: key,
-                payload: p,
-                updated_at: r.updated_at
-              });
+              rows.push({ email: key, user_email: key, payload: p, updated_at: r.updated_at });
             }
           });
         } catch (e) {
           if (!rows.length && !lastErr) lastErr = e;
         }
       }
-
       if (!anySuccess && !rows.length && lastErr) {
         throw lastErr;
       }
-
       const map = new Map();
       rows.forEach(r => {
         const p = parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records);
@@ -1604,8 +1620,6 @@
           }
         }
       });
-
-      // Overlay any locally queued unsent order writes so recent orders/approvals are never overwritten by stale cloud state
       const pending = loadPendingWrites();
       Object.keys(pending).forEach(k => {
         if (k.startsWith(ORDER_PREFIX) && pending[k] && pending[k].payload && pending[k].payload.id) {
@@ -1616,7 +1630,6 @@
           }
         }
       });
-
       return Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
 
@@ -1897,9 +1910,22 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
 
 
     async function pollOrdersFeed(silent = true) {
-      if (__lowDataSyncInFlight && silent) return;
+      if (__syncInFlight) {
+        __syncQueued = true;
+        return;
+      }
+      __syncInFlight = true;
       __lowDataSyncInFlight = true;
-      try { return await __run_pollOrdersFeed(silent); } finally { __lowDataSyncInFlight = false; }
+      try {
+        return await __run_pollOrdersFeed(silent);
+      } finally {
+        __syncInFlight = false;
+        __lowDataSyncInFlight = false;
+        if (__syncQueued) {
+          __syncQueued = false;
+          pollOrdersFeed(true).catch(() => {});
+        }
+      }
     }
     async function __run_pollOrdersFeed(silent = true) {
       await flushPendingWrites().catch(() => {});
@@ -2949,7 +2975,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v59')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v60')) {
             reg.update().catch(() => {});
           }
         });
@@ -2960,7 +2986,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
     // =========================================================================
     // CHECK FOR UPDATES & REFRESH (Shows "Updated to vX / What's new:" dialog)
     // =========================================================================
-    const APP_BUILD = 'v59';
+    const APP_BUILD = 'v60';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
 
     function showUpdateNotesModal(titleText, notesText) {

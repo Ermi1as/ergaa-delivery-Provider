@@ -1,4 +1,7 @@
 {
+  "v60": [
+    "Adopted Bookkeeping Ledger's fetchWithTimeout + no-store + syncInFlight/syncQueued coalescing + structured HTTP error formatting for E Delivery's shared Supabase tables."
+  ],
   "v59": [
     "Fixed APK Update/Refresh button handling inside Android WebView using live HTML hot-swap and system download links, plus touch-action tap responsiveness across all buttons."
   ],
