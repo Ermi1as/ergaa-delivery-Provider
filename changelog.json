@@ -1,4 +1,7 @@
 {
+  "v57": [
+    "Upgraded Supabase sync engine with no-store cache bypass, persistent offline write queue with automatic retry, schema-adaptive upserts, and lightweight targeted queries for reliable 4G/cross-device sync."
+  ],
   "v56": [
     "Removed the Data Management CSV backup/restore section from Settings across all apps and stopped the Direct Message to Support Team dialog from auto-opening on Customer refresh."
   ],
