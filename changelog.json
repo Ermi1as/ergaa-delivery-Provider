@@ -1,4 +1,7 @@
 {
+  "v59": [
+    "Fixed APK Update/Refresh button handling inside Android WebView using live HTML hot-swap and system download links, plus touch-action tap responsiveness across all buttons."
+  ],
   "v58": [
     "Enabled automatic Google Play-style 'Update available' bottom-sheet popup inside Android APKs by checking live GitHub Pages sw.js, changelog.json, and Supabase release metadata."
   ],
